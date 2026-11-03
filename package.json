@@ -1,0 +1,28 @@
+{
+  "name": "2dops",
+  "productName": "2Dops",
+  "version": "0.1.0",
+  "description": "2Dops by Djinja-C: content drafts and posts for your business, on your own AI key.",
+  "main": "main.js",
+  "author": "Carlos Cardoso, Djinja-C Limited",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node scripts/test-2dops.mjs",
+    "build": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "28.3.3",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "com.djinjac.2dops",
+    "productName": "2Dops",
+    "copyright": "Copyright 2026 Djinja-C Limited",
+    "files": ["main.js", "preload.js", "src/**/*", "build/icon.ico"],
+    "directories": { "output": "../build-out/2dops" },
+    "win": { "target": "nsis", "icon": "build/icon.ico", "artifactName": "2Dops-Setup-${version}.${ext}" },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "2Dops", "uninstallDisplayName": "2Dops ${version}, Djinja-C" }
+  }
+}

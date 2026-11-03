@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2Dops</title>
+<meta name="description" content="Content drafts and posts for your business, written on your own AI key: social media, copywriting, email marketing and SEO.">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/djinja-visuals.css">
+<style>
+/* 2Dops (was Djinja-C Desk until 2026-10-27). Carlos, 2026-10-05: "I need content drafts and posts ... once I
+   run out of credit ... it takes about one month to renew. I ain't got all that
+   time. ... No agent names ... just discipline names."
+   One page, phone and laptop. It keeps everything in this browser and never
+   sends or posts anything by itself. The desks are named for the work.
+   The look is 2DSUITE's (Carlos, 2026-10-29: "Change the visual to suit the
+   brand standards ... With the visuals from 2DSUITE app"): the shell, the hex
+   toolbar, the glass cards and panels come from /assets/djinja-visuals.css
+   (APP-SHELL), the rules from djinja-c-intelligence/knowledge/visual-rules.md.
+   This block only maps the page's own pieces onto them. */
+:root[data-theme="dark"]{--ink:#f0f8ff;--mute:#7f9ab3;--line:rgba(0,200,255,.16);--line2:rgba(0,200,255,.32);--cy:#00c8ff;--gr:#00ffaa;--gr-ink:#00170e;--or:#ff9a3c;--rd:#ff2255;--shadow:0 8px 32px rgba(0,0,0,.5)}
+:root[data-theme="light"]{--ink:#000;--mute:#4a5d70;--line:rgba(0,80,140,.16);--line2:rgba(0,80,140,.32);--cy:#0077bb;--gr:#009966;--gr-ink:#ffffff;--or:#cc5500;--rd:#cc1144;--shadow:0 8px 32px rgba(0,40,80,.12)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font:400 14px/1.5 'Inter','Segoe UI',system-ui,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--cy)}
+.wrap{max-width:1320px;margin:0 auto;padding:16px 16px 60px}
+.sp{flex:1}
+
+/* the top bar's usage figure and the calendar's week: glass pills */
+.chip{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;white-space:nowrap;
+  border:1px solid rgba(var(--c-cy),.3);background:rgba(var(--c-cy),.06);color:var(--cy);font:500 10.5px var(--mono);letter-spacing:.06em;
+  box-shadow:0 0 10px rgba(var(--c-cy),.1);max-width:100%;text-overflow:ellipsis}
+.chip::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--card-sheen);box-shadow:var(--card-rim)}
+.chip.warn{color:var(--or);border-color:rgba(var(--c-or),.45);background:rgba(var(--c-or),.07)}
+.chip.stop{color:var(--rd);border-color:rgba(var(--c-ro),.5);background:rgba(var(--c-ro),.07)}
+.dj-appbar .chip{overflow:hidden}
+
+/* buttons: the Stop / Repeat / Done capsules */
+.btn{--c:var(--c-cy);position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 15px;cursor:pointer;white-space:nowrap;
+  border-radius:11px;border:1.5px solid rgba(var(--c),.55);color:rgb(var(--c));font-weight:700;font-size:13px;letter-spacing:.01em;
+  background:linear-gradient(168deg,rgba(var(--c),.22) 0%,rgba(var(--c),.10) 48%,rgba(3,8,16,.55) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 10px rgba(0,0,0,.3);transition:border-color .2s,box-shadow .2s}
+.btn::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--cap-sheen);box-shadow:var(--cap-rim)}
+.btn:hover{border-color:rgba(var(--c),.9);box-shadow:0 0 18px rgba(var(--c),.3),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn:disabled{opacity:.5;cursor:default;box-shadow:none}
+.btn.pri{--c:var(--c-gr);border-width:2px;height:42px;padding:0 24px;font-size:15px;font-weight:800}
+.btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:9px}
+.btn.danger{--c:var(--c-ro)}
+:root[data-theme="light"] .btn{background:linear-gradient(168deg,rgba(255,255,255,.95) 0%,rgba(var(--c),.12) 55%,rgba(var(--c),.22) 100%);box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(40,70,110,.16)}
+
+.view{display:none}
+.view.on{display:block}
+.grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
+/* every panel is a pane of glass (2DSUITE's screen panels) */
+.card{position:relative;isolation:isolate;border:1px solid var(--panel-bd);border-radius:12px;background:var(--panel);box-shadow:var(--panel-rim);padding:18px;backdrop-filter:blur(6px)}
+.card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--panel-sheet)}
+h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin-bottom:4px}
+h2{font-size:16px;font-weight:700;letter-spacing:-.01em;margin-bottom:4px}
+.sub{color:var(--mute);font-size:13px;margin-bottom:14px;max-width:72ch}
+/* section labels: COACH MODE in 2DSUITE */
+.sec{font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:16px 0 8px}
+.sec:first-child{margin-top:0}
+
+/* the desks: 2DSUITE's coach-mode cards */
+.desk,.task{position:relative;isolation:isolate;overflow:hidden;display:block;width:100%;text-align:left;cursor:pointer;color:var(--ink);
+  border:1px solid var(--card-bd);border-radius:9px;background:var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 8px rgba(0,0,0,.18);
+  margin-bottom:5px;transition:border-color .2s,background .2s,box-shadow .2s}
+.desk::after,.task::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--card-sheen);box-shadow:var(--card-rim)}
+.desk:hover,.task:hover{border-color:rgba(var(--c-cy),.36);background:var(--card-hover)}
+.desk{padding:9px 13px;font-weight:600;font-size:13.5px}
+.desk.on{padding:11px 13px 11px 16px;color:var(--gr);border-color:rgba(var(--c-gr),.48);background:var(--card-on);box-shadow:0 0 18px rgba(var(--c-gr),.16),inset 0 1px 0 rgba(255,255,255,.16)}
+.desk.on::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,var(--cy),var(--gr))}
+.task{padding:8px 12px}
+.task b{display:block;font-weight:600;font-size:13px}
+.task span{font-size:11.5px;color:var(--mute);line-height:1.45}
+.task.on{border-color:rgba(var(--c-gr),.55);background:var(--card-on);box-shadow:0 0 14px rgba(var(--c-gr),.14),inset 0 1px 0 rgba(255,255,255,.16)}
+.task.on b{color:var(--gr)}
+
+/* fields */
+label.f{display:block;font-weight:600;font-size:12.5px;margin:13px 0 5px}
+label.f small{font-weight:400;color:var(--mute)}
+input.i,select.i,textarea.i{width:100%;background:var(--field);border:1px solid var(--field-bd);border-radius:9px;padding:8px 11px;outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+input.i,select.i{height:36px}
+textarea.i{min-height:74px;resize:vertical;line-height:1.5}
+input.i:focus,select.i:focus,textarea.i:focus{border-color:var(--gr);box-shadow:0 0 0 3px rgba(var(--c-gr),.16)}
+select.i option{background:#0e1727;color:#e8f1fb}
+:root[data-theme="light"] select.i option{background:#fff;color:#14202f}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* platforms: capsule pills that light green when ticked */
+.pick{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--card-bd);background:var(--card);border-radius:20px;padding:5px 13px;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;color:var(--mute)}
+.pick::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--card-sheen);box-shadow:var(--card-rim)}
+.pick:hover{border-color:rgba(var(--c-cy),.4);color:var(--ink)}
+.pick.on{border-color:rgba(var(--c-gr),.55);color:var(--gr);background:var(--card-on);box-shadow:0 0 10px rgba(var(--c-gr),.14)}
+.note{font-size:12.5px;color:var(--mute);margin-top:6px}
+.err{font-weight:600;font-size:13px;color:var(--rd);margin-top:10px;white-space:pre-wrap}
+
+/* a written piece: a card inside the glass */
+.piece{position:relative;isolation:isolate;border:1px solid var(--card-bd);border-radius:12px;background:var(--panel);box-shadow:var(--panel-rim);padding:14px;margin-top:14px;backdrop-filter:blur(6px)}
+.piece::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--panel-sheet)}
+.piece-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.piece-head b{font-size:13.5px}
+.badge{font:500 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:2px 9px;border:1px solid var(--line2);color:var(--mute)}
+.badge.ok{color:var(--gr);border-color:rgba(var(--c-gr),.5);background:rgba(var(--c-gr),.06)}
+.badge.warn{color:var(--or);border-color:rgba(var(--c-or),.5);background:rgba(var(--c-or),.06)}
+.badge.over{color:var(--rd);border-color:rgba(var(--c-ro),.55);background:rgba(var(--c-ro),.06)}
+.piece textarea{width:100%;min-height:150px;background:var(--field);border:1px solid var(--field-bd);border-radius:9px;padding:10px 12px;resize:vertical;line-height:1.55;outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.piece textarea:focus{border-color:var(--gr)}
+.piece-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;align-items:center}
+.piece-acts input.i{flex:1;min-width:160px;height:28px;font-size:12.5px}
+.empty{color:var(--mute);padding:26px 10px;text-align:center}
+.spin{width:18px;height:18px;border:3px solid var(--line2);border-top-color:var(--gr);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:-4px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* calendar: one glass card per day */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--card-bd);border-radius:10px;background:var(--card);padding:8px;min-height:150px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.day::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--card-sheen);box-shadow:var(--card-rim)}
+.day.today{border-color:rgba(var(--c-gr),.55);box-shadow:0 0 14px rgba(var(--c-gr),.14)}
+.day-h{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.day.today .day-h{color:var(--gr)}
+.slot{border:1px solid rgba(var(--c-cy),.3);border-radius:8px;background:var(--field);padding:6px 8px;margin-bottom:6px;font-size:12px;cursor:pointer}
+.slot:hover{border-color:rgba(var(--c-cy),.6)}
+.slot b{display:block;font:500 10px var(--mono);letter-spacing:.06em;color:var(--cy)}
+.slot.posted{opacity:.6}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#03060d;padding:9px 16px;border-radius:10px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:92vw}
+:root[data-theme="light"] .toast{color:#fff}
+.toast.on{opacity:1}
+@media (max-width:860px){
+  .grid,.two{grid-template-columns:1fr}
+  .week{grid-template-columns:1fr}
+  .day{min-height:0}
+  .dj-toolbar{justify-content:flex-start}
+}
+@media (max-width:600px){
+  .dj-appbar{padding:0 10px;gap:8px}
+  .dj-appbar .side:first-child{display:none}
+  .dj-appbar{justify-content:space-between}
+}
+/* 2Dops desktop: the app bar is the title bar */
+.dj-appbar{-webkit-app-region:drag;top:0!important}
+.dj-appbar button,.dj-appbar a,.dj-appbar .chip,.dj-appbar select{-webkit-app-region:no-drag}
+.win-ctl{display:inline-flex;gap:2px}
+.win-ctl button{width:38px;height:30px;border:0;border-radius:6px;background:transparent;color:var(--ink,#f0f8ff);cursor:pointer;display:grid;place-items:center}
+.win-ctl button:hover{background:rgba(0,200,255,.14)}
+.win-ctl button.x:hover{background:#ff2255;color:#fff}
+.win-ctl svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.4}
+@media (max-width:600px){.dj-appbar .side:first-child{display:flex}}
+</style>
+</head>
+<body class="dj dj-app">
+<div class="dj-pic" style="--dj-pic:url('./assets/bg/app-hex.jpg')"></div>
+<div class="dj-shell">
+  <header class="dj-appbar">
+    <div class="side">
+      <span class="chip" id="useChip" title="What this browser has used this month on your own AI key"></span>
+    </div>
+    <a class="dj-logo" title="2Dops by Djinja-C"><img src="./assets/icon_64.png?v=2" alt="">2Dops</a>
+    <div class="side r">
+      <span class="win-ctl"><button title="Minimise" onclick="window.win&&win.minimize()"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button><button title="Maximise" onclick="window.win&&win.maximize()"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button><button class="x" title="Close" onclick="window.win&&win.close()"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></span>
+    </div>
+  </header>
+  <nav class="dj-toolbar" id="tabs">
+    <div class="dj-grp gr">
+      <button class="dj-hxb tab" data-view="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7.3 7.3a1 1 0 0 1-1.4 0z"/><circle cx="8" cy="8" r="1.6"/></svg><span class="lbl">Brand</span></button>
+      <button class="dj-hxb tab on" data-view="create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.2 8.8a1.4 1.4 0 0 0 0-2L17.2 4.8a1.4 1.4 0 0 0-2 0L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span class="lbl">Create</span></button>
+    </div>
+    <div class="dj-grp or">
+      <button class="dj-hxb tab" data-view="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4h4v16h-4zM10 4h4v16h-4z"/><path d="M15.4 5.3l3.6-.9 3.2 14.6-3.6.9z"/></svg><span class="lbl">Library</span></button>
+      <button class="dj-hxb tab" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="lbl">Calendar</span></button>
+    </div>
+    <div class="dj-grp cy">
+      <button class="dj-hxb tab" data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span class="lbl">Settings</span></button>
+      <button class="dj-hxb" id="themeBtn" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="lbl">Theme</span></button>
+    </div>
+  </nav>
+<div class="wrap">
+
+  <section class="view on" id="v-create">
+    <div class="grid">
+      <aside class="card">
+        <div class="sec">Desk</div>
+        <div id="deskList"></div>
+        <div class="sec">What to make</div>
+        <div id="taskList"></div>
+      </aside>
+      <main>
+        <div class="card" id="formCard"></div>
+        <div id="results"></div>
+      </main>
+    </div>
+  </section>
+
+  <section class="view" id="v-library">
+    <div class="card">
+      <h1>Library</h1>
+      <div class="sub">Everything written here is kept in this browser. Use Export in Settings to move it to another device.</div>
+      <div class="row">
+        <select class="i" id="libDesk" style="width:auto"></select>
+        <select class="i" id="libStatus" style="width:auto">
+          <option value="">Any status</option><option value="draft">Draft</option><option value="approved">Approved</option><option value="posted">Posted</option>
+        </select>
+        <input class="i" id="libFind" placeholder="Find words" style="flex:1;min-width:160px">
+      </div>
+      <div id="libList"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-calendar">
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <h1 style="margin:0">Calendar</h1><span class="sp"></span>
+        <button class="btn sm" id="calPrev">Earlier</button>
+        <span class="chip" id="calLabel"></span>
+        <button class="btn sm" id="calNext">Later</button>
+        <button class="btn sm" id="calToday">This week</button>
+      </div>
+      <div class="sub">Give a piece a date in the Library or on its card and it shows here. Click one to open it.</div>
+      <div class="week" id="week"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-brand">
+    <div class="card">
+      <h1>Brand</h1>
+      <div class="sub">Fill this in once. Every desk writes from it, and may state only what is written here: a fact that is missing is left as a marked blank for you, never made up.</div>
+      <div id="brandForm"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn pri" id="brandSave">Save</button>
+        <button class="btn" id="brandStarter" title="Fills the boxes with the public description of 2DSUITE from djinja-c.com, for you to edit">Start from the Djinja-C text</button>
+        <span class="note" id="brandNote"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-settings">
+    <div class="two">
+      <div class="card">
+        <h2>Your AI</h2>
+        <div class="sub">The desks run on your own key, so nothing here waits for anyone's credit to renew. A key stays in this browser and goes only to the provider you chose. Keys saved in the 2DSUITE web app on this site are already here.</div>
+        <div id="keyRows"></div>
+        <label class="f">Short pieces <small>posts, captions, subject lines</small></label>
+        <select class="i" id="modelShort"></select>
+        <label class="f">Long pieces <small>articles, sequences, calendars</small></label>
+        <select class="i" id="modelLong"></select>
+        <div class="note">A model marked "needs a key" cannot be used until its provider has one above.</div>
+      </div>
+      <div class="card">
+        <h2>Limit and backup</h2>
+        <label class="f">Monthly limit <small>thousands of tokens, 0 for none</small></label>
+        <input class="i" id="limitK" type="number" min="0" step="50">
+        <div class="note" id="limitNote"></div>
+        <label class="f">Write in</label>
+        <select class="i" id="outLang">
+          <option>English (UK)</option><option>English (US)</option><option>Portuguese (Portugal)</option><option>Portuguese (Brazil)</option><option>Spanish</option><option>French</option><option>German</option><option>Italian</option>
+        </select>
+        <div class="sec">Backup</div>
+        <div class="row">
+          <button class="btn" id="expBtn">Export everything</button>
+          <button class="btn" id="impBtn">Import a backup</button>
+          <input type="file" id="impFile" accept="application/json,.json" style="display:none">
+        </div>
+        <div class="note">The backup holds your Brand and every piece. It never holds a key.</div>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// The AI providers and the request translation are the desktop app's own,
+// generated into this page by scripts/sync-web-llm-layer.js (npm test fails if
+// they drift). The Desk has no "main provider": every request names its model.
+var CFG = { provider: 'anthropic', baseUrl: (function(){ try{ return localStorage.getItem('djinja_base_url') || ''; }catch(_){ return ''; } })(), model: '' };
+// <<< LLM-LAYER:BEGIN — GENERATED from src/index.html by scripts/sync-web-llm-layer.js. Do NOT edit between these markers; edit the desktop app and re-run the script. npm test fails if the two differ.
+// ── MULTI-PROVIDER LLM LAYER ────────────────────────────────────────────
+// The app was hardwired to api.anthropic.com in 17 places. Rather than rewrite
+// each one, every site now calls llmFetch() with the same Anthropic-shaped body
+// it always sent; llmFetch translates the request, the response and the SSE
+// stream for non-Anthropic vendors. Anthropic itself is a straight passthrough,
+// so the default path is byte-identical to before.
+var LLM_PROVIDERS = {
+  anthropic: {
+    label: 'Anthropic — Claude',
+    keyHint: 'sk-ant-api03-...',
+    keyTest: function(k){ return k.indexOf('sk-ant-') === 0; },
+    getKey: 'https://console.anthropic.com/settings/keys',
+    // Explicit: the list is ordered most-capable-first for the dropdown, so
+    // taking models[0] as the default would silently pick the priciest model.
+    defaultModel: 'claude-sonnet-5',
+    models: [
+      ['claude-fable-5-1',           'Fable 5.1 — most capable, highest cost'],
+      ['claude-opus-5',              'Opus 5 — very capable'],
+      ['claude-sonnet-5',            'Sonnet 5 — balanced (recommended)'],
+      ['claude-haiku-4-5-20251001',  'Haiku 4.5 — fast & cheap']
+    ]
+  },
+  openai: {
+    label: 'OpenAI — GPT',
+    keyHint: 'sk-...',
+    keyTest: function(k){ return k.indexOf('sk-') === 0; },
+    getKey: 'https://platform.openai.com/api-keys',
+    baseUrl: 'https://api.openai.com/v1',
+    defaultModel: 'gpt-5-mini',
+    models: [
+      ['gpt-5.5',     'GPT-5.5 — most capable'],
+      ['gpt-5-mini',  'GPT-5 mini — balanced (recommended)'],
+      ['gpt-4.1',     'GPT-4.1']
+    ]
+  },
+  google: {
+    label: 'Google — Gemini',
+    keyHint: 'AIza...',
+    keyTest: function(k){ return k.length > 20 && !/\s/.test(k) && !/^(sk-|gsk_|xai-)/.test(k); },   // never another provider's key
+    getKey: 'https://aistudio.google.com/apikey',
+    defaultModel: 'gemini-3.6-flash',
+    // Only Flash is free — Pro moved to paid-only billing in April 2026. The
+    // badge lives on the model row, not the provider row, so picking Pro
+    // doesn't silently promise something that's no longer true.
+    freeNote: 'Flash models are free, no card — Pro needs billing enabled',
+    models: [
+      ['gemini-3.1-pro-preview', 'Gemini 3.1 Pro — most capable'],
+      ['gemini-3.6-flash',       'Gemini 3.6 Flash — fast (recommended) · FREE']
+    ]
+  },
+  // Named presets below all speak OpenAI's /chat/completions shape too, so
+  // they share the exact same translation branch in llmFetch() as 'openai' —
+  // only the baseUrl and model list differ. Each one used to only be reachable
+  // through 'custom' by typing its base URL from memory; naming them removes
+  // that friction and is why the model picker now clears 10 options.
+  groq: {
+    label: 'Groq — fast, free, text only',
+    keyHint: 'gsk_...',
+    keyTest: function(k){ return k.indexOf('gsk_') === 0; },
+    getKey: 'https://console.groq.com/keys',
+    baseUrl: 'https://api.groq.com/openai/v1',
+    // Model list verified live against the /models endpoint on 2026-09-03.
+    // The Llama ids this shipped with (llama-3.3-70b-versatile,
+    // llama-3.1-8b-instant) had already been withdrawn from Groq and 404'd —
+    // caught only because Carlos pasted a real key. Re-check with:
+    //   curl -s https://api.groq.com/openai/v1/models -H "Authorization: Bearer $KEY"
+    // Qwen is the default, NOT gpt-oss, despite gpt-oss being the bigger name.
+    // The gpt-oss pair are reasoning models: they emit ~50 streamed deltas into
+    // a `reasoning` field before a single character of `content`. 2DSUITE always
+    // streams and only reads delta.content, so if the token budget runs out
+    // mid-thought the user gets a completely blank reply. Measured against a
+    // live key: at 300 tokens gpt-oss produced 297 reasoning deltas and ZERO
+    // content; qwen produced full content at 256. A coach cannot afford a
+    // silent blank, so the reliable model leads.
+    defaultModel: 'qwen/qwen3.8-27b',
+    // Whole account is free, no card, ever.
+    freeNote: 'Free tier, no card — but TEXT ONLY: no provider on Groq can see your screen',
+    // NOT ONE Groq model accepts image content (verified across gpt-oss,
+    // qwen and compound — all return "content must be a string"). 2DSUITE is a
+    // screen coach, so this is a real limitation, not a footnote: Watch &
+    // Suggest, Read Screen and "what am I looking at" cannot work here.
+    // llmFetch() degrades gracefully rather than throwing a raw API error.
+    vision: false,
+    models: [
+      ['qwen/qwen3.8-27b',    'Qwen 3.8 27B — direct answers (recommended) · FREE · no vision'],
+      ['openai/gpt-oss-120b', 'GPT-OSS 120B — most capable, thinks first · FREE · no vision'],
+      ['openai/gpt-oss-20b',  'GPT-OSS 20B — thinks first · FREE · no vision']
+    ]
+  },
+  deepseek: {
+    label: 'DeepSeek',
+    keyHint: 'sk-...',
+    keyTest: function(k){ return k.indexOf('sk-') === 0; },
+    getKey: 'https://platform.deepseek.com/api_keys',
+    baseUrl: 'https://api.deepseek.com',
+    defaultModel: 'deepseek-v4-flash',
+    models: [
+      ['deepseek-v4-pro',   'DeepSeek V4 Pro — most capable'],
+      ['deepseek-v4-flash', 'DeepSeek V4 Flash — fast (recommended)']
+    ]
+  },
+  xai: {
+    label: 'xAI — Grok',
+    keyHint: 'xai-...',
+    keyTest: function(k){ return k.indexOf('xai-') === 0; },
+    getKey: 'https://console.x.ai',
+    baseUrl: 'https://api.x.ai/v1',
+    defaultModel: 'grok-4.3',
+    models: [
+      ['grok-4.6', 'Grok 4.6 — most capable'],
+      ['grok-4.3', 'Grok 4.3 — fast (recommended)']
+    ]
+  },
+  mistral: {
+    label: 'Mistral',
+    keyHint: 'API key',
+    keyTest: function(k){ return k.length > 0; },
+    getKey: 'https://console.mistral.ai/api-keys',
+    baseUrl: 'https://api.mistral.ai/v1',
+    // "-latest" aliases, not a dated snapshot — Mistral keeps these pointed at
+    // its current model in each tier, so they don't go stale the way the
+    // Gemini/GPT ids above did the moment a vendor retires a specific id.
+    defaultModel: 'mistral-small-latest',
+    // Free "Experiment" tier, no card — rate-limited for eval, not built for
+    // heavy daily use the way Groq's free tier is.
+    freeNote: 'Free evaluation tier, no card — rate-limited, not for heavy daily use',
+    models: [
+      ['mistral-large-latest', 'Mistral Large — most capable · FREE'],
+      ['mistral-small-latest', 'Mistral Small — fast (recommended) · FREE']
+    ]
+  },
+  // Anything else exposing OpenAI's /chat/completions: OpenRouter, Together,
+  // Perplexity, Cerebras, LM Studio, Ollama, vLLM. User supplies base URL + model id.
+  custom: {
+    label: 'Custom / local (OpenAI-compatible)',
+    keyHint: 'API key, or any text for a local server',
+    keyTest: function(k){ return k.length > 0; },
+    getKey: '',
+    needsBaseUrl: true,
+    models: []
+  }
+};
+
+function llmProvider(){ return LLM_PROVIDERS[CFG.provider] || LLM_PROVIDERS.anthropic; }
+function llmKeyFor(p){
+  // Anthropic keeps its original storage key so existing installs keep working.
+  // Trimmed: a key pasted with a space or a line end is refused by every provider.
+  if(p === 'anthropic') return (localStorage.getItem('coachos_key') || '').trim();
+  return (localStorage.getItem('djinja_key_' + p) || '').trim();
+}
+// <<< KEY-CHECK:BEGIN
+// A KEY IN THE WRONG BOX. Carlos, 2026-10-05: "I already pasted my key!!" The
+// chat said "API error 400: API key not valid. Please pass a valid API key":
+// Google's words. The Google box took anything longer than 20 characters, so a
+// Claude key pasted while the provider was set to Google was saved as a Google
+// key and every question went to Google with it. A key says whose it is by how
+// it starts; these three functions read that, with no page and no storage.
+function keyBelongsTo(k){
+  k = String(k || '').trim();
+  if(/^sk-ant-/.test(k)) return 'anthropic';
+  if(/^gsk_/.test(k))    return 'groq';
+  if(/^xai-/.test(k))    return 'xai';
+  if(/^AIza/.test(k))    return 'google';
+  if(/^sk-/.test(k))     return 'sk';          // OpenAI, DeepSeek and others share this start
+  return '';
+}
+// '' when the key may go in this provider's box; else the provider it belongs to.
+function keyWrongBox(provider, k){
+  var b = keyBelongsTo(k);
+  if(!b || b === provider) return '';
+  if(provider === 'custom' || provider === 'mistral') return '';     // any text is a valid key there
+  if(b === 'sk') return (provider === 'openai' || provider === 'deepseek') ? '' : 'openai';
+  return b;
+}
+// Did the provider refuse the KEY (not the request)?
+function keyRejected(status, msg){
+  msg = String(msg || '');
+  if(status === 401 || status === 403) return true;
+  return status === 400 && /api key not valid|api_key_invalid|invalid api key|incorrect api key|invalid x-api-key|invalid authentication/i.test(msg);
+}
+// >>> KEY-CHECK:END
+function _provName(p){ try{ return LLM_PROVIDERS[p].label.split(' — ')[0]; }catch(_){ return String(p || 'the provider'); } }
+// Put a key where it belongs. Returns the provider it went to, or ''.
+function keyMoveToOwner(fromProvider, k){
+  var to = keyWrongBox(fromProvider, k);
+  if(!to || !LLM_PROVIDERS[to]) return '';
+  if(!llmKeyFor(to)) llmSetKeyFor(to, String(k).trim());
+  try{
+    if(llmKeyFor(fromProvider) === String(k).trim()){
+      if(fromProvider === 'anthropic') localStorage.removeItem('coachos_key'); else localStorage.removeItem('djinja_key_' + fromProvider);
+    }
+  }catch(_){}
+  return to;
+}
+function llmSetKeyFor(p, k){
+  if(p === 'anthropic') localStorage.setItem('coachos_key', k);
+  else localStorage.setItem('djinja_key_' + p, k);
+}
+function llmDefaultModel(p){
+  var d = LLM_PROVIDERS[p];
+  if(!d) return '';
+  if(d.defaultModel) return d.defaultModel;
+  return d.models.length ? d.models[0][0] : '';
+}
+// A model from ANOTHER provider is written "provider::model" (Carlos,
+// 2026-09-29: "I need to select free models for small tasks" - Claude for the
+// real work, a free Gemini or Groq model for the quick questions). A bare id
+// belongs to the provider chosen in Settings.
+function llmSplitModel(id){
+  var s = String(id || ''), i = s.indexOf('::');
+  if(i > 0 && LLM_PROVIDERS[s.slice(0, i)]) return { provider: s.slice(0, i), model: s.slice(i + 2), prefixed: true };
+  return { provider: (typeof CFG !== 'undefined' && CFG.provider) || 'anthropic', model: s, prefixed: false };
+}
+
+// Anthropic content blocks -> OpenAI content parts.
+// `noVision` providers (Groq today) reject any array-shaped content outright
+// with "content must be a string", so images are replaced by a plain sentence.
+// Telling the model it is blind beats letting it hallucinate a screen it never
+// received, and beats surfacing a raw 400 to the user.
+function _blocksToOpenAI(content, noVision){
+  if(typeof content === 'string') return content;
+  var parts = [], dropped = 0;
+  (content || []).forEach(function(b){
+    if(b.type === 'text') parts.push({ type:'text', text:b.text });
+    else if(b.type === 'image' && b.source){
+      if(noVision){ dropped++; return; }
+      parts.push({ type:'image_url', image_url:{ url:'data:' + b.source.media_type + ';base64,' + b.source.data } });
+    }
+  });
+  if(dropped){
+    parts.push({ type:'text', text:'[' + dropped + ' screenshot/image not sent: the selected provider (' +
+      (llmProvider().label || CFG.provider) + ') has no vision support. Say so plainly if asked what is on ' +
+      'screen — do not guess. Switching to Anthropic, Google or OpenAI in Settings restores it.]' });
+  }
+  // A noVision provider needs a bare string, never a one-element array.
+  if(noVision) return parts.map(function(p){ return p.text || ''; }).join('\n');
+  return parts.length === 1 && parts[0].type === 'text' ? parts[0].text : parts;
+}
+function _blocksToGoogle(content){
+  if(typeof content === 'string') return [{ text: content }];
+  var parts = [];
+  (content || []).forEach(function(b){
+    if(b.type === 'text') parts.push({ text:b.text });
+    else if(b.type === 'image' && b.source)
+      parts.push({ inline_data:{ mime_type:b.source.media_type, data:b.source.data } });
+  });
+  return parts.length ? parts : [{ text:'' }];
+}
+// Anthropic system field is a string or an array of text blocks (cache_control).
+function _systemText(sys){
+  if(!sys) return '';
+  if(typeof sys === 'string') return sys;
+  return (sys || []).map(function(b){ return b.text || ''; }).join('\n');
+}
+
+// One Anthropic-shaped SSE line, so the existing stream reader needs no changes.
+function _sseTextDelta(t){
+  return 'data: ' + JSON.stringify({ type:'content_block_delta', delta:{ type:'text_delta', text:t } }) + '\n\n';
+}
+// Wrap a vendor SSE body in a stream that emits Anthropic events instead.
+// One self-driving async loop rather than a pull() handler: a pull that enqueues
+// nothing (every "data: [DONE]" line, and any chunk that splits mid-JSON) was
+// not always re-invoked, so the stream hung forever on real multi-chunk replies.
+function _translateStream(body, pickText){
+  var reader = body.getReader(), dec = new TextDecoder(), enc = new TextEncoder();
+  return new ReadableStream({
+    start: async function(c){
+      c.enqueue(enc.encode('data: ' + JSON.stringify({ type:'content_block_start', index:0, content_block:{ type:'text', text:'' } }) + '\n\n'));
+      var buf = '';
+      var emitted = 0;
+      try{
+        while(true){
+          var r = await reader.read();
+          if(r.done) break;
+          buf += dec.decode(r.value, { stream:true });
+          var lines = buf.split('\n');
+          buf = lines.pop();          // keep the partial line for the next chunk
+          for(var i = 0; i < lines.length; i++){
+            var ln = lines[i];
+            if(ln.indexOf('data:') !== 0) continue;
+            var raw = ln.slice(5).trim();
+            if(!raw || raw === '[DONE]') continue;
+            try{
+              var t = pickText(JSON.parse(raw));
+              if(t){ emitted++; c.enqueue(enc.encode(_sseTextDelta(t))); }
+            }catch(e){}
+          }
+        }
+      }catch(e){}
+      // A stream that completes having emitted nothing must not render as an
+      // empty bubble. Reasoning models (Groq's gpt-oss pair) spend the whole
+      // budget in a `reasoning` field and never reach `content`, so the user
+      // saw a blank reply with no clue why. Say what happened instead.
+      if(!emitted){
+        c.enqueue(enc.encode(_sseTextDelta(
+          'The model returned nothing. This usually means it spent its whole ' +
+          'token budget thinking before it started answering. Pick a model that ' +
+          'answers directly (on Groq: Qwen), or ask a shorter question.')));
+      }
+      c.enqueue(enc.encode('data: ' + JSON.stringify({ type:'content_block_stop', index:0 }) + '\n\n'));
+      c.close();
+    },
+    cancel: function(){ try{ reader.cancel(); }catch(e){} }
+  });
+}
+function _fakeResponse(bodyObj){
+  return new Response(JSON.stringify(bodyObj), { status:200, headers:{ 'content-type':'application/json' } });
+}
+
+// Drop-in for fetch() against the Anthropic messages endpoint. Keeps the same
+// signature so call sites are unchanged; ignores the url when the selected
+// provider is not Anthropic.
+// Pull the assistant's text out of a non-streaming Anthropic response.
+//
+// Call sites used to read data.content[0].text directly, which assumes the
+// FIRST block is the text. It often is not: a thinking block, or a tool_use
+// block, can precede it, and then .text is undefined and the caller reports
+// an empty reply for a response that actually arrived fine. Scan for the
+// first real text block instead of trusting position.
+function _llmText(data){
+  try{
+    if(!data || !Array.isArray(data.content)) return '';
+    for(var i=0;i<data.content.length;i++){
+      var b = data.content[i];
+      if(b && b.type === 'text' && typeof b.text === 'string' && b.text) return b.text;
+    }
+    // Older/other shapes occasionally omit `type` entirely.
+    for(var j=0;j<data.content.length;j++){
+      var c = data.content[j];
+      if(c && !c.type && typeof c.text === 'string' && c.text) return c.text;
+    }
+  }catch(_){}
+  return '';
+}
+
+async function llmFetch(url, init){
+  var prov = CFG.provider || 'anthropic';
+  // The model may name its own provider ("google::gemini-3.6-flash").
+  var _named = /"model"\s*:\s*"[a-z]+::/.test(String((init && init.body) || ''));
+  if(prov === 'anthropic' && !_named) return fetch(url, init);
+
+  var req = {};
+  try{ req = JSON.parse((init && init.body) || '{}'); }catch(e){}
+  var _sp = llmSplitModel(req.model);
+  if(_sp.prefixed){ prov = _sp.provider; req.model = _sp.model; }
+  if(prov === 'anthropic'){
+    // Claude, asked for by name while another provider is the main one.
+    var _h = Object.assign({}, (init && init.headers) || {}, { 'x-api-key': llmKeyFor('anthropic') });
+    return fetch(url, Object.assign({}, init, { headers: _h, body: JSON.stringify(req) }));
+  }
+  var sys = _systemText(req.system);
+  var streaming = !!req.stream;
+  var key = llmKeyFor(prov);
+
+  if(prov === 'google'){
+    var gModel = req.model || llmDefaultModel('google');
+    var contents = (req.messages || []).map(function(m){
+      return { role: m.role === 'assistant' ? 'model' : 'user', parts: _blocksToGoogle(m.content) };
+    });
+    var gBody = { contents: contents, generationConfig:{ maxOutputTokens: req.max_tokens || 1024 } };
+    if(sys) gBody.systemInstruction = { parts:[{ text: sys }] };
+    var gUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(gModel) + ':' +
+               (streaming ? 'streamGenerateContent?alt=sse&key=' : 'generateContent?key=') + encodeURIComponent(key);
+    var gRes = await fetch(gUrl, { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify(gBody) });
+    if(!gRes.ok || !gRes.body) return gRes;
+    if(streaming){
+      return new Response(_translateStream(gRes.body, function(ev){
+        try{ return ev.candidates[0].content.parts.map(function(p){ return p.text || ''; }).join(''); }catch(e){ return ''; }
+      }), { status:200, headers:{ 'content-type':'text/event-stream' } });
+    }
+    var gj = await gRes.json(), gTxt = '';
+    try{ gTxt = gj.candidates[0].content.parts.map(function(p){ return p.text || ''; }).join(''); }catch(e){}
+    return _fakeResponse({
+      content:[{ type:'text', text:gTxt }], role:'assistant', model:gModel, stop_reason:'end_turn',
+      usage:{ input_tokens:(gj.usageMetadata||{}).promptTokenCount||0, output_tokens:(gj.usageMetadata||{}).candidatesTokenCount||0 }
+    });
+  }
+
+  // Everything left (openai, groq, deepseek, xai, mistral, custom) speaks the
+  // same /chat/completions shape — only the base URL differs. Named presets
+  // carry their own fixed baseUrl; only 'custom' falls back to what the user typed.
+  var base = ((LLM_PROVIDERS[prov] || {}).baseUrl || (prov === 'custom' ? CFG.baseUrl : '') || '').replace(/\/+$/, '');
+  if(!base) throw new Error('Set a base URL for the custom provider in Settings.');
+  var msgs = [];
+  if(sys) msgs.push({ role:'system', content: sys });
+  // Providers that cannot accept images at all (Groq) get them stripped with a
+  // note, rather than a 400 the user has to decode.
+  var _noVision = (LLM_PROVIDERS[prov] || {}).vision === false;
+  (req.messages || []).forEach(function(m){ msgs.push({ role:m.role, content:_blocksToOpenAI(m.content, _noVision) }); });
+  var oBody = { model: req.model, messages: msgs, max_completion_tokens: req.max_tokens || 1024 };
+  if(streaming) oBody.stream = true;
+  var oRes = await fetch(base + '/chat/completions', {
+    method:'POST',
+    headers:{ 'content-type':'application/json', 'authorization':'Bearer ' + key },
+    body: JSON.stringify(oBody)
+  });
+  if(!oRes.ok || !oRes.body) return oRes;
+  if(streaming){
+    return new Response(_translateStream(oRes.body, function(ev){
+      try{ return ev.choices[0].delta.content || ''; }catch(e){ return ''; }
+    }), { status:200, headers:{ 'content-type':'text/event-stream' } });
+  }
+  var oj = await oRes.json(), oTxt = '';
+  try{ oTxt = oj.choices[0].message.content || ''; }catch(e){}
+  // Same blank-reply guard as the streaming path: a reasoning model that ran
+  // out of budget returns content:"" with finish_reason:"length" and its whole
+  // output sitting in `reasoning`. Never hand that back as an empty string.
+  if(!oTxt){
+    var _fr = '', _reas = '';
+    try{ _fr = oj.choices[0].finish_reason || ''; _reas = oj.choices[0].message.reasoning || ''; }catch(e){}
+    oTxt = _reas || _fr === 'length'
+      ? 'The model ran out of tokens while thinking and never produced an answer. ' +
+        'Pick a model that answers directly (on Groq: Qwen), or ask a shorter question.'
+      : 'The model returned an empty response.';
+  }
+  return _fakeResponse({
+    content:[{ type:'text', text:oTxt }], role:'assistant', model:oj.model || req.model, stop_reason:'end_turn',
+    usage:{ input_tokens:(oj.usage||{}).prompt_tokens||0, output_tokens:(oj.usage||{}).completion_tokens||0 }
+  });
+}
+// >>> LLM-LAYER:END
+
+// <<< DESK-PURE:BEGIN  (no page, no storage, no network: scripts/test-desk.mjs runs this as it is)
+// Where a post goes. `limit` is a hard limit of the platform; `aim` is a length
+// that reads well there. `compose` is the platform's own page for writing a
+// post; `prefill` means the text can be handed over in the link.
+var DESK_PLATFORMS = {
+  linkedin:  { label:'LinkedIn',       limit:3000, aim:1200, tags:'3 to 5',  compose:'https://www.linkedin.com/feed/?shareActive=true&text=', prefill:true },
+  instagram: { label:'Instagram',      limit:2200, aim:600,  tags:'5 to 10', compose:'https://www.instagram.com/' },
+  facebook:  { label:'Facebook',       limit:0,    aim:500,  tags:'0 to 3',  compose:'https://www.facebook.com/' },
+  tiktok:    { label:'TikTok',         limit:0,    aim:300,  tags:'3 to 5',  compose:'https://www.tiktok.com/upload' },
+  youtube:   { label:'YouTube Shorts', limit:0,    aim:300,  tags:'3 to 5',  compose:'https://studio.youtube.com/' },
+  x:         { label:'X',              limit:280,  aim:240,  tags:'0 to 2',  compose:'https://twitter.com/intent/tweet?text=', prefill:true }
+};
+var DESK_PIECE = '=== PIECE:';
+// The desks. Named for the work. `size` picks the model: short or long.
+// A task's `ask` is what the writer is told to make; {curly} names are the blanks.
+var DESK_DISCIPLINES = [
+  { id:'social', label:'Social Media', tasks:[
+    { id:'post', label:'A post', hint:'One idea, written for each platform you tick', size:'short', platforms:true,
+      fields:[{ k:'topic', label:'What is it about?', area:true, need:true }, { k:'goal', label:'What should the reader do?', ph:'e.g. try the free plan' }],
+      ask:'Write one social media post about: {topic}.\nGoal for the reader: {goal}.\nWrite a separate version for each platform listed below, each one written FOR that platform and not copied between them. Each version: an opening line that earns the second line, the body, one clear call to action, then hashtags on the last line.' },
+    { id:'week', label:'A week of posts', hint:'Seven days, one post a day', size:'long', platforms:true,
+      fields:[{ k:'theme', label:'Theme of the week', area:true, need:true }, { k:'mix', label:'Mix', ph:'e.g. 3 teaching, 2 product, 1 story, 1 question' }],
+      ask:'Plan and write a week of social media posts, Monday to Sunday, one a day, on the theme: {theme}.\nMix of kinds: {mix}.\nEach day is ONE piece labelled with the day and the platform it is for (rotate through the platforms listed below). No two days may open the same way.' },
+    { id:'hooks', label:'Opening lines', hint:'Ten ways to start a post', size:'short',
+      fields:[{ k:'topic', label:'Topic', area:true, need:true }],
+      ask:'Write ten different opening lines for a social media post about: {topic}.\nOne piece, a numbered list. Each line under 120 characters, each one a different angle (a question, a number, a mistake, a contrast, a short story). No clickbait.' },
+    { id:'reply', label:'Replies to a comment', hint:'Three ways to answer', size:'short',
+      fields:[{ k:'comment', label:'The comment', area:true, need:true }, { k:'aim', label:'What you want from the reply', ph:'e.g. thank them and invite a demo' }],
+      ask:'Someone commented on our post: "{comment}".\nWrite three different replies, each its own piece (labelled Warm, Direct, Curious). Aim: {aim}. Two sentences at most each.' }
+  ]},
+  { id:'copy', label:'Copywriting', tasks:[
+    { id:'ad', label:'Advert', hint:'Headlines and body, several versions', size:'short',
+      fields:[{ k:'offer', label:'What are you advertising?', area:true, need:true }, { k:'where', label:'Where will it run?', ph:'e.g. Instagram feed, LinkedIn' }],
+      ask:'Write advert copy for: {offer}.\nIt will run on: {where}.\nGive three versions, each its own piece (labelled by its angle). Each: five headlines under 40 characters, a primary text under 125 characters, a longer text of two or three sentences, and a button label.' },
+    { id:'landing', label:'Landing page section', hint:'Headline, benefits, call to action', size:'long',
+      fields:[{ k:'page', label:'What is the page for?', area:true, need:true }, { k:'reader', label:'Who lands on it?', ph:'e.g. a BIM manager who clicked an advert' }],
+      ask:'Write the text for a landing page for: {page}.\nThe visitor: {reader}.\nOne piece with these parts in order, each under its own plain heading: Headline (under 10 words), Subheadline (one sentence), Three benefits (a short title and two sentences each), How it works (three steps), Objection and answer (three), Call to action (button label and one line under it).' },
+    { id:'blog', label:'Blog article', hint:'A full article with headings', size:'long',
+      fields:[{ k:'title', label:'Subject or working title', area:true, need:true }, { k:'words', label:'Length in words', ph:'800' }],
+      ask:'Write a blog article about: {title}.\nLength: about {words} words.\nOne piece. A title, a two-sentence opening that says what the reader will be able to do, plain headings, short paragraphs, one concrete example, and a closing paragraph with one call to action. Teach something; do not sell until the end.' },
+    { id:'video', label:'Video script', hint:'Short video with shot notes', size:'short',
+      fields:[{ k:'topic', label:'What is the video about?', area:true, need:true }, { k:'secs', label:'Length in seconds', ph:'45' }],
+      ask:'Write a script for a short vertical video about: {topic}.\nLength: {secs} seconds.\nOne piece. Lines as "ON SCREEN: ..." and "VOICE: ..." in order. The first three seconds must show the problem. End on one call to action. Then a caption for the post and hashtags.' }
+  ]},
+  { id:'email', label:'Email Marketing', tasks:[
+    { id:'news', label:'Newsletter', hint:'One issue', size:'long',
+      fields:[{ k:'news', label:'What is new or worth saying?', area:true, need:true }],
+      ask:'Write one issue of our newsletter. What there is to say: {news}.\nOne piece: three subject lines (under 50 characters each), a preview line (under 90 characters), then the email: a greeting, short sections with plain headings, one main call to action, a sign-off.' },
+    { id:'seq', label:'Sequence', hint:'Several emails that follow one another', size:'long',
+      fields:[{ k:'aim', label:'What is the sequence for?', area:true, need:true, ph:'e.g. welcome a new free user and lead them to the paid plan' }, { k:'n', label:'How many emails', ph:'5' }],
+      ask:'Write an email sequence. Purpose: {aim}.\nNumber of emails: {n}.\nEach email is its own piece, labelled "Email 1, day 0" and so on with the day it is sent. Each: a subject line, a preview line, the body (under 180 words), one call to action. Each email does ONE job and says what comes next.' },
+    { id:'subjects', label:'Subject lines', hint:'Twenty for one email', size:'short',
+      fields:[{ k:'email', label:'What is the email about?', area:true, need:true }],
+      ask:'Write twenty subject lines for an email about: {email}.\nOne piece, a numbered list, each under 50 characters, grouped under plain headings: Curiosity, Benefit, Direct, Question. No capitals for emphasis, no false urgency.' },
+    { id:'follow', label:'Follow-up', hint:'To someone who has not replied', size:'short',
+      fields:[{ k:'context', label:'What did you send, and to whom?', area:true, need:true }],
+      ask:'Write a follow-up email to someone who has not replied. Context: {context}.\nThree versions, each its own piece (labelled Short, Helpful, Last one). Under 90 words each. Polite, no guilt, one easy question to answer.' }
+  ]},
+  { id:'seo', label:'SEO', tasks:[
+    { id:'keywords', label:'Keyword ideas', hint:'Grouped by what the searcher wants', size:'short',
+      fields:[{ k:'topic', label:'Topic or page', area:true, need:true }],
+      ask:'Suggest search phrases people would type for: {topic}.\nOne piece. Group them under plain headings: Wants to learn, Wants to compare, Wants to buy, Has a problem. Eight phrases a group. These are ideas to check in a keyword tool: do NOT give search volumes or difficulty, you do not know them.' },
+    { id:'outline', label:'Article outline', hint:'Headings and what goes under each', size:'short',
+      fields:[{ k:'phrase', label:'Search phrase to answer', area:true, need:true }],
+      ask:'Write an outline for an article that answers the search: {phrase}.\nOne piece: a title under 60 characters, the question the reader has, then each heading with two lines on what goes under it, questions to answer near the end, and three other pages of ours it should link to (leave a blank if Brand does not name them).' },
+    { id:'meta', label:'Page title and description', hint:'For the search result', size:'short',
+      fields:[{ k:'page', label:'What is on the page?', area:true, need:true }],
+      ask:'Write the search-result text for a page about: {page}.\nFive options, each its own piece (labelled Option 1 to 5). Each: a title of at most 60 characters and a description of at most 155 characters. Count the characters and state the count after each.' }
+  ]}
+];
+function deskFind(deskId, taskId){
+  for(var i = 0; i < DESK_DISCIPLINES.length; i++){
+    if(DESK_DISCIPLINES[i].id !== deskId) continue;
+    var t = DESK_DISCIPLINES[i].tasks;
+    for(var j = 0; j < t.length; j++) if(t[j].id === taskId) return { desk: DESK_DISCIPLINES[i], task: t[j] };
+    return { desk: DESK_DISCIPLINES[i], task: null };
+  }
+  return { desk: null, task: null };
+}
+// What the Brand page holds, in the order it is shown and sent.
+var DESK_BRAND_FIELDS = [
+  { k:'name',     label:'Business or product name' },
+  { k:'what',     label:'What it is, in a sentence or two', area:true },
+  { k:'audience', label:'Who it is for', area:true },
+  { k:'problems', label:'The problems it solves for them', area:true },
+  { k:'proof',    label:'Facts you can state', hint:'numbers, results, things it really does', area:true },
+  { k:'offers',   label:'Offers and prices', area:true },
+  { k:'links',    label:'Links to send people to', area:true },
+  { k:'tone',     label:'Tone of voice', hint:'how you sound', area:true },
+  { k:'avoid',    label:'Words and claims to avoid', area:true }
+];
+function deskBrandText(brand){
+  brand = brand || {};
+  var out = [];
+  DESK_BRAND_FIELDS.forEach(function(f){
+    var v = String(brand[f.k] == null ? '' : brand[f.k]).trim();
+    if(v) out.push(f.label.toUpperCase() + ':\n' + v);
+  });
+  return out.join('\n\n');
+}
+// The rules every desk writes under. The first one is the reason this page can
+// be trusted with a business's name.
+var DESK_RULES =
+  'You write marketing text for the business described under BRAND. You are a specialist at one desk; the desk is named in the request.\n\n' +
+  'TRUTH\n' +
+  '- State only facts that are written under BRAND or in the request. Never invent a number, a price, a customer, a testimonial, a quote, an award, a date or a feature.\n' +
+  '- When a fact you need is not there, leave a blank written exactly as [ADD: what is needed] and carry on. A blank is correct; a guess is a fault.\n' +
+  '- No claims of being the best, the first or the only one unless BRAND says so.\n\n' +
+  'VOICE\n' +
+  '- Follow the tone under BRAND. Plain words, short sentences, the reader addressed as "you".\n' +
+  '- Never use the long dash (the em dash or the en dash). Use a full stop, a comma or a colon.\n' +
+  '- No emoji unless BRAND asks for them. No markdown: no asterisks, no hash signs, no bullet symbols other than a plain hyphen or a number.\n\n' +
+  'FORMAT\n' +
+  '- Give only the text asked for. No introduction, no remarks about what you did, no questions back.\n' +
+  '- Start every separate piece with a line of its own: ' + DESK_PIECE + ' <short label> ===\n' +
+  '- For a social post, the label is the platform name.';
+function deskFill(text, values){
+  return String(text).replace(/\{([a-z]+)\}/g, function(_, k){
+    var v = String((values || {})[k] == null ? '' : values[k]).trim();
+    return v || '(not given: use your judgement, and do not invent facts)';
+  });
+}
+// Everything one request is made of. o = { platforms:[ids], language, brand, values }
+function deskBuildPrompt(deskId, taskId, o){
+  o = o || {};
+  var f = deskFind(deskId, taskId);
+  if(!f.task) return null;
+  var user = 'DESK: ' + f.desk.label + '\nWRITE IN: ' + (o.language || 'English (UK)') + '\n\n' + deskFill(f.task.ask, o.values);
+  if(f.task.platforms){
+    var ids = (o.platforms || []).filter(function(p){ return DESK_PLATFORMS[p]; });
+    if(!ids.length) ids = ['linkedin'];
+    user += '\n\nPLATFORMS:\n' + ids.map(function(p){
+      var d = DESK_PLATFORMS[p];
+      return '- ' + d.label + ': about ' + d.aim + ' characters' + (d.limit ? ', never over ' + d.limit : '') + ', hashtags ' + d.tags;
+    }).join('\n');
+  }
+  var brand = deskBrandText(o.brand);
+  return {
+    system: DESK_RULES,
+    brand: 'BRAND\n' + (brand || '(nothing has been filled in yet: write in general terms and leave [ADD: ...] blanks for every fact about the business)'),
+    user: user,
+    size: f.task.size === 'long' ? 'long' : 'short',
+    maxTokens: f.task.size === 'long' ? 4000 : 1800
+  };
+}
+function deskRefinePrompt(piece, how, o){
+  o = o || {};
+  return {
+    system: DESK_RULES,
+    brand: 'BRAND\n' + (deskBrandText(o.brand) || '(nothing filled in)'),
+    user: 'DESK: ' + (o.deskLabel || 'Copywriting') + '\nWRITE IN: ' + (o.language || 'English (UK)') + '\n\nHere is a piece you wrote' + (o.platformLabel ? ' for ' + o.platformLabel : '') + ':\n\n' + String(piece) +
+          '\n\nChange it like this: ' + String(how) + '\n\nGive the whole piece again with the change made, as ONE piece. Keep every [ADD: ...] blank that is still unanswered.',
+    size: 'short', maxTokens: 2400
+  };
+}
+// The long dash never reaches the page, whatever the model wrote.
+function deskClean(text){
+  return String(text == null ? '' : text)
+    .replace(/\s*[—―]\s*/g, ', ').replace(/(\d)\s*–\s*(\d)/g, '$1 to $2').replace(/\s*–\s*/g, ', ')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/^#{1,6}\s+/gm, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+// Split what came back into its pieces. Text with no marker is one piece.
+function deskParsePieces(text){
+  var raw = String(text == null ? '' : text).replace(/\r\n/g, '\n');
+  var re = /^===\s*PIECE:\s*(.*?)\s*=*\s*$/gm, m, marks = [];
+  while((m = re.exec(raw))) marks.push({ at: m.index, end: re.lastIndex, label: m[1].replace(/=+$/, '').trim() });
+  if(!marks.length){ var one = deskClean(raw); return one ? [{ label:'', text: one }] : []; }
+  var out = [];
+  for(var i = 0; i < marks.length; i++){
+    var body = deskClean(raw.slice(marks[i].end, i + 1 < marks.length ? marks[i + 1].at : raw.length));
+    if(body) out.push({ label: marks[i].label, text: body });
+  }
+  return out;
+}
+// Which platform a piece's label names, if any.
+function deskPlatformOf(label){
+  var l = String(label || '').toLowerCase();
+  if(/linkedin/.test(l)) return 'linkedin';
+  if(/instagram|\binsta\b/.test(l)) return 'instagram';
+  if(/facebook/.test(l)) return 'facebook';
+  if(/tiktok|tik tok/.test(l)) return 'tiktok';
+  if(/youtube|shorts/.test(l)) return 'youtube';
+  if(/(^|[^a-z])x($|[^a-z])|twitter/.test(l)) return 'x';
+  return '';
+}
+function deskCount(text, platform){
+  var n = Array.from(String(text || '')).length, d = DESK_PLATFORMS[platform];
+  return { chars: n, limit: d ? d.limit : 0, over: !!(d && d.limit && n > d.limit) };
+}
+function deskBlanks(text){ return (String(text || '').match(/\[ADD:[^\]]*\]/g) || []).length; }
+// The link that opens the platform ready to write; with the text in it where the platform takes one.
+function deskComposeUrl(platform, text){
+  var d = DESK_PLATFORMS[platform];
+  if(!d) return '';
+  return d.prefill ? d.compose + encodeURIComponent(String(text || '')) : d.compose;
+}
+function deskMonthKey(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function deskDayKey(d){ return deskMonthKey(d) + '-' + String(d.getDate()).padStart(2, '0'); }
+// The seven days of the week a date is in, Monday first.
+function deskWeekDays(d){
+  var s = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  s.setDate(s.getDate() - ((s.getDay() + 6) % 7));
+  var out = [];
+  for(var i = 0; i < 7; i++){ var x = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i); out.push(x); }
+  return out;
+}
+// Is another request allowed this month? limitK = thousands of tokens, 0 = no limit.
+function deskAllowed(usedTokens, limitK){
+  var lim = Math.max(0, Number(limitK) || 0) * 1000;
+  if(!lim) return { ok: true, left: Infinity, share: 0 };
+  return { ok: usedTokens < lim, left: Math.max(0, lim - usedTokens), share: Math.min(1, usedTokens / lim) };
+}
+function deskTokensText(n){ n = Number(n) || 0; return n >= 1000000 ? (n / 1000000).toFixed(1) + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : String(n); }
+// A backup: Brand and pieces only. Never a key.
+function deskExportData(state){
+  return { app: 'djinja-c-desk', version: 1, exported: new Date().toISOString(), brand: state.brand || {}, pieces: state.pieces || [] };
+}
+function deskImportData(obj){
+  if(!obj || obj.app !== 'djinja-c-desk' || !Array.isArray(obj.pieces)) return null;
+  var ok = obj.pieces.filter(function(p){ return p && typeof p.id === 'string' && typeof p.text === 'string'; }).map(function(p){
+    return { id: p.id, desk: String(p.desk || ''), task: String(p.task || ''), label: String(p.label || ''), platform: String(p.platform || ''), text: p.text,
+             status: /^(draft|approved|posted)$/.test(p.status) ? p.status : 'draft', date: /^\d{4}-\d{2}-\d{2}$/.test(p.date || '') ? p.date : '',
+             created: String(p.created || ''), brief: String(p.brief || ''), versions: Array.isArray(p.versions) ? p.versions.filter(function(v){ return v && typeof v.text === 'string'; }) : [] };
+  });
+  var brand = {};
+  DESK_BRAND_FIELDS.forEach(function(f){ if(obj.brand && typeof obj.brand[f.k] === 'string') brand[f.k] = obj.brand[f.k]; });
+  return { brand: brand, pieces: ok };
+}
+// Imported pieces are added to what is here; one with the same id replaces the older copy.
+function deskMerge(mine, theirs){
+  var by = {}, out = [];
+  (mine || []).concat(theirs || []).forEach(function(p){ by[p.id] = p; });
+  Object.keys(by).forEach(function(k){ out.push(by[k]); });
+  out.sort(function(a, b){ return String(b.created).localeCompare(String(a.created)); });
+  return out;
+}
+// The public description of 2DSUITE, as djinja-c.com gives it. A starting text to edit, nothing more.
+var DESK_STARTER = {
+  name: '2DSUITE, by Djinja-C',
+  what: '2DSUITE is an AI desktop app that watches your screen, reads your BIM documents, cross-references drawings and specs, creates automation buttons, and catches coordination errors before they cost money.',
+  audience: 'People who produce building services drawings and models: Revit and MEP technicians, BIM coordinators and managers, and the firms they work in.',
+  problems: '', proof: '', offers: 'A free plan, and paid plans. [Check the current prices on https://djinja-c.com/2dsuite.html before quoting one.]',
+  links: 'https://djinja-c.com\nhttps://djinja-c.com/2dsuite.html',
+  tone: 'Direct and practical, one working professional to another. No hype.',
+  avoid: 'Guaranteed results. Claims about replacing people. Naming other products.'
+};
+// >>> DESK-PURE:END
+
+// ── state ────────────────────────────────────────────────────────────────
+var LS = { get: function(k, d){ try{ var v = localStorage.getItem(k); return v == null ? d : v; }catch(_){ return d; } }, set: function(k, v){ try{ localStorage.setItem(k, v); return true; }catch(_){ return false; } } };
+function loadJSON(k, d){ try{ var v = JSON.parse(LS.get(k, '')); return v == null ? d : v; }catch(_){ return d; } }
+var D = {
+  brand: loadJSON('desk_brand', {}),
+  pieces: loadJSON('desk_pieces', []),
+  usage: loadJSON('desk_usage', {}),               // { 'YYYY-MM': { in, out, n } }
+  desk: LS.get('desk_last_desk', 'social'),
+  task: '', platforms: loadJSON('desk_platforms', ['linkedin', 'instagram']),
+  shown: [], busy: false, week: new Date(), values: {}
+};
+function savePieces(){ if(!LS.set('desk_pieces', JSON.stringify(D.pieces))) toast('This browser is full: export a backup and delete old pieces.'); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+var toastT = null;
+function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
+
+// ── your AI ──────────────────────────────────────────────────────────────
+// The Anthropic key keeps the home the web app gave it, so it is not asked for twice.
+function keyOf(p){ return p === 'anthropic' ? (LS.get('djinja_api_key', '') || llmKeyFor('anthropic')) : llmKeyFor(p); }
+function setKey(p, k){
+  k = String(k || '').trim();
+  if(p === 'anthropic'){ LS.set('djinja_api_key', k); llmSetKeyFor('anthropic', k); } else llmSetKeyFor(p, k);
+}
+function allModels(){
+  var out = [];
+  Object.keys(LLM_PROVIDERS).forEach(function(p){
+    (LLM_PROVIDERS[p].models || []).forEach(function(m){ out.push({ id: p + '::' + m[0], provider: p, model: m[0], label: LLM_PROVIDERS[p].label.split(' — ')[0] + ': ' + m[1].replace(/\s*[—–]\s*/g, ', '), hasKey: !!keyOf(p) }); });
+  });
+  return out;
+}
+// The model for a size: the one chosen, if its provider has a key; else the first that has one.
+function modelFor(size){
+  var all = allModels(), want = LS.get(size === 'long' ? 'desk_model_long' : 'desk_model_short', '');
+  var hit = all.filter(function(m){ return m.id === want && m.hasKey; })[0];
+  if(hit) return hit;
+  var usable = all.filter(function(m){ return m.hasKey; });
+  if(!usable.length) return null;
+  var def = usable.filter(function(m){ return m.model === llmDefaultModel(m.provider); })[0];
+  return def || usable[0];
+}
+function monthUse(){ var u = D.usage[deskMonthKey(new Date())] || { in: 0, out: 0, n: 0 }; return u; }
+function addUse(u){
+  var k = deskMonthKey(new Date()), m = D.usage[k] || { in: 0, out: 0, n: 0 };
+  m.in += Number(u && u.input_tokens) || 0; m.out += Number(u && u.output_tokens) || 0; m.n += 1;
+  D.usage[k] = m; LS.set('desk_usage', JSON.stringify(D.usage)); renderUse();
+}
+function renderUse(){
+  var u = monthUse(), used = u.in + u.out, a = deskAllowed(used, LS.get('desk_limit_k', '0')), c = $('useChip');
+  c.textContent = 'This month: ' + deskTokensText(used) + ' tokens, ' + u.n + (u.n === 1 ? ' request' : ' requests') + (a.left === Infinity ? '' : ', ' + deskTokensText(a.left) + ' left');
+  c.className = 'chip' + (!a.ok ? ' stop' : a.share > 0.8 ? ' warn' : '');
+  var n = $('limitNote'); if(n) n.textContent = a.left === Infinity ? 'No limit set. Used so far this month: ' + deskTokensText(used) + ' tokens.' : 'Used ' + deskTokensText(used) + ' of ' + deskTokensText((Number(LS.get('desk_limit_k', '0')) || 0) * 1000) + ' tokens this month. When it is reached, the desks stop until you raise it.';
+}
+// One request to the chosen model. Returns { text, usage, model }.
+async function ask(p){
+  var m = modelFor(p.size);
+  if(!m) throw new Error('No AI key yet. Open Settings and paste a key from any provider: two of them are free.');
+  var a = deskAllowed(monthUse().in + monthUse().out, LS.get('desk_limit_k', '0'));
+  if(!a.ok) throw new Error('Your monthly limit is reached. Raise it in Settings to carry on.');
+  var body = {
+    model: m.provider === 'anthropic' ? m.model : m.id,
+    max_tokens: p.maxTokens,
+    // The rules and the Brand are the same on every request: cached, so they are paid for once.
+    system: [{ type:'text', text: p.system + '\n\n' + p.brand, cache_control:{ type:'ephemeral' } }],
+    messages: [{ role:'user', content: p.user }]
+  };
+  var res = await llmFetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': keyOf('anthropic'), 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify(body)
+  });
+  var data = null;
+  try{ data = await res.json(); }catch(_){}
+  if(!res.ok){
+    var why = (data && data.error && (data.error.message || data.error)) || ('the provider answered ' + res.status);
+    throw new Error(m.label.split(':')[0] + ' did not accept the request: ' + (typeof why === 'string' ? why : JSON.stringify(why)));
+  }
+  var text = '';
+  try{ text = (data.content || []).filter(function(c){ return c && c.type === 'text'; }).map(function(c){ return c.text; }).join('\n'); }catch(_){}
+  addUse(data && data.usage);
+  if(!String(text).trim()) throw new Error('The model sent back nothing. Try again, or choose another model in Settings.');
+  return { text: text, model: m.label };
+}
+
+// ── Create ───────────────────────────────────────────────────────────────
+function renderDesks(){
+  $('deskList').innerHTML = DESK_DISCIPLINES.map(function(d){ return '<button class="desk' + (d.id === D.desk ? ' on' : '') + '" data-desk="' + d.id + '">' + esc(d.label) + '</button>'; }).join('');
+  var f = deskFind(D.desk, D.task);
+  if(!f.desk){ D.desk = 'social'; f = deskFind(D.desk, ''); }
+  if(!f.task) D.task = f.desk.tasks[0].id;
+  $('taskList').innerHTML = f.desk.tasks.map(function(t){ return '<button class="task' + (t.id === D.task ? ' on' : '') + '" data-task="' + t.id + '"><b>' + esc(t.label) + '</b><span>' + esc(t.hint) + '</span></button>'; }).join('');
+  renderForm();
+}
+function renderForm(){
+  var f = deskFind(D.desk, D.task), t = f.task, h = '';
+  h += '<h1>' + esc(f.desk.label) + ': ' + esc(t.label) + '</h1><div class="sub">' + esc(t.hint) + '. Written from your Brand; anything it does not know is left as a blank for you.</div>';
+  t.fields.forEach(function(x){
+    var v = esc(D.values[D.desk + '.' + t.id + '.' + x.k] || '');
+    h += '<label class="f">' + esc(x.label) + (x.need ? '' : ' <small>optional</small>') + '</label>';
+    h += x.area ? '<textarea class="i" data-k="' + x.k + '" placeholder="' + esc(x.ph || '') + '">' + v + '</textarea>' : '<input class="i" data-k="' + x.k + '" placeholder="' + esc(x.ph || '') + '" value="' + v + '">';
+  });
+  if(t.platforms){
+    h += '<label class="f">Platforms</label><div class="row" id="platRow">' + Object.keys(DESK_PLATFORMS).map(function(p){ return '<button class="pick' + (D.platforms.indexOf(p) >= 0 ? ' on' : '') + '" data-plat="' + p + '">' + esc(DESK_PLATFORMS[p].label) + '</button>'; }).join('') + '</div>';
+  }
+  var m = modelFor(t.size);
+  h += '<div class="row" style="margin-top:16px"><button class="btn pri dj-breathe" id="goBtn">Write it</button><span class="note" id="goNote">' + (m ? 'Uses ' + esc(m.label) : 'No AI key yet: add one in Settings') + (deskBrandText(D.brand) ? '' : ' · Brand is empty, so expect many blanks') + '</span></div>';
+  h += '<div class="err" id="goErr"></div>';
+  $('formCard').innerHTML = h;
+}
+function readForm(){
+  var f = deskFind(D.desk, D.task), vals = {}, missing = '';
+  f.task.fields.forEach(function(x){
+    var el = $('formCard').querySelector('[data-k="' + x.k + '"]'), v = el ? el.value.trim() : '';
+    vals[x.k] = v; D.values[D.desk + '.' + f.task.id + '.' + x.k] = v;
+    if(x.need && !v && !missing) missing = x.label;
+  });
+  return { values: vals, missing: missing };
+}
+async function generate(){
+  if(D.busy) return;
+  var f = deskFind(D.desk, D.task), r = readForm(), err = $('goErr');
+  err.textContent = '';
+  if(r.missing){ err.textContent = 'Fill in: ' + r.missing; return; }
+  if(f.task.platforms && !D.platforms.length){ err.textContent = 'Tick at least one platform.'; return; }
+  var p = deskBuildPrompt(D.desk, D.task, { values: r.values, platforms: D.platforms, brand: D.brand, language: LS.get('desk_lang', 'English (UK)') });
+  D.busy = true; $('goBtn').disabled = true;
+  $('goNote').innerHTML = '<span class="spin"></span>Writing…';
+  try{
+    var a = await ask(p), parts = deskParsePieces(a.text), now = new Date().toISOString();
+    if(!parts.length) throw new Error('Nothing usable came back. Try again.');
+    var brief = f.task.fields.map(function(x){ return r.values[x.k]; }).filter(Boolean).join(' / ').slice(0, 200);
+    var made = parts.map(function(pc, i){
+      return { id: 'p' + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 6), desk: D.desk, task: D.task, label: pc.label || f.task.label,
+               platform: deskPlatformOf(pc.label), text: pc.text, status: 'draft', date: '', created: now, brief: brief, versions: [] };
+    });
+    D.pieces = made.concat(D.pieces); savePieces();
+    D.shown = made.map(function(x){ return x.id; });
+    renderResults();
+    toast(made.length + (made.length === 1 ? ' piece written' : ' pieces written') + ' and kept in the Library');
+  }catch(e){ D.err = e.message || String(e); }
+  // the form is drawn again (the button comes back), so what went wrong is put back after it
+  D.busy = false; renderForm();
+  if(D.err){ $('goErr').textContent = D.err; D.err = ''; }
+}
+function pieceById(id){ return D.pieces.filter(function(p){ return p.id === id; })[0]; }
+function pieceCard(p){
+  var c = deskCount(p.text, p.platform), blanks = deskBlanks(p.text), d = deskFind(p.desk, p.task);
+  var h = '<div class="piece" data-id="' + p.id + '"><div class="piece-head"><b>' + esc(p.label || (d.task ? d.task.label : 'Piece')) + '</b>';
+  h += '<span class="badge">' + esc(d.desk ? d.desk.label : p.desk) + '</span>';
+  h += '<span class="badge ' + (c.over ? 'over' : '') + '" data-count>' + c.chars + (c.limit ? ' / ' + c.limit : '') + ' characters</span>';
+  if(blanks) h += '<span class="badge warn" title="Places where a fact of yours is needed">' + blanks + (blanks === 1 ? ' blank to fill' : ' blanks to fill') + '</span>';
+  h += '<span class="badge ' + (p.status === 'draft' ? '' : 'ok') + '">' + p.status + '</span>';
+  if(p.versions && p.versions.length) h += '<span class="badge" title="Earlier versions are kept">' + p.versions.length + (p.versions.length === 1 ? ' earlier version' : ' earlier versions') + '</span>';
+  h += '</div><textarea data-text spellcheck="true">' + esc(p.text) + '</textarea>';
+  h += '<div class="piece-acts"><input class="i" data-how placeholder="Change it: shorter, more direct, add a question..."><button class="btn sm" data-act="refine">Rewrite</button></div>';
+  h += '<div class="piece-acts"><button class="btn sm" data-act="copy">Copy</button>';
+  if(p.platform) h += '<button class="btn sm pri" data-act="open" title="Copies the text and opens ' + esc(DESK_PLATFORMS[p.platform].label) + ' for you to post it">Copy and open ' + esc(DESK_PLATFORMS[p.platform].label) + '</button>';
+  h += p.status === 'draft' ? '<button class="btn sm" data-act="approve">Approve</button>' : '<button class="btn sm" data-act="draft">Back to draft</button>';
+  if(p.status !== 'posted') h += '<button class="btn sm" data-act="posted">Mark as posted</button>';
+  h += '<input class="i" type="date" data-date value="' + esc(p.date) + '" title="The day it goes out" style="flex:0 0 150px">';
+  if(p.versions && p.versions.length) h += '<button class="btn sm" data-act="undo">Earlier version</button>';
+  h += '<span class="sp"></span><button class="btn sm danger" data-act="del">Delete</button></div></div>';
+  return h;
+}
+function renderResults(){
+  var list = D.shown.map(pieceById).filter(Boolean);
+  $('results').innerHTML = list.length ? list.map(pieceCard).join('') : '';
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(_){ try{ var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); var ok = document.execCommand('copy'); a.remove(); return ok; }catch(e){ return false; } }
+}
+// One handler for every piece card, wherever it is shown.
+async function onPiece(e){
+  var card = e.target.closest('.piece'); if(!card) return;
+  var p = pieceById(card.getAttribute('data-id')); if(!p) return;
+  var act = e.target.getAttribute && e.target.getAttribute('data-act');
+  if(!act) return;
+  var ta = card.querySelector('[data-text]'); if(ta && ta.value !== p.text){ p.text = ta.value; }
+  if(act === 'copy'){ toast((await copyText(p.text)) ? 'Copied' : 'Could not copy: select the text and copy it by hand'); }
+  else if(act === 'open'){
+    var ok = await copyText(p.text);
+    window.open(deskComposeUrl(p.platform, p.text), '_blank', 'noopener');
+    toast(ok ? 'Copied. Paste it in ' + DESK_PLATFORMS[p.platform].label + ' and post.' : 'Opened ' + DESK_PLATFORMS[p.platform].label + '. Copy the text by hand.');
+  }
+  else if(act === 'approve'){ p.status = 'approved'; }
+  else if(act === 'draft'){ p.status = 'draft'; }
+  else if(act === 'posted'){ p.status = 'posted'; if(!p.date) p.date = deskDayKey(new Date()); }
+  else if(act === 'undo'){ var v = p.versions.pop(); if(v){ p.text = v.text; } }
+  else if(act === 'del'){
+    if(e.target.getAttribute('data-sure') !== '1'){ e.target.setAttribute('data-sure', '1'); e.target.textContent = 'Really delete?'; return; }
+    D.pieces = D.pieces.filter(function(x){ return x.id !== p.id; }); D.shown = D.shown.filter(function(x){ return x !== p.id; });
+  }
+  else if(act === 'refine'){
+    var how = card.querySelector('[data-how]').value.trim();
+    if(!how){ toast('Say what to change'); return; }
+    if(D.busy) return;
+    D.busy = true; e.target.disabled = true; e.target.innerHTML = '<span class="spin"></span>Rewriting';
+    try{
+      var d = deskFind(p.desk, p.task);
+      var a = await ask(deskRefinePrompt(p.text, how, { brand: D.brand, language: LS.get('desk_lang', 'English (UK)'), deskLabel: d.desk ? d.desk.label : '', platformLabel: p.platform ? DESK_PLATFORMS[p.platform].label : '' }));
+      var parts = deskParsePieces(a.text);
+      if(parts.length){ p.versions = (p.versions || []).concat([{ text: p.text, at: new Date().toISOString(), how: how }]); p.text = parts.map(function(x){ return x.text; }).join('\n\n'); }
+    }catch(err){ toast(err.message || String(err)); }
+    D.busy = false;
+  }
+  savePieces(); refreshAll();
+}
+function onPieceInput(e){
+  var card = e.target.closest('.piece'); if(!card) return;
+  var p = pieceById(card.getAttribute('data-id')); if(!p) return;
+  if(e.target.hasAttribute('data-text')){
+    p.text = e.target.value; savePieces();
+    var c = deskCount(p.text, p.platform), b = card.querySelector('[data-count]');
+    if(b){ b.textContent = c.chars + (c.limit ? ' / ' + c.limit : '') + ' characters'; b.className = 'badge ' + (c.over ? 'over' : ''); }
+  } else if(e.target.hasAttribute('data-date')){ p.date = e.target.value; savePieces(); renderCalendar(); }
+}
+
+// ── Library ──────────────────────────────────────────────────────────────
+function renderLibrary(){
+  var desk = $('libDesk').value, st = $('libStatus').value, words = $('libFind').value.toLowerCase().split(/\s+/).filter(Boolean);
+  var list = D.pieces.filter(function(p){
+    if(desk && p.desk !== desk) return false;
+    if(st && p.status !== st) return false;
+    var hay = (p.text + ' ' + p.label + ' ' + p.brief).toLowerCase();
+    return words.every(function(w){ return hay.indexOf(w) >= 0; });
+  });
+  $('libList').innerHTML = list.length ? list.slice(0, 60).map(pieceCard).join('') + (list.length > 60 ? '<div class="note">Showing the newest 60 of ' + list.length + '. Narrow it with the boxes above.</div>' : '')
+    : '<div class="empty">' + (D.pieces.length ? 'Nothing matches.' : 'Nothing written yet. Start in Create.') + '</div>';
+}
+
+// ── Calendar ─────────────────────────────────────────────────────────────
+function renderCalendar(){
+  var days = deskWeekDays(D.week), today = deskDayKey(new Date()), names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  $('calLabel').textContent = days[0].toLocaleDateString(undefined, { day:'numeric', month:'short' }) + ' to ' + days[6].toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' });
+  $('week').innerHTML = days.map(function(d, i){
+    var k = deskDayKey(d), mine = D.pieces.filter(function(p){ return p.date === k; });
+    return '<div class="day' + (k === today ? ' today' : '') + '"><div class="day-h">' + names[i] + ' ' + d.getDate() + '</div>' +
+      mine.map(function(p){ return '<div class="slot' + (p.status === 'posted' ? ' posted' : '') + '" data-open="' + p.id + '"><b>' + esc(p.platform ? DESK_PLATFORMS[p.platform].label : p.label) + ' · ' + p.status + '</b>' + esc(p.text.slice(0, 90)) + '</div>'; }).join('') + '</div>';
+  }).join('');
+}
+
+// ── Brand ────────────────────────────────────────────────────────────────
+function renderBrand(){
+  $('brandForm').innerHTML = DESK_BRAND_FIELDS.map(function(f){
+    var v = esc(D.brand[f.k] || '');
+    return '<label class="f">' + esc(f.label) + (f.hint ? ' <small>' + esc(f.hint) + '</small>' : '') + '</label>' +
+      (f.area ? '<textarea class="i" data-b="' + f.k + '">' + v + '</textarea>' : '<input class="i" data-b="' + f.k + '" value="' + v + '">');
+  }).join('');
+}
+function readBrand(){
+  var b = {};
+  [].forEach.call($('brandForm').querySelectorAll('[data-b]'), function(el){ b[el.getAttribute('data-b')] = el.value.trim(); });
+  return b;
+}
+
+// ── Settings ─────────────────────────────────────────────────────────────
+function renderSettings(){
+  $('keyRows').innerHTML = Object.keys(LLM_PROVIDERS).filter(function(p){ return p !== 'custom'; }).map(function(p){
+    var d = LLM_PROVIDERS[p], has = !!keyOf(p);
+    return '<label class="f">' + esc(d.label.replace(/\s*[—–]\s*/g, ', ')) + (d.freeNote ? ' <small>has a free tier</small>' : '') +
+      (d.getKey ? ' <small><a href="' + d.getKey + '" target="_blank" rel="noopener">get a key</a></small>' : '') + '</label>' +
+      '<input class="i" type="password" autocomplete="off" spellcheck="false" data-key="' + p + '" placeholder="' + (has ? 'A key is saved. Paste a new one to replace it.' : esc(d.keyHint || 'API key')) + '">';
+  }).join('');
+  var all = allModels(), opts = function(sel){
+    return all.map(function(m){ return '<option value="' + esc(m.id) + '"' + (m.id === sel ? ' selected' : '') + (m.hasKey ? '' : ' disabled') + '>' + esc(m.label) + (m.hasKey ? '' : ' (needs a key)') + '</option>'; }).join('');
+  };
+  var s = modelFor('short'), l = modelFor('long');
+  $('modelShort').innerHTML = opts(s ? s.id : ''); $('modelLong').innerHTML = opts(l ? l.id : '');
+  $('limitK').value = LS.get('desk_limit_k', '0');
+  $('outLang').value = LS.get('desk_lang', 'English (UK)');
+  renderUse();
+}
+
+// ── wiring ───────────────────────────────────────────────────────────────
+function show(view){
+  [].forEach.call(document.querySelectorAll('.view'), function(v){
+    var on = v.id === 'v-' + view, was = v.classList.contains('on');
+    v.classList.toggle('on', on);
+    // the view that comes on screen sweeps in (djinja-visuals.css .dj-sweep), once
+    if(on && !was){ v.classList.remove('dj-sweep'); void v.offsetWidth; v.classList.add('dj-sweep'); }
+  });
+  [].forEach.call(document.querySelectorAll('.tab'), function(t){ t.classList.toggle('on', t.getAttribute('data-view') === view); });
+  if(view === 'library') renderLibrary();
+  if(view === 'calendar') renderCalendar();
+  if(view === 'brand') renderBrand();
+  if(view === 'settings') renderSettings();
+  if(view === 'create') renderDesks();
+}
+function refreshAll(){
+  renderResults();
+  if($('v-library').classList.contains('on')) renderLibrary();
+  if($('v-calendar').classList.contains('on')) renderCalendar();
+}
+function setTheme(t){ document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); LS.set('djinja_theme', t === 'light' ? 'light' : 'dark'); }
+document.addEventListener('DOMContentLoaded', function(){
+  setTheme(LS.get('djinja_theme', 'dark'));
+  $('themeBtn').onclick = function(){ setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); };
+  $('tabs').addEventListener('click', function(e){ var b = e.target.closest('[data-view]'); if(b) show(b.getAttribute('data-view')); });
+  $('libDesk').innerHTML = '<option value="">Every desk</option>' + DESK_DISCIPLINES.map(function(d){ return '<option value="' + d.id + '">' + esc(d.label) + '</option>'; }).join('');
+  $('deskList').addEventListener('click', function(e){ var d = e.target.getAttribute('data-desk'); if(d){ readForm(); D.desk = d; D.task = ''; LS.set('desk_last_desk', d); renderDesks(); } });
+  $('taskList').addEventListener('click', function(e){ var b = e.target.closest('[data-task]'); if(b){ readForm(); D.task = b.getAttribute('data-task'); renderDesks(); } });
+  $('formCard').addEventListener('click', function(e){
+    var p = e.target.getAttribute('data-plat');
+    if(p){ var i = D.platforms.indexOf(p); if(i >= 0) D.platforms.splice(i, 1); else D.platforms.push(p); LS.set('desk_platforms', JSON.stringify(D.platforms)); e.target.classList.toggle('on', i < 0); return; }
+    if(e.target.id === 'goBtn') generate();
+  });
+  ['results', 'libList'].forEach(function(id){ $(id).addEventListener('click', onPiece); $(id).addEventListener('input', onPieceInput); $(id).addEventListener('change', onPieceInput); });
+  ['libDesk', 'libStatus'].forEach(function(id){ $(id).addEventListener('change', renderLibrary); });
+  $('libFind').addEventListener('input', renderLibrary);
+  $('calPrev').onclick = function(){ D.week = new Date(D.week.getFullYear(), D.week.getMonth(), D.week.getDate() - 7); renderCalendar(); };
+  $('calNext').onclick = function(){ D.week = new Date(D.week.getFullYear(), D.week.getMonth(), D.week.getDate() + 7); renderCalendar(); };
+  $('calToday').onclick = function(){ D.week = new Date(); renderCalendar(); };
+  $('week').addEventListener('click', function(e){ var s = e.target.closest('[data-open]'); if(!s) return; D.shown = [s.getAttribute('data-open')]; show('create'); renderResults(); $('results').scrollIntoView({ block:'start' }); });
+  $('brandSave').onclick = function(){ D.brand = readBrand(); LS.set('desk_brand', JSON.stringify(D.brand)); $('brandNote').textContent = 'Saved. Every desk writes from this now.'; };
+  $('brandStarter').onclick = function(){
+    var cur = readBrand(), filled = Object.keys(cur).some(function(k){ return cur[k]; });
+    if(filled && $('brandStarter').getAttribute('data-sure') !== '1'){ $('brandStarter').setAttribute('data-sure', '1'); $('brandStarter').textContent = 'Replace what is typed?'; return; }
+    $('brandStarter').removeAttribute('data-sure'); $('brandStarter').textContent = 'Start from the Djinja-C text';
+    D.brand = JSON.parse(JSON.stringify(DESK_STARTER)); renderBrand(); $('brandNote').textContent = 'Filled in from djinja-c.com. Edit it, add your facts, then Save.';
+  };
+  $('keyRows').addEventListener('change', function(e){ var p = e.target.getAttribute('data-key'); if(!p) return; var k = e.target.value.trim(); if(!k) return; setKey(p, k); e.target.value = ''; renderSettings(); toast('Key saved in this browser'); });
+  $('modelShort').onchange = function(){ LS.set('desk_model_short', this.value); };
+  $('modelLong').onchange = function(){ LS.set('desk_model_long', this.value); };
+  $('limitK').onchange = function(){ LS.set('desk_limit_k', String(Math.max(0, Math.round(Number(this.value) || 0)))); renderUse(); };
+  $('outLang').onchange = function(){ LS.set('desk_lang', this.value); };
+  $('expBtn').onclick = function(){
+    var blob = new Blob([JSON.stringify(deskExportData({ brand: D.brand, pieces: D.pieces }), null, 1)], { type:'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'djinja-c-desk-' + deskDayKey(new Date()) + '.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  };
+  $('impBtn').onclick = function(){ $('impFile').click(); };
+  $('impFile').onchange = function(){
+    var f = this.files && this.files[0]; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var got = null; try{ got = deskImportData(JSON.parse(String(r.result))); }catch(_){}
+      if(!got){ toast('That file is not a 2Dops backup'); return; }
+      var before = D.pieces.length;
+      D.pieces = deskMerge(D.pieces, got.pieces); savePieces();
+      if(!deskBrandText(D.brand) && deskBrandText(got.brand)){ D.brand = got.brand; LS.set('desk_brand', JSON.stringify(D.brand)); }
+      toast('Imported: ' + (D.pieces.length - before) + ' new pieces, ' + D.pieces.length + ' in all');
+    };
+    r.readAsText(f); this.value = '';
+  };
+  renderUse(); renderDesks();
+  if(!deskBrandText(D.brand) && !D.pieces.length) show('brand');
+});
+</script>
+</body>
+</html>
