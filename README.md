@@ -53,3 +53,11 @@ Deploy: the Cloudflare token from `..\Djinja\.env`, account `4dec8ba51b5773b42b3
 - GitHub: https://github.com/carlosmorecrofts-dotcom/2Dops (public). The new app sits on top of the 2026-11-03 desktop-wrapper commit, which stays in the history. `docs/market-study.md` names other products, so it stays on this laptop only (gitignored, still in OneDrive). The full local history is kept in the branch `before-github-2026-12-09`, which is never pushed.
 - Push with `git push` (local master goes to GitHub main).
 - Correction (same evening): the local branch is `main`, not master. `git push` sends it to GitHub main.
+
+## 2026-12-09: Today screen as the canvas, ads with real photos, accounts
+
+- Today follows the design canvas exactly: Light = look B (daylight), Dark = look A (night glass), "One at a time" = look C (Focus, swipe right approves, left skips). All three are chosen in the account sheet (tap the round initials).
+- Every post shows as the finished ad: the business's own photo with the headline and name on it. Photos come from the business website (Google gives none for this account). With no photo, the headline sits on a brand gradient. The sample uses TAKE photos (site/assets/sample).
+- The writer returns a 2 to 5 word headline with every post.
+- Accounts: Instagram, Facebook, Google Business, TikTok, YouTube, WhatsApp, X, LinkedIn, Pinterest, Threads. Found ones are prefilled from the website; Link stores the name or link; Open goes to the profile. Posting by itself needs Meta, Google and TikTok app approval; until then Approve copies the words and Open opens the account.
+- A website-only start shows "None yet" for rating and reviews, and says what is missing "on your website", not "on Google".

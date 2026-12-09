@@ -100,7 +100,7 @@ a{color:var(--cyt)}
 .sB{padding:16px;border-radius:20px;background:#fff;box-shadow:0 6px 24px rgba(13,27,42,.08);display:flex;flex-direction:column;gap:12px}
 .sB .n{font-weight:700;font-size:18px}.sB .c{font-size:12px;color:#4a5d70}
 .sB .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sB .g div{padding:10px;border-radius:12px;display:flex;flex-direction:column;gap:2px}
-.sB .g b{font:500 18px 'DM Mono'}.sB .g span{font-size:11px;color:#3d5466}
+.sB .g b{font:500 18px 'DM Mono'}.sB .g b small{font:500 12px Inter}.sB .g span{font-size:11px;color:#3d5466}
 .hB{margin:0 4px;font:900 18px Orbitron;color:#0d1b2a}.hB i{font-style:normal;color:#009966}
 .cB{display:flex;gap:12px;padding:12px;border-radius:16px;background:#fff;border:1px solid #e1e8ef}
 .cB .th{width:84px;height:84px;flex:none;border-radius:12px;overflow:hidden;position:relative;background:#dfe8ef}.cB .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -305,8 +305,8 @@ function todayA(t){
 }
 function todayB(t){
   var out = '<section class="sB"><div style="display:flex;flex-direction:column;gap:2px"><span class="n">' + esc(fact('name')) + '</span><span class="c">' + esc([fact('category'), fact('city')].filter(Boolean).join(' · ')) + '</span></div><div class="g">' +
-    '<div style="background:#e9fbf4"><b style="color:#00664a">' + esc(fact('rating') || '0') + '</b><span>Rating</span></div>' +
-    '<div style="background:#fff3e8"><b style="color:#a14f00">' + esc(fact('reviewCount') || '0') + '</b><span>Reviews</span></div>' +
+    '<div style="background:#e9fbf4"><b style="color:#00664a">' + (fact('rating') ? esc(fact('rating')) : '<small>None yet</small>') + '</b><span>Rating</span></div>' +
+    '<div style="background:#fff3e8"><b style="color:#a14f00">' + (fact('reviewCount') ? esc(fact('reviewCount')) : '<small>None yet</small>') + '</b><span>Reviews</span></div>' +
     '<div style="background:#e8f8ff"><b style="color:#005a75">' + readyPosts().length + '</b><span>To approve</span></div></div></section>' +
     '<h1 class="hB"><i>Ready</i> for you</h1><div class="list" style="gap:10px">';
   if (t.p) out += '<article class="cB"><div class="th">' + (t.p.photo ? '<img src="' + esc(t.p.photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : adPic(t.p, false, '1 / 1')) + '</div><div class="in"><span class="k">' + esc((t.p.channel + ' · TODAY ' + timeOf(t.p)).toUpperCase()) + '</span>' + capOrEdit(t.p, shortCap(t.p.caption)) +
@@ -330,9 +330,10 @@ function swipe(){
 }
 function quickWins(){
   if (S.biz.sample) return SAMPLE.quickWins;
-  var w = [];
-  if (!fact('hours')) w.push({a:'Opening hours are missing on Google', b:'add your opening hours on Google', fix:'google'});
-  if (!fact('phone')) w.push({a:'Phone number is missing on Google', b:'add your phone number on Google', fix:'google'});
+  var w = [], g = S.biz.facts && S.biz.facts.name && S.biz.facts.name.source === 'Google Maps', on = g ? 'on Google' : 'on your website';
+  if (!fact('hours')) w.push({a:'Opening hours are missing ' + on, b:'add your opening hours ' + on, fix:'google'});
+  if (!fact('phone')) w.push({a:'Phone number is missing ' + on, b:'add your phone number ' + on, fix:'google'});
+  if (!g && !fact('rating')) w.push({a:'Start from your Maps link to bring in your Google rating', b:'start from your Maps link to bring in your rating', fix:'accounts'});
   if (!Object.keys(linksOf()).length) w.push({a:'No social accounts linked yet', b:'link your Instagram and TikTok', fix:'accounts'});
   if (!fact('photos') && !fact('image')) w.push({a:'No photos found for your posts', b:'add photos to your website', fix:'accounts'});
   if (!fact('website')) w.push({a:'No website found', b:'add your website on Google', fix:'google'});
