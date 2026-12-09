@@ -416,7 +416,7 @@ var calMonth = 0, calSel = 0;
 function dayStart(ms){ var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
 function calPosts(){
   var t0 = dayStart(Date.now()), taken = {}, out = [];
-  (S.pieces || []).forEach(function(p){ if (p.status === 'approved' || (p.status === 'ready' && p.when)){ var at = p.when || t0; out.push({p:p, at:at}); if (p.status === 'ready') taken[dayStart(at)] = 1; } });
+  (S.pieces || []).forEach(function(p){ if (p.status === 'approved' || (p.status === 'ready' && p.when)){ var at = p.when || t0; out.push({p:p, at:at}); taken[dayStart(at)] = 1; } });
   var n = 0; (S.pieces || []).forEach(function(p){ if (p.status !== 'ready' || p.when) return; while (taken[t0 + n * 86400000]) n++; out.push({p:p, at:t0 + n * 86400000}); n++; });
   return out.map(function(o){ var q = Object.create(o.p); q.at = o.at; q.id = o.p.id; return q; });
 }
