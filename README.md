@@ -52,3 +52,4 @@ Deploy: the Cloudflare token from `..\Djinja\.env`, account `4dec8ba51b5773b42b3
 - Google writes opening hours with a long dash: `tidyFacts` turns it into " to " (and any other long dash in a fact into a comma) before anything is shown or written.
 - GitHub: https://github.com/carlosmorecrofts-dotcom/2Dops (public). The new app sits on top of the 2026-11-03 desktop-wrapper commit, which stays in the history. `docs/market-study.md` names other products, so it stays on this laptop only (gitignored, still in OneDrive). The full local history is kept in the branch `before-github-2026-12-09`, which is never pushed.
 - Push with `git push` (local master goes to GitHub main).
+- Correction (same evening): the local branch is `main`, not master. `git push` sends it to GitHub main.
