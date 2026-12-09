@@ -41,6 +41,7 @@ export function readWebsite(html, url) {
         put('name', it.name);
         put('category', type.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ Or /g, ' or '));
         if (it.address) put('address', typeof it.address === 'string' ? it.address : [it.address.streetAddress, it.address.addressLocality, it.address.addressCountry].filter(Boolean).join(', '));
+        if (it.address && typeof it.address === 'object') put('city', it.address.addressLocality);
         put('phone', it.telephone);
         if (it.openingHours) put('hours', [].concat(it.openingHours).join('; '));
         if (it.aggregateRating) { put('rating', String(it.aggregateRating.ratingValue || '')); put('reviewCount', String(it.aggregateRating.reviewCount || it.aggregateRating.ratingCount || '')); }
@@ -52,8 +53,22 @@ export function readWebsite(html, url) {
   put('about', meta(html, /<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)/i) || meta(html, /<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)/i));
   const img = meta(html, /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)/i);
   if (img) { try { put('image', new URL(img, url).href); } catch { /* skip */ } }
+  // Their own photos for the post previews: og:image plus the page's pictures, never logos or icons.
+  // Google sends no photos for this account (checked 2026-12-09), so the website is the source.
+  const seen = new Set(), photos = [];
+  const addPhoto = (src, alt) => {
+    let abs; try { abs = new URL(decode(src), url).href; } catch { return; }
+    if (seen.has(abs) || !/^https?:/.test(abs) || /\.svg(\?|$)|logo|icon|favicon|sprite|avatar|badge|flag|qr|pixel|spacer/i.test(abs)) return;
+    seen.add(abs); photos.push({ src: abs, alt: decode(alt || '') });
+  };
+  for (const tag of html.match(/<img\b[^>]*>/gi) || []) {
+    const src = (tag.match(/\ssrc=["']([^"']+)["']/i) || [])[1];
+    if (src && !/^data:/i.test(src)) addPhoto(src, (tag.match(/\salt=["']([^"']*)["']/i) || [])[1]);
+  }
+  if (img) addPhoto(img, 'og');
+  if (photos.length) facts.photos = { value: photos.slice(0, 24), source: 'website' };
   put('color', meta(html, /<meta[^>]+name=["']theme-color["'][^>]+content=["']([^"']+)/i));
-  const socials = [...new Set((html.match(/https?:\/\/(?:www\.)?(?:instagram|facebook|tiktok)\.com\/[A-Za-z0-9_.\-]+/gi) || []))].slice(0, 4);
+  const socials = [...new Set((html.match(/https?:\/\/(?:www\.)?(?:(?:instagram|facebook|tiktok|youtube|x|twitter|linkedin|threads)\.(?:com|net)|pinterest\.[a-z.]+|wa\.me)\/(?:company\/|in\/|@)?[A-Za-z0-9_.\-]+/gi) || []).filter(u => !/\/(?:sharer|share|intent|plugins|dialog)\b/i.test(u)))].slice(0, 10);
   if (socials.length) put('socials', socials.join(' '));
   const heads = (html.match(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/gi) || []).map((h) => decode(h.replace(/<[^>]+>/g, ''))).filter((t) => t.length > 2 && t.length < 90).slice(0, 6);
   if (heads.length) put('headlines', heads.join(' | '));
@@ -83,7 +98,7 @@ export async function readPlace(link, key) {
   const q = at ? decodeURIComponent(at[1].replace(/\+/g, ' ')) : '';
   const ll = final.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
   if (!q) return { error: 'Could not read a place from that Maps link. Open the business on Google Maps, press Share, and paste that link.' };
-  const fields = 'places.id,places.displayName,places.primaryTypeDisplayName,places.formattedAddress,places.nationalPhoneNumber,places.rating,places.userRatingCount,places.websiteUri,places.regularOpeningHours,places.editorialSummary,places.reviews,places.priceLevel,places.googleMapsLinks';
+  const fields = 'places.id,places.displayName,places.primaryTypeDisplayName,places.formattedAddress,places.nationalPhoneNumber,places.rating,places.userRatingCount,places.websiteUri,places.regularOpeningHours,places.editorialSummary,places.reviews,places.priceLevel,places.googleMapsLinks,places.addressComponents';
   const body = { textQuery: q, maxResultCount: 1 };
   if (ll) body.locationBias = { circle: { center: { latitude: +ll[1], longitude: +ll[2] }, radius: 500 } };
   const r = await fetch('https://places.googleapis.com/v1/places:searchText', { method: 'POST', headers: { 'content-type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': fields }, body: JSON.stringify(body) });
@@ -95,6 +110,8 @@ export async function readPlace(link, key) {
   put('address', p.formattedAddress); put('phone', p.nationalPhoneNumber); put('rating', p.rating); put('reviewCount', p.userRatingCount);
   put('website', p.websiteUri); put('about', p.editorialSummary && p.editorialSummary.text);
   put('reviewsLink', p.googleMapsLinks && p.googleMapsLinks.reviewsUri);
+  const town = (p.addressComponents || []).find((c) => (c.types || []).includes('locality')) || (p.addressComponents || []).find((c) => (c.types || []).some((t) => /sublocality|administrative_area_level_3/.test(t)));
+  put('city', town && town.longText);
   if (p.regularOpeningHours) put('hours', (p.regularOpeningHours.weekdayDescriptions || []).join('; '));
   const reviews = (p.reviews || []).map((v) => ({ author: (v.authorAttribution && v.authorAttribution.displayName) || 'A customer', rating: v.rating, text: (v.text && v.text.text) || '', when: v.relativePublishTimeDescription || '' }));
   return { facts: f, reviews, placeId: p.id };

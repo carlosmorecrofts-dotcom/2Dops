@@ -64,7 +64,7 @@ console.log('\n== installable, on brand, calm ==');
 const man = JSON.parse(read('site/manifest.webmanifest'));
 check('manifest: standalone with 256 and 512 icons that exist', man.display === 'standalone' && man.icons.every((i) => fs.existsSync(path.join(ROOT, 'site', i.src))));
 check('a separate maskable icon, so phones cropping to a circle keep the hexagon whole', man.icons.some((i) => i.purpose === 'maskable') && man.icons.filter((i) => i.purpose === 'maskable').every((i) => i.src !== 'assets/icon_512.png'));
-check('the 2Dops logo (concept 1, chosen 2026-12-09) is in the header and on the start screen', (html.match(/class="logo" href="\.\/"><img src="\.\/assets\/icon_128\.png"/g) || []).length === 2 && html.includes('class="hero-logo" src="./assets/icon_512.png"'));
+check('the 2Dops logo (concept 1, chosen 2026-12-09) is in the start header and on the start screen; inside the app the header is the canvas wordmark', (html.match(/class="logo" href="\.\/"><img src="\.\/assets\/icon_128\.png"/g) || []).length === 1 && html.includes('<span class="wm"><b>2</b>DOPS</span>') && html.includes('class="hero-logo" src="./assets/icon_512.png"'));
 check('the logo master is kept in brand/', fs.existsSync(path.join(ROOT, 'brand/2dops-logo-720.png')));
 const sw = read('site/sw.js');
 check('every icon the worker keeps exists', [...sw.matchAll(/'\.\/(assets\/[^']+)'/g)].every((m) => fs.existsSync(path.join(ROOT, 'site', m[1]))));
@@ -87,6 +87,23 @@ check('a reply never thanks a name the review does not give', read('functions/ap
   const t = tidyFacts({ hours: { value: 'Monday: 7:00' + nb + 'AM' + th + en + th + '8:00' + nb + 'PM' }, name: { value: 'Cafe ' + em + ' Bar' }, rating: { value: '5' } });
   check('Google hours read "7:00 AM to 8:00 PM", other long dashes become commas', t.hours.value === 'Monday: 7:00 AM to 8:00 PM' && t.name.value === 'Cafe, Bar' && t.rating.value === '5');
   check('gather tidies every fact before showing or reusing it', /tidyFacts\(facts\)/.test(read('functions/api/gather.js')));
+}
+
+console.log('\n== posts look like the finished ad (2026-12-09) ==');
+{
+  const pg = '<html><head><meta property="og:image" content="/hero.jpg"></head><body><img src="/img/food-pizza.jpg" alt="Wood fired pizza"><img src="/logo.png"><img src="data:image/png;base64,AA"><img src="/icons/favicon.svg">' +
+    '<a href="https://www.youtube.com/@takecafe">yt</a><a href="https://wa.me/628123">wa</a><a href="https://x.com/intent/tweet">share</a><a href="https://www.linkedin.com/company/take">in</a></body></html>';
+  const p = readWebsite(pg, 'https://take.example/');
+  const srcs = (p.photos && p.photos.value || []).map((x) => x.src);
+  check('photos come from the website, made absolute, with their alt text', srcs.includes('https://take.example/img/food-pizza.jpg') && p.photos.value.some((x) => x.alt === 'Wood fired pizza'));
+  check('logos, icons and inline images are not used as post photos', !srcs.some((s) => /logo|favicon|^data:/.test(s)));
+  check('YouTube, WhatsApp and LinkedIn are found; share buttons are not', /youtube\.com\/@takecafe/.test(p.socials.value) && /wa\.me\/628123/.test(p.socials.value) && /linkedin\.com\/company\/take/.test(p.socials.value) && !/intent/.test(p.socials.value));
+  check('the writer asks for a headline printed on the picture', /"headline"/.test(read('functions/api/write.js')));
+  check('the sample uses real photos that exist', [...html.matchAll(/photo:'\.\/(assets\/sample\/[^']+)'/g)].length === 3 && [...html.matchAll(/photo:'\.\/(assets\/sample\/[^']+)'/g)].every((m) => fs.existsSync(path.join(ROOT, 'site', m[1]))));
+  check('a post with no photo still shows a picture: the headline on a brand gradient, never an empty box', html.includes("(src ? '' : ' none')") && /\.ad\.none\b/.test(html));
+  check('all three looks are built: night (A), daylight (B), one at a time (C)', /function todayA\(/.test(html) && /function todayB\(/.test(html) && /function todayC\(/.test(html));
+  check('the ten most used networks can be linked', ['instagram', 'facebook', 'google', 'tiktok', 'youtube', 'whatsapp', "'x'", 'linkedin', 'pinterest', 'threads'].every((n) => html.includes("['" + n.replace(/'/g, '') + "'")));
+  check('the photo list is never sent to the writer', html.includes("if (k !== 'photos')"));
 }
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL CHECKS PASSED');

@@ -35,7 +35,7 @@ export async function onRequestPost({ request, env }) {
 
   tidyFacts(facts); // Google writes hours as "7:00 AM (long dash) 8:00 PM": never show or reuse that dash
   let profile = null;
-  const known = Object.fromEntries(Object.entries(facts).map(([key, v]) => [key, v.value]));
+  const known = Object.fromEntries(Object.entries(facts).filter(([key]) => key !== 'photos').map(([key, v]) => [key, v.value]));
   const said = reviews.map((r) => r.rating + ' stars: ' + r.text).join('\n').slice(0, 4000);
   const text = await ask(env,
     'You are 2Dops, a marketing assistant for a local business. ' + RULES + ' Answer with one JSON object only.',

@@ -74,17 +74,80 @@ nav.tabs svg,.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;
 .sweep{animation:sw .35s ease-out}@keyframes sw{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sweep{animation:none}}
 a{color:var(--cyt)}
+/* ---- Today, exactly as the canvas: A night glass (dark), B daylight (light), C one card at a time */
+.wm{font:900 14px Orbitron;letter-spacing:1px;color:var(--ink);background:none;border:0;padding:0;height:auto;cursor:pointer;display:inline-block;gap:0}.wm b{color:#00ffaa}html.light .wm{font-size:15px}html.light .wm b{color:#009966}
+.hA{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;height:auto;color:inherit;text-align:left;cursor:pointer;min-width:0}
+.avA{width:34px;height:34px;border-radius:10px;background:#13202e;border:1px solid rgba(0,200,255,.35);display:flex;align-items:center;justify-content:center;font:900 13px Orbitron;color:#00ffaa;flex:none;overflow:hidden}
+.avB{width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid #d5dee7;display:flex;align-items:center;justify-content:center;font:700 12px Inter;color:#009966;padding:0;cursor:pointer}
+.hA .n{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hA .r{font:11px 'DM Mono';color:#9fb3c8}
+.ad{position:relative;width:100%;overflow:hidden;background:#10202b}.ad img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ad .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,6,13,0) 40%,rgba(3,6,13,.82) 100%)}
+.ad .tx{position:absolute;left:14px;right:14px;bottom:12px;display:flex;flex-direction:column;gap:4px;color:#fff}
+.ad .tx b{font:900 18px/1.15 Orbitron;text-shadow:0 2px 12px rgba(0,0,0,.5)}.ad .tx span{font:500 10px 'DM Mono';letter-spacing:1px;opacity:.9}
+.ad.big .tx b{font-size:24px}.ad.none{background:linear-gradient(135deg,#0b3b2e,#03060d 70%)}html.light .ad.none{background:linear-gradient(135deg,#009966,#005a75)}
+.ad.none .sh{display:none}.ad.none .tx{top:0;bottom:0;justify-content:center}
+.tl{font:11px 'DM Mono';letter-spacing:1px;color:#9fb3c8}
+.gA{margin:0;font:900 24px/1.2 Orbitron}.gA i{font-style:normal;color:#00ffaa}
+.list{display:flex;flex-direction:column;gap:12px}
+.aA{border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(0,255,170,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
+.aA .in{padding:12px 14px;display:flex;flex-direction:column;gap:8px}.aA .k{font:11px 'DM Mono';color:#00ffaa}.aA p{margin:0;font-size:14px;line-height:1.45}
+.bt{height:44px;border-radius:12px;font:600 14px Inter;padding:0 16px}.bt.ap{flex:1;border:0;background:#00ffaa;color:#03060d;font-weight:700}.bt.ed{border:1px solid rgba(255,255,255,.18);background:transparent;color:#e8f0f8;font-weight:400}
+.rA{border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,154,60,.4);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.rA .k{font:11px 'DM Mono';color:#ff9a3c}.rA .q{margin:0;font-size:13px;color:#b9c8d6;line-height:1.4}.rA .y{margin:0;font-size:13px;line-height:1.4}
+.bt.pr{border:1px solid rgba(255,154,60,.6);background:rgba(255,154,60,.12);color:#ffb978}
+.wA{border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(0,200,255,.4);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.wA .k{font:11px 'DM Mono';color:#00c8ff}.wA .t{font-size:13px}.bt.fx{border:0;background:#00c8ff;color:#03060d;font-weight:700;font-size:13px;padding:0 14px}
+.sB{padding:16px;border-radius:20px;background:#fff;box-shadow:0 6px 24px rgba(13,27,42,.08);display:flex;flex-direction:column;gap:12px}
+.sB .n{font-weight:700;font-size:18px}.sB .c{font-size:12px;color:#4a5d70}
+.sB .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sB .g div{padding:10px;border-radius:12px;display:flex;flex-direction:column;gap:2px}
+.sB .g b{font:500 18px 'DM Mono'}.sB .g span{font-size:11px;color:#3d5466}
+.hB{margin:0 4px;font:900 18px Orbitron;color:#0d1b2a}.hB i{font-style:normal;color:#009966}
+.cB{display:flex;gap:12px;padding:12px;border-radius:16px;background:#fff;border:1px solid #e1e8ef}
+.cB .th{width:84px;height:84px;flex:none;border-radius:12px;overflow:hidden;position:relative;background:#dfe8ef}.cB .th img{width:100%;height:100%;object-fit:cover;display:block}
+.cB .in{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.cB .k{font:11px 'DM Mono';color:#00664a}.cB p{margin:0;font-size:13px;line-height:1.4;color:#0d1b2a}
+.bb{height:44px;border-radius:10px;font:13px Inter;padding:0 12px}.bb.ap{flex:1;border:0;background:#009966;color:#fff;font-weight:700}.bb.ed{border:1px solid #c9d4de;background:#fff;color:#0d1b2a}
+.rB{padding:12px;border-radius:16px;background:#fff;border:1px solid #e1e8ef;display:flex;flex-direction:column;gap:6px}
+.rB .k{font:11px 'DM Mono';color:#a14f00}.rB .q{margin:0;font-size:13px;color:#3d5466;line-height:1.4}.rB .y{margin:0;flex:1;font-size:13px;line-height:1.4;color:#0d1b2a}
+.bb.rp{border:0;background:#ff9a3c;color:#2a1400;font-weight:700;padding:0 14px}.bb.fx{border:0;background:#00c8ff;color:#03060d;font-weight:700;padding:0 14px}
+.wB{padding:12px;border-radius:16px;background:#fff;border:1px solid #e1e8ef;display:flex;align-items:center;gap:10px}.wB p{margin:0;flex:1;font-size:13px;line-height:1.4;color:#0d1b2a}.wB p b{color:#005a75}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* C */
+.fC{display:flex;flex-direction:column;min-height:calc(100vh - 70px)}
+.fC .bar2{display:flex;gap:6px;padding:0 4px 14px}.fC .bar2 i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.15)}.fC .bar2 i.on{background:#00ffaa}
+.fC h1{margin:0 4px 12px;font:900 20px/1.25 Orbitron}.fC h1 i{font-style:normal;color:#00ffaa}
+.fC article{flex:1;border-radius:24px;background:rgba(255,255,255,.04);border:1px solid rgba(0,255,170,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
+.fC .in{padding:14px 16px;display:flex;flex-direction:column;gap:8px}.fC .k{font:11px 'DM Mono';color:#00ffaa}.fC p{margin:0;font-size:15px;line-height:1.45}
+.fC .bts{display:flex;gap:10px;padding:14px 0 6px}.fC .bts button{height:52px;padding:0 18px;border-radius:14px;font:14px Inter}
+.fC .sk{border:1px solid rgba(255,255,255,.18);background:transparent;color:#e8f0f8}.fC .e{border:1px solid rgba(0,200,255,.5);background:rgba(0,200,255,.1);color:#7fe3ff}.fC .a{flex:1;border:0;background:#00ffaa;color:#03060d;font-weight:700;font-size:15px}
+.fC .hint{margin:0;padding:4px 0 18px;text-align:center;font-size:12px;color:#8ea3b8}
+html.light .fC .bar2 i{background:#dfe7ee}html.light .fC .bar2 i.on,html.light .fC .a{background:#009966;color:#fff}html.light .fC h1 i,html.light .fC .k{color:#009966}
+html.light .fC article{background:#fff;border-color:#e1e8ef;box-shadow:0 6px 24px rgba(13,27,42,.08)}html.light .fC p{color:#0d1b2a}
+html.light .fC .sk{border-color:#c9d4de;color:#0d1b2a}html.light .fC .e{color:#005a75;border-color:#00a3cc;background:#e8f8ff}html.light .fC .hint{color:#4a5d70}
+/* tabs: text only, as the canvas */
+nav.tabs{background:rgba(3,6,13,.8);border-top:1px solid rgba(255,255,255,.08);padding:0 8px calc(8px + env(safe-area-inset-bottom))}
+nav.tabs button{height:46px;font:11px Inter;color:#9fb3c8;padding:10px 6px 0;flex:1}nav.tabs button.on{color:#00ffaa;font-weight:600}
+html.light nav.tabs{background:#fff;border-top:1px solid #e1e8ef}html.light nav.tabs button{color:#4a5d70}html.light nav.tabs button.on{color:#00664a;font-weight:700}
+/* the account sheet, opened from the business avatar */
+.veil{position:fixed;inset:0;background:rgba(3,6,13,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--bg);border-top-left-radius:22px;border-top-right-radius:22px;border:1px solid var(--line);padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+html.light .sheet{background:#fff}
+.sheet h2{margin:0;font:900 16px Orbitron}.seg{display:flex;gap:8px}.seg button{flex:1}.seg button.on{border-color:var(--gr);color:var(--grt);font-weight:700}
+.net{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.net:first-of-type{border-top:0}
+.net .nm{flex:1;min-width:0}.net .nm b{display:block;font-size:14px}.net .nm span{font:11px 'DM Mono';color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.net .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:700 12px Inter;color:#fff;flex:none}
+.net .on{font:11px 'DM Mono';color:var(--grt)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
+  <header class="top" id="topbar">
     <div class="biz" id="bizHead"><a class="logo" href="./"><img src="./assets/icon_128.png" alt="" width="30" height="30"><span><b>2</b>DOPS</span></a></div>
     <div class="row" style="flex-wrap:nowrap">
       <button class="icon-btn hide" id="installBtn" aria-label="Install 2Dops" title="Install 2Dops"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
       <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark" title="Light or dark"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     </div>
   </header>
+  <header class="top hide" id="appbar"></header>
 
   <!-- the whole start is one link -->
   <section class="hero hide" id="vOnboard">
@@ -110,11 +173,11 @@ a{color:var(--cyt)}
 </div>
 
 <nav class="tabs hide" id="tabs"><div class="in">
-  <button data-v="today" class="on"><svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>Today</button>
-  <button data-v="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
-  <button data-v="reviews"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Reviews</button>
-  <button data-v="create"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create</button>
-  <button data-v="brand"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Brand</button>
+  <button data-v="today" class="on">Today</button>
+  <button data-v="calendar">Calendar</button>
+  <button data-v="reviews">Reviews</button>
+  <button data-v="create">Create</button>
+  <button data-v="brand">Brand</button>
 </div></nav>
 
 <script>
@@ -132,59 +195,65 @@ function fact(k){ return S.biz && S.biz.facts && S.biz.facts[k] ? S.biz.facts[k]
 function prof(k){ return S.biz && S.biz.profile && S.biz.profile[k] ? S.biz.profile[k].value : ''; }
 function uid(){ return Math.random().toString(36).slice(2, 10); }
 
-// ---- the sample: clearly marked, never mixed with a real business
+// ---- the sample: clearly a sample, laid out exactly as the design canvas, with real TAKE photos
 var SAMPLE = {
   sample: true, kind: 'sample', link: '',
-  facts: { name:{value:'Sample Café',source:'sample'}, category:{value:'Café',source:'sample'}, address:{value:'Sample Street 1',source:'sample'}, rating:{value:'4.7',source:'sample'}, reviewCount:{value:'312',source:'sample'}, about:{value:'Neighbourhood café with fresh bakes every morning.',source:'sample'} },
-  profile: { pitch:{value:'A neighbourhood café known for fresh bakes and good coffee.',source:'sample'}, tone:{value:'warm, friendly, simple',source:'sample'}, loves:{value:['flat white','cinnamon buns','friendly staff'],source:'sample'}, complaints:{value:['busy at weekends'],source:'sample'}, keywords:{value:['cafe near me','best flat white','fresh pastries'],source:'sample'} },
-  reviews: [ {author:'Ana',rating:5,text:'Best flat white in town, and the staff remembered my name.',when:'2 days ago'}, {author:'Tom',rating:3,text:'Lovely buns but we waited 20 minutes on Saturday.',when:'last week'} ],
-  quickWins: ['Add your Saturday hours on Google']
+  facts: { name:{value:'Sample Café',source:'sample'}, category:{value:'Café',source:'sample'}, city:{value:'Canggu',source:'sample'}, address:{value:'Sample Street 1, Canggu',source:'sample'}, rating:{value:'4.7',source:'sample'}, reviewCount:{value:'312',source:'sample'}, about:{value:'Neighbourhood café with food from the oven every day.',source:'sample'} },
+  profile: { pitch:{value:'A neighbourhood café known for food from the oven and good coffee.',source:'sample'}, tone:{value:'warm, friendly, simple',source:'sample'}, loves:{value:['flat white','calzone','friendly staff'],source:'sample'}, complaints:{value:['busy at weekends'],source:'sample'}, keywords:{value:['cafe near me','best flat white','pizza Canggu'],source:'sample'} },
+  reviews: [ {author:'Ana',rating:5,text:'Best flat white in town, and the staff remembered my name.',short:'Best flat white in town.',when:'2 days ago',reply:'Thank you Ana, that made our week. See you soon!',shortReply:'Thank you Ana, see you soon!'}, {author:'Tom',rating:3,text:'Lovely pizza but we waited 20 minutes on Saturday.',when:'last week'} ],
+  quickWins: [ {a:'Saturday hours are missing on Google', b:'add your Saturday hours on Google', fix:'google'} ]
 };
 var SAMPLE_PIECES = [
-  {channel:'Instagram', caption:'Rainy day? Our cinnamon buns are fresh out of the oven until noon. Come in and warm up.'},
-  {channel:'Google', caption:'Fresh bakes every morning from 8. Pop in for a flat white and a warm bun.'},
-  {channel:'Facebook', caption:'Thank you for 312 reviews. Your kind words keep our ovens busy.'}
+  {channel:'Instagram', time:'12:30', headline:'Fresh out of the oven', photo:'./assets/sample/calzone.jpg', caption:'Rainy day? Our calzone is fresh out of the oven until noon. Come in and warm up.'},
+  {channel:'Google', time:'09:00', headline:'Made here every day', photo:'./assets/sample/lasagne.jpg', caption:'Lasagne made here every morning from 8. Pop in for lunch and an iced coffee.'},
+  {channel:'Facebook', time:'18:00', headline:'312 reviews. Thank you', photo:'./assets/sample/pizza.jpg', caption:'Thank you for 312 reviews. Your kind words keep our ovens busy.'}
 ];
+var TIMES = {Instagram:'12:30', Facebook:'18:00', Google:'09:00', TikTok:'19:00', YouTube:'17:00', X:'08:30', LinkedIn:'08:00', Pinterest:'20:00', Threads:'13:00', WhatsApp:'11:00', Email:'10:00'};
+// The most used networks. Linking keeps the account with the business; every post opens it.
+var NETS = [ ['instagram','Instagram','#d62976','IG','https://www.instagram.com/'], ['facebook','Facebook','#1877f2','f','https://www.facebook.com/'], ['google','Google Business','#34a853','G',''], ['tiktok','TikTok','#111111','TT','https://www.tiktok.com/@'], ['youtube','YouTube','#ff0000','YT','https://www.youtube.com/@'], ['whatsapp','WhatsApp','#25d366','WA','https://wa.me/'], ['x','X','#000000','X','https://x.com/'], ['linkedin','LinkedIn','#0a66c2','in','https://www.linkedin.com/company/'], ['pinterest','Pinterest','#e60023','P','https://www.pinterest.com/'], ['threads','Threads','#333333','@','https://www.threads.net/@'] ];
 
 // ---- views
 var view = 'today';
-function show(id){ ['vOnboard','vLearn','vApp'].forEach(function(v){ $(v).classList.toggle('hide', v !== id); }); $('tabs').classList.toggle('hide', id !== 'vApp'); }
+function show(id){ ['vOnboard','vLearn','vApp'].forEach(function(v){ $(v).classList.toggle('hide', v !== id); }); $('tabs').classList.toggle('hide', id !== 'vApp'); $('topbar').classList.toggle('hide', id === 'vApp'); $('appbar').classList.toggle('hide', id !== 'vApp'); }
+function light(){ return document.documentElement.classList.contains('light'); }
+function initials(n){ return String(n || '').split(/\s+/).filter(Boolean).map(function(w){ return w[0]; }).join('').slice(0, 2).toUpperCase(); }
+function readyPosts(){ return (S.pieces || []).filter(function(p){ return p.status === 'ready'; }); }
+function focusOn(){ return !!(S.biz && S.focus && view === 'today' && readyPosts().length); }
+function ratingLine(){ return [fact('rating') && fact('rating') + ' ★', fact('reviewCount') && fact('reviewCount') + ' reviews'].filter(Boolean).join(' · ') || fact('category'); }
 function head(){
-  var n = fact('name');
-  $('bizHead').innerHTML = n ? '<div class="av">' + esc(n.split(/\s+/).map(function(w){return w[0];}).join('').slice(0,2).toUpperCase()) + '</div><div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(n) + (S.biz.sample ? ' <span class="sample">SAMPLE</span>' : '') + '</div><div class="mono">' + esc([fact('rating') && fact('rating') + ' stars', fact('reviewCount') && fact('reviewCount') + ' reviews'].filter(Boolean).join(' · ') || fact('category')) + '</div></div>' : '<a class="logo" href="./"><img src="./assets/icon_128.png" alt="" width="30" height="30"><span><b>2</b>DOPS</span></a>';
+  var bar = $('appbar'); if (!S.biz){ bar.innerHTML = ''; return; }
+  var n = fact('name'), ini = esc(initials(n));
+  if (focusOn()){ var done = S.focusDone || 0; bar.innerHTML = '<button class="wm" data-act="focus" title="Back to all cards"><b>2</b>DOPS</button><span class="tl" style="font-size:12px;letter-spacing:0">' + (done + 1) + ' of ' + (done + readyPosts().length) + '</span>'; return; }
+  bar.innerHTML = light()
+    ? '<span class="wm"><b>2</b>DOPS</span><button class="avB" data-act="sheet" aria-label="Your business, look and accounts">' + ini + '</button>'
+    : '<button class="hA" data-act="sheet" aria-label="Your business, look and accounts"><span class="avA">' + ini + '</span><span style="display:flex;flex-direction:column;min-width:0"><span class="n">' + esc(n) + '</span><span class="r">' + esc(ratingLine()) + '</span></span></button><span class="wm"><b>2</b>DOPS</span>';
 }
 function go(v){
   view = v;
   document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.v === v); });
-  var m = $('vApp'); m.innerHTML = (R[v] || R.today)(); m.classList.remove('sweep'); void m.offsetWidth; m.classList.add('sweep');
+  var m = $('vApp'); m.innerHTML = (R[v] || R.today)(); m.classList.toggle('fm', focusOn()); m.classList.remove('sweep'); void m.offsetWidth; m.classList.add('sweep');
+  head(); $('tabs').classList.toggle('hide', focusOn()); swipe();
   window.scrollTo(0, 0);
 }
 function start(){ head(); if (!S.biz){ show('vOnboard'); return; } show('vApp'); go(view); }
 
-var PHOTO = function(){ var i = fact('image'); return i ? '<img class="photo" src="' + esc(i) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : ''; };
-function pieceCard(p, big){
-  var col = p.channel === 'Google' ? 'c' : p.channel === 'Review reply' ? 'o' : 'g';
-  return '<article class="card ' + col + '">' + PHOTO() + '<div class="pad">' +
-    '<span class="tag ' + col + '">' + esc((p.channel + (p.subject ? ' · ' + p.subject : '')).toUpperCase()) + '</span>' +
-    (p.editing ? '<textarea class="cap" data-edit="' + p.id + '" aria-label="Caption">' + esc(p.caption) + '</textarea>' : '<p class="cap"' + (big ? ' style="font-size:16px"' : '') + '>' + esc(p.caption) + '</p>') +
-    '<div class="row">' +
-      (big ? '<button data-act="skip" data-id="' + p.id + '">Skip</button>' : '') +
-      '<button data-act="' + (p.editing ? 'saveEdit' : 'edit') + '" data-id="' + p.id + '">' + (p.editing ? 'Save' : 'Edit') + '</button>' +
-      '<button class="btn-g grow" data-act="approve" data-id="' + p.id + '">Approve</button>' +
-    '</div></div></article>';
+function timeOf(p){ return p.time || TIMES[p.channel] || '12:00'; }
+function stars(n){ return n ? new Array(Math.round(n) + 1).join('★') : ''; }
+// The first sentences that fit two lines of the compact card (daylight look).
+function shortCap(c){ var parts = String(c || '').match(/[^.!?]+[.!?]*/g) || [String(c || '')], out = ''; for (var i = 0; i < parts.length; i++){ var t = (out + parts[i]).trim(); if (out && t.length > 75) break; out = t + ' '; } return out.trim(); }
+function headlineOf(p){ return p.headline || shortCap(p.caption).split(/[.!?]/)[0]; }
+// A post shown as the finished ad: their own photo, the headline and the business name on it.
+function adPic(p, big, ratio){
+  var src = p.photo || '';
+  return '<div class="ad' + (big ? ' big' : '') + (src ? '' : ' none') + '" style="aspect-ratio:' + ratio + '">' +
+    (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'none\');this.remove()">' : '') +
+    '<div class="sh"></div><div class="tx"><b>' + esc(headlineOf(p)) + '</b><span>' + esc(String(fact('name')).toUpperCase()) + '</span></div></div>';
 }
+function capOrEdit(p, text){ return p.editing ? '<textarea class="cap" data-edit="' + p.id + '" aria-label="Caption">' + esc(p.caption) + '</textarea>' : '<p' + (text ? ' class="clamp2"' : '') + '>' + esc(text || p.caption) + '</p>'; }
+function things(){ return { p: readyPosts()[0], r: (S.biz.reviews || []).filter(function(x){ return !x.posted; })[0], w: quickWins()[0] }; }
+
 var R = {
-  today: function(){
-    var ready = (S.pieces || []).filter(function(p){ return p.status === 'ready'; });
-    var out = '<div style="padding:4px 4px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div><span class="mono">' + esc(new Date().toLocaleDateString(undefined,{weekday:'long'}).toUpperCase()) + ' · ' + ready.length + ' READY</span><h1><span class="a">Today</span></h1></div>' +
-      '<button data-act="focus" aria-pressed="' + (S.focus ? 'true' : 'false') + '">' + (S.focus ? 'All cards' : 'Focus') + '</button></div>';
-    if (!ready.length) return out + '<div class="card"><div class="pad"><p class="cap">All done for today. Want more?</p><button class="btn-g" data-act="more">Write this week\'s posts</button></div></div>' + reviewCards() + winCards();
-    if (S.focus){
-      var total = ready.length + S.doneToday;
-      return out + '<div class="bar">' + ready.map(function(_, i){ return '<i class="' + (i === 0 ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="focus">' + pieceCard(ready[0], true) + '</div><p class="mono" style="text-align:center">1 of ' + ready.length + '</p>';
-    }
-    return out + ready.map(function(p){ return pieceCard(p); }).join('') + reviewCards() + winCards();
-  },
+  today: function(){ if (focusOn()) return todayC(); return light() ? todayB(things()) : todayA(things()); },
   calendar: function(){
     var list = (S.pieces || []).filter(function(p){ return p.status === 'approved'; });
     var out = '<h1><span class="a">Calendar</span></h1>';
@@ -223,20 +292,105 @@ var R = {
       '<div class="row"><button data-act="relearn">Learn again</button><button data-act="reset" style="color:var(--rd);border-color:var(--rd)">Start over</button></div>';
   }
 };
-function reviewCards(){ var r = (S.biz.reviews || []).filter(function(x){ return !x.reply; })[0]; if (!r) return ''; var i = S.biz.reviews.indexOf(r); return '<article class="card o"><div class="pad"><span class="tag o">NEW REVIEW · ' + esc((r.rating ? r.rating + ' STARS · ' : '') + (r.author || 'Pasted review').toUpperCase()) + '</span><p class="cap" style="color:var(--mute)">' + esc(r.text) + '</p><button class="btn-o" data-act="draft" data-i="' + i + '">Draft a reply</button></div></article>'; }
-function winCards(){ return quickWins().map(function(w){ return '<article class="card c"><div class="pad" style="flex-direction:row;align-items:center"><div class="grow"><span class="tag c">QUICK WIN</span><div>' + esc(w) + '</div></div></div></article>'; }).join(''); }
+function todayA(t){
+  var n = [t.p, t.r, t.w].filter(Boolean).length, hr = new Date().getHours();
+  var out = '<div style="padding:6px 4px 14px;display:flex;flex-direction:column;gap:4px"><span class="tl">' + esc(new Date().toLocaleDateString('en', {weekday:'long'}).toUpperCase() + ' · ' + n + ' THING' + (n === 1 ? '' : 'S') + ' READY') + '</span><h1 class="gA"><i>Good</i> ' + (hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening') + '</h1></div><div class="list">';
+  if (t.p) out += '<article class="aA">' + adPic(t.p, false, '16 / 9') + '<div class="in"><span class="k">' + esc(('POST · ' + t.p.channel + ' · ' + timeOf(t.p)).toUpperCase()) + '</span>' + capOrEdit(t.p) +
+    '<div style="display:flex;gap:8px">' + (t.p.editing ? '<button class="bt ap" data-act="saveEdit" data-id="' + t.p.id + '">Save</button>' : '<button class="bt ap" data-act="approve" data-id="' + t.p.id + '">Approve</button><button class="bt ed" data-act="edit" data-id="' + t.p.id + '">Edit</button>') + '</div></div></article>';
+  else out += '<article class="aA"><div class="in"><p>All posts are done for today.</p><div style="display:flex"><button class="bt ap" data-act="more">Write this week\'s posts</button></div></div></article>';
+  if (t.r){ var i = S.biz.reviews.indexOf(t.r); out += '<article class="rA"><span class="k">' + esc(('NEW REVIEW · ' + (t.r.rating ? stars(t.r.rating) + ' · ' : '') + (t.r.author || 'Pasted review')).toUpperCase()) + '</span><p class="q">“' + esc(t.r.text) + '”</p>' +
+    (t.r.reply ? '<p class="y">Reply: ' + esc(t.r.reply) + '</p><button class="bt pr" data-act="postReply" data-i="' + i + '">Post reply</button>' : '<button class="bt pr" data-act="draft" data-i="' + i + '">Draft a reply</button>') + '</article>'; }
+  if (t.w) out += '<article class="wA"><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="k">QUICK WIN</span><span class="t">' + esc(t.w.a) + '</span></div><button class="bt fx" data-act="fix" data-f="' + t.w.fix + '">Fix</button></article>';
+  return out + '</div>';
+}
+function todayB(t){
+  var out = '<section class="sB"><div style="display:flex;flex-direction:column;gap:2px"><span class="n">' + esc(fact('name')) + '</span><span class="c">' + esc([fact('category'), fact('city')].filter(Boolean).join(' · ')) + '</span></div><div class="g">' +
+    '<div style="background:#e9fbf4"><b style="color:#00664a">' + esc(fact('rating') || '0') + '</b><span>Rating</span></div>' +
+    '<div style="background:#fff3e8"><b style="color:#a14f00">' + esc(fact('reviewCount') || '0') + '</b><span>Reviews</span></div>' +
+    '<div style="background:#e8f8ff"><b style="color:#005a75">' + readyPosts().length + '</b><span>To approve</span></div></div></section>' +
+    '<h1 class="hB"><i>Ready</i> for you</h1><div class="list" style="gap:10px">';
+  if (t.p) out += '<article class="cB"><div class="th">' + (t.p.photo ? '<img src="' + esc(t.p.photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : adPic(t.p, false, '1 / 1')) + '</div><div class="in"><span class="k">' + esc((t.p.channel + ' · TODAY ' + timeOf(t.p)).toUpperCase()) + '</span>' + capOrEdit(t.p, shortCap(t.p.caption)) +
+    '<div style="display:flex;gap:6px">' + (t.p.editing ? '<button class="bb ap" data-act="saveEdit" data-id="' + t.p.id + '">Save</button>' : '<button class="bb ap" data-act="approve" data-id="' + t.p.id + '">Approve</button><button class="bb ed" data-act="edit" data-id="' + t.p.id + '">Edit</button>') + '</div></div></article>';
+  else out += '<article class="wB"><p>All posts are done for today.</p><button class="bb ap" style="flex:none" data-act="more">Write more</button></article>';
+  if (t.r){ var i = S.biz.reviews.indexOf(t.r), rep = t.r.shortReply || t.r.reply; out += '<article class="rB"><span class="k">' + esc(('REVIEW · ' + (t.r.rating ? stars(t.r.rating) + ' · ' : '') + (t.r.author || 'Pasted review')).toUpperCase()) + '</span><p class="q clamp2">“' + esc(t.r.short || t.r.text) + '”</p>' +
+    '<div style="display:flex;align-items:center;gap:8px"><p class="y clamp2">' + esc(rep || '') + '</p>' + (rep ? '<button class="bb rp" data-act="postReply" data-i="' + i + '">Reply</button>' : '<button class="bb rp" data-act="draft" data-i="' + i + '">Draft reply</button>') + '</div></article>'; }
+  if (t.w) out += '<article class="wB"><p><b>Quick win:</b> ' + esc(t.w.b) + '</p><button class="bb fx" data-act="fix" data-f="' + t.w.fix + '">Fix</button></article>';
+  return out + '</div>';
+}
+function todayC(){
+  var ready = readyPosts(), p = ready[0], done = S.focusDone || 0, total = done + ready.length, bar = '';
+  for (var i = 0; i < total; i++) bar += '<i class="' + (i <= done ? 'on' : '') + '"></i>';
+  return '<div class="fC"><div class="bar2">' + bar + '</div><h1><i>Post</i> for today</h1><article id="fcard">' + adPic(p, true, '4 / 5') + '<div class="in"><span class="k">' + esc((p.channel + ' · TODAY ' + timeOf(p) + ' · ' + fact('name')).toUpperCase()) + '</span>' + capOrEdit(p) + '</div></article>' +
+    '<div class="bts"><button class="sk" data-act="skip" data-id="' + p.id + '">Skip</button>' + (p.editing ? '<button class="e" data-act="saveEdit" data-id="' + p.id + '">Save</button>' : '<button class="e" data-act="edit" data-id="' + p.id + '">Edit</button>') + '<button class="a" data-act="approve" data-id="' + p.id + '">Approve</button></div><p class="hint">Swipe right to approve, left to skip</p></div>';
+}
+function swipe(){
+  var c = $('fcard'); if (!c) return; var x0 = null;
+  c.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
+  c.addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70){ var b = document.querySelector('.fC [data-act="' + (dx > 0 ? 'approve' : 'skip') + '"]'); if (b) b.click(); } });
+}
 function quickWins(){
   if (S.biz.sample) return SAMPLE.quickWins;
   var w = [];
-  if (!fact('hours')) w.push('Your opening hours were not found. Add them on Google so people know when to come.');
-  if (!fact('phone')) w.push('No phone number was found. Add one to your Google listing.');
-  if (!fact('website')) w.push('No website was found. Djinja-C can build one for you.');
-  if (!fact('socials')) w.push('No Instagram or Facebook page was found. Link one from your listing.');
+  if (!fact('hours')) w.push({a:'Opening hours are missing on Google', b:'add your opening hours on Google', fix:'google'});
+  if (!fact('phone')) w.push({a:'Phone number is missing on Google', b:'add your phone number on Google', fix:'google'});
+  if (!Object.keys(linksOf()).length) w.push({a:'No social accounts linked yet', b:'link your Instagram and TikTok', fix:'accounts'});
+  if (!fact('photos') && !fact('image')) w.push({a:'No photos found for your posts', b:'add photos to your website', fix:'accounts'});
+  if (!fact('website')) w.push({a:'No website found', b:'add your website on Google', fix:'google'});
   return w.slice(0, 2);
 }
+// Accounts: the ones the owner linked, plus the ones 2Dops found on their website or listing.
+function foundLinks(){
+  var f = {}, s = String(fact('socials') || '');
+  if (S.biz && S.biz.sample) return { instagram:'samplecafe', facebook:'samplecafe', google:'Sample Café' };
+  (s.match(/https?:\/\/[^\s]+/g) || []).forEach(function(u){
+    var m;
+    if ((m = u.match(/instagram\.com\/([^/?#\s]+)/i))) f.instagram = m[1];
+    else if ((m = u.match(/facebook\.com\/([^/?#\s]+)/i))) f.facebook = m[1];
+    else if ((m = u.match(/tiktok\.com\/@?([^/?#\s]+)/i))) f.tiktok = m[1];
+    else if ((m = u.match(/youtube\.com\/@?([^/?#\s]+)/i))) f.youtube = m[1];
+    else if ((m = u.match(/(?:x|twitter)\.com\/([^/?#\s]+)/i))) f.x = m[1];
+    else if ((m = u.match(/linkedin\.com\/(?:company|in)\/([^/?#\s]+)/i))) f.linkedin = m[1];
+    else if ((m = u.match(/pinterest\.[a-z.]+\/([^/?#\s]+)/i))) f.pinterest = m[1];
+    else if ((m = u.match(/threads\.net\/@?([^/?#\s]+)/i))) f.threads = m[1];
+    else if ((m = u.match(/wa\.me\/(\d+)/i))) f.whatsapp = m[1];
+  });
+  if (fact('reviewsLink')) f.google = fact('name');
+  return f;
+}
+function linksOf(){ var f = foundLinks(), l = S.links || {}; Object.keys(l).forEach(function(k){ if (l[k]) f[k] = l[k]; else delete f[k]; }); return f; }
+function profileUrl(net, h){
+  if (/^https?:\/\//i.test(h)) return h;
+  if (net[0] === 'google') return fact('reviewsLink') || 'https://business.google.com/';
+  if (net[0] === 'whatsapp') return 'https://wa.me/' + String(h).replace(/\D/g, '');
+  return net[4] + String(h).replace(/^@/, '');
+}
+function openSheet(){
+  closeSheet();
+  var L = linksOf();
+  var rows = NETS.map(function(n){ var h = L[n[0]] || ''; return '<div class="net"><span class="ic" style="background:' + n[2] + '">' + n[3] + '</span><div class="nm"><b>' + esc(n[1]) + '</b><span>' + (h ? esc(h) : 'Not linked') + '</span></div>' + (h ? '<a class="btn" href="' + esc(profileUrl(n, h)) + '" target="_blank" rel="noopener">Open</a>' : '') + '<button data-act="link" data-n="' + n[0] + '">' + (h ? 'Change' : 'Link') + '</button></div>'; }).join('');
+  var d = document.createElement('div'); d.id = 'sheetBox';
+  d.innerHTML = '<div class="veil" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Your business">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>' + esc(fact('name')) + '</h2><button data-act="closeSheet">Close</button></div>' +
+    '<span class="mono">LOOK</span><div class="seg"><button data-act="theme" data-t="light" class="' + (light() ? 'on' : '') + '">Light</button><button data-act="theme" data-t="dark" class="' + (light() ? '' : 'on') + '">Dark</button><button data-act="focus" class="' + (S.focus ? 'on' : '') + '">One at a time</button></div>' +
+    '<span class="mono">ACCOUNTS</span><div>' + rows + '</div>' +
+    '<p class="mono" style="line-height:1.5;letter-spacing:.2px">Every approved post opens the linked account, with the words copied. Posting by itself switches on as Meta, Google and TikTok approve 2Dops.</p>' +
+    (deferred ? '<button data-act="install">Install 2Dops</button>' : '') +
+    '<button data-act="reset" style="color:var(--rd);border-color:var(--rd)">' + (S.biz.sample ? 'Use my own business' : 'Start over') + '</button></div></div>';
+  document.body.appendChild(d);
+}
+function closeSheet(){ var d = $('sheetBox'); if (d) d.remove(); }
 function openBtn(p){
-  var u = p.channel === 'Instagram' ? 'https://www.instagram.com/' : p.channel === 'Facebook' ? 'https://www.facebook.com/' : p.channel === 'Google' ? 'https://business.google.com/' : '';
-  return u ? '<a class="btn" href="' + u + '" target="_blank" rel="noopener">Open ' + esc(p.channel) + '</a>' : '';
+  var key = String(p.channel).toLowerCase().replace('google business', 'google'), net = NETS.filter(function(n){ return n[0] === key; })[0], h = linksOf()[key];
+  var u = net && h ? profileUrl(net, h) : p.channel === 'Instagram' ? 'https://www.instagram.com/' : p.channel === 'Facebook' ? 'https://www.facebook.com/' : p.channel === 'Google' ? 'https://business.google.com/' : p.channel === 'TikTok' ? 'https://www.tiktok.com/' : '';
+  return u ? '<a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">Open ' + esc(p.channel) + '</a>' : '';
+}
+// Each post gets the business's own photo that best matches its words, a new one where possible.
+function pickPhoto(p, used){
+  var list = (S.biz.facts && S.biz.facts.photos && S.biz.facts.photos.value) || [];
+  if (!list.length) return fact('image') || '';
+  var words = (p.caption + ' ' + (p.headline || '')).toLowerCase().match(/[a-z]{4,}/g) || [], best = list[0], score = -99;
+  list.forEach(function(ph){ var hay = (ph.src.split('/').pop() + ' ' + (ph.alt || '')).toLowerCase().replace(/[-_.]/g, ' '); var s = words.filter(function(w){ return hay.indexOf(w) >= 0; }).length * 2 - (used.indexOf(ph.src) >= 0 ? 3 : 0); if (s > score){ score = s; best = ph; } });
+  return best.src;
 }
 
 // ---- server calls
@@ -245,8 +399,15 @@ function api(path, body){
     .then(function(r){ return r.json().catch(function(){ return { error:'The server did not answer.' }; }).then(function(j){ if (!r.ok && !j.error) j.error = 'Error ' + r.status; return j; }); })
     .catch(function(){ return { error:'No connection.' }; });
 }
-function brandFor(){ var b = {}; Object.keys(S.biz.facts || {}).forEach(function(k){ b[k] = S.biz.facts[k].value; }); Object.keys(S.biz.profile || {}).forEach(function(k){ b[k] = S.biz.profile[k].value; }); return b; }
-function addPieces(list){ S.pieces = (S.pieces || []).concat(list.map(function(p){ return { id: uid(), channel: noDash(p.channel), subject: p.subject ? noDash(p.subject) : '', caption: noDash(p.caption), status: 'ready' }; })); save(); }
+function brandFor(){ var b = {}; Object.keys(S.biz.facts || {}).forEach(function(k){ if (k !== 'photos') b[k] = S.biz.facts[k].value; }); Object.keys(S.biz.profile || {}).forEach(function(k){ b[k] = S.biz.profile[k].value; }); return b; }
+function addPieces(list){
+  var used = (S.pieces || []).map(function(p){ return p.photo; }).filter(Boolean);
+  S.pieces = (S.pieces || []).concat(list.map(function(p){
+    var q = { id: uid(), channel: noDash(p.channel), subject: p.subject ? noDash(p.subject) : '', caption: noDash(p.caption), headline: p.headline ? noDash(p.headline) : '', time: p.time || '', status: 'ready' };
+    q.photo = p.photo || (S.biz.sample ? '' : pickPhoto(q, used)); if (q.photo) used.push(q.photo);
+    return q;
+  })); save();
+}
 function write(kind, note){
   if (S.biz.sample){ addPieces(SAMPLE_PIECES.slice(0, kind === 'posts' ? 3 : 1)); toast('Sample: real writing starts with your own link'); go('today'); return; }
   toast('Writing...');
@@ -272,15 +433,26 @@ $('linkForm').addEventListener('submit', function(e){ e.preventDefault(); $('lin
 $('sampleBtn').addEventListener('click', function(e){ e.preventDefault(); S = { biz: JSON.parse(JSON.stringify(SAMPLE)), pieces: [], focus: false, doneToday: 0 }; addPieces(SAMPLE_PIECES); start(); });
 $('tabs').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b) go(b.dataset.v); });
 $('themeBtn').addEventListener('click', function(){ var light = document.documentElement.classList.toggle('light'); try { localStorage.setItem('djinja_theme', light ? 'light' : 'dark'); } catch(e){} });
-$('vApp').addEventListener('click', function(e){
-  var b = e.target.closest('[data-act]'); if (!b) return;
-  var a = b.dataset.act, p = (S.pieces || []).filter(function(x){ return x.id === b.dataset.id; })[0];
-  if (a === 'approve' && p){ p.status = 'approved'; p.editing = false; p.when = Date.now() + 86400000 * (S.pieces.filter(function(x){ return x.status === 'approved'; }).length - 1); S.doneToday = (S.doneToday || 0) + 1; save(); copy(p.caption, 'Approved and copied. It is on your Calendar.'); go(view); }
-  else if (a === 'skip' && p){ p.status = 'skipped'; save(); go(view); }
+// One handler for the app, its header and the account sheet.
+document.addEventListener('click', function(e){
+  var b = e.target.closest('[data-act]'); if (!b || !S.biz) return;
+  if (b.classList.contains('veil') && e.target !== b) return;
+  var a = b.dataset.act, inF = focusOn(), p = (S.pieces || []).filter(function(x){ return x.id === b.dataset.id; })[0];
+  if (a === 'approve' && p){ p.status = 'approved'; p.editing = false; p.when = Date.now() + 86400000 * (S.pieces.filter(function(x){ return x.status === 'approved'; }).length - 1); S.doneToday = (S.doneToday || 0) + 1; if (inF) S.focusDone = (S.focusDone || 0) + 1; save(); copy(p.caption, 'Approved and copied. It is on your Calendar.'); go(view); }
+  else if (a === 'skip' && p){ p.status = 'skipped'; S.focusDone = (S.focusDone || 0) + 1; save(); go(view); }
   else if (a === 'edit' && p){ p.editing = true; go(view); }
   else if (a === 'saveEdit' && p){ var ta = document.querySelector('[data-edit="' + p.id + '"]'); p.caption = noDash(ta.value); p.editing = false; save(); go(view); }
   else if (a === 'copy' && p){ copy(p.caption, 'Copied'); }
-  else if (a === 'focus'){ S.focus = !S.focus; save(); go('today'); }
+  else if (a === 'focus'){ S.focus = !S.focus; S.focusDone = 0; save(); closeSheet(); go('today'); }
+  else if (a === 'sheet'){ openSheet(); }
+  else if (a === 'closeSheet'){ closeSheet(); }
+  else if (a === 'theme'){ var l = b.dataset.t === 'light'; document.documentElement.classList.toggle('light', l); try { localStorage.setItem('djinja_theme', l ? 'light' : 'dark'); } catch(x){} openSheet(); go(view); }
+  else if (a === 'install'){ if (deferred){ deferred.prompt(); deferred = null; } closeSheet(); }
+  else if (a === 'link'){ var n = NETS.filter(function(x){ return x[0] === b.dataset.n; })[0], cur = linksOf()[n[0]] || '';
+    var v = prompt(n[0] === 'whatsapp' ? 'Your WhatsApp number with country code' : n[0] === 'google' ? 'Your Google reviews link (from Google Maps, Share)' : 'Your ' + n[1] + ' name or link (leave empty to unlink)', cur);
+    if (v === null) return; S.links = S.links || {}; S.links[n[0]] = noDash(v.trim()).replace(/^@/, ''); save(); openSheet(); }
+  else if (a === 'fix'){ if (b.dataset.f === 'accounts') openSheet(); else window.open('https://business.google.com/', '_blank', 'noopener'); }
+  else if (a === 'postReply'){ var r = S.biz.reviews[+b.dataset.i]; copy(r.reply, 'Reply copied. Paste it under the review.'); r.posted = true; save(); var u = fact('reviewsLink'); if (u && !S.biz.sample) window.open(u, '_blank', 'noopener'); go(view); }
   else if (a === 'more'){ write('posts'); }
   else if (a === 'make'){ write(b.dataset.k, ($('note') || {}).value || ''); }
   else if (a === 'draft'){ draftReply(+b.dataset.i); }
@@ -288,7 +460,7 @@ $('vApp').addEventListener('click', function(e){
     S.biz.reviews = S.biz.reviews || []; S.biz.reviews.unshift({ author:'', rating:0, text:t.slice(0, 1500), when:'', pasted:true }); save(); go(view); draftReply(0); }
   else if (a === 'copyReply'){ copy(S.biz.reviews[+b.dataset.i].reply, 'Reply copied'); }
   else if (a === 'relearn'){ if (S.biz.sample){ toast('The sample has no link'); return; } learn(S.biz.link); }
-  else if (a === 'reset'){ S = {}; save(); start(); }
+  else if (a === 'reset'){ closeSheet(); S = {}; save(); start(); }
 });
 // The sample's own reviews get a ready reply; real and pasted reviews go to the writer.
 // Only the name, stars and text are sent, and only the ones that exist.
