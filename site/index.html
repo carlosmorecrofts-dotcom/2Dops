@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2Dops by Djinja-C</title>
+<meta name="description" content="Paste one link to your business. 2Dops learns your brand and runs your marketing: posts, review replies and quick wins, ready to approve.">
+<meta name="theme-color" content="#03060d">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icon_48.png" sizes="48x48">
+<link rel="icon" href="./assets/icon_128.png" sizes="128x128">
+<link rel="apple-touch-icon" href="./assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<script>try{if((localStorage.getItem('djinja_theme')||'light')==='light')document.documentElement.classList.add('light')}catch(e){document.documentElement.classList.add('light')}</script>
+<style>
+:root{--bg:#03060d;--bg2:#0b1a2a;--ink:#e8f0f8;--mute:#9fb3c8;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.12);--gr:#00ffaa;--or:#ff9a3c;--cy:#00c8ff;--rd:#ff2255;--onacc:#03060d;--grt:#00ffaa;--ort:#ffb978;--cyt:#7fe3ff;--sh:inset 0 1px 0 rgba(255,255,255,.08)}
+html.light{--bg:#f3f6f9;--bg2:#ffffff;--ink:#0d1b2a;--mute:#4a5d70;--card:#ffffff;--line:#dfe7ee;--gr:#009966;--or:#ff9a3c;--cy:#00a3cc;--rd:#d0103a;--onacc:#ffffff;--grt:#00664a;--ort:#a14f00;--cyt:#005a75;--sh:0 6px 24px rgba(13,27,42,.07)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,var(--bg2) 0%,var(--bg) 60%);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+html.light body{background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px;gap:10px}
+.logo{font:900 15px Orbitron;letter-spacing:1px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:9px}.logo b{color:var(--gr)}
+.logo img{width:30px;height:30px;border-radius:8px;display:block}
+.hero-logo{width:96px;height:96px;border-radius:24px;display:block}
+.biz{display:flex;align-items:center;gap:10px;min-width:0}
+.mono{font:500 11px 'DM Mono',monospace;letter-spacing:.6px;color:var(--mute)}
+.av{width:36px;height:36px;border-radius:10px;flex:none;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:900 12px Orbitron;color:var(--gr)}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+h1{margin:0;font:900 24px/1.2 Orbitron}h1 .a{color:var(--gr)}
+main{flex:1;padding:6px 16px 96px;display:flex;flex-direction:column;gap:12px}
+.card{border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);overflow:hidden}
+.card.g{border-color:color-mix(in srgb,var(--gr) 45%,transparent)}.card.o{border-color:color-mix(in srgb,var(--or) 50%,transparent)}.card.c{border-color:color-mix(in srgb,var(--cy) 50%,transparent)}
+.pad{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.tag{font:500 11px 'DM Mono',monospace;letter-spacing:.6px}.tag.g{color:var(--grt)}.tag.o{color:var(--ort)}.tag.c{color:var(--cyt)}
+.cap{margin:0;white-space:pre-wrap}
+textarea.cap{width:100%;min-height:96px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;padding:10px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px Inter;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-g{background:var(--gr);border-color:var(--gr);color:var(--onacc)}.btn-o{background:var(--or);border-color:var(--or);color:#2a1400}.btn-c{background:var(--cy);border-color:var(--cy);color:var(--onacc)}
+.grow{flex:1}
+.photo{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--line)}
+.focus .photo{aspect-ratio:4/5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+nav.tabs .in{max-width:560px;width:100%;display:flex;justify-content:space-around}
+nav.tabs button{border:0;flex-direction:column;height:52px;font:500 11px Inter;color:var(--mute);gap:3px;padding:0 6px}
+nav.tabs button.on{color:var(--grt);font-weight:700}
+nav.tabs svg,.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px 20px 40px}
+.hero h1{font-size:30px}
+.hero p{margin:0;color:var(--mute)}
+.one{display:flex;gap:8px}
+.one input{flex:1;min-width:0;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Inter;padding:0 14px}
+.one button{height:52px}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;align-items:center;gap:10px;color:var(--mute)}.step.done{color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--line)}.step.done .dot{background:var(--gr);border-color:var(--gr)}
+.err{color:var(--rd);margin:0}
+.fact{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}.fact:first-child{border-top:0}
+.fact .k{color:var(--mute);font-size:13px;flex:none;width:110px}.fact .v{flex:1;text-align:right;word-break:break-word}
+.src{display:block;font:11px 'DM Mono',monospace;color:var(--mute)}
+.missing .v{color:var(--mute);font-style:italic}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{padding:10px;border-radius:12px;background:color-mix(in srgb,var(--gr) 10%,transparent)}.stat:nth-child(2){background:color-mix(in srgb,var(--or) 12%,transparent)}.stat:nth-child(3){background:color-mix(in srgb,var(--cy) 12%,transparent)}
+.stat b{display:block;font:500 18px 'DM Mono',monospace}.stat span{font-size:11px;color:var(--mute)}
+.bar{display:flex;gap:6px}.bar i{flex:1;height:4px;border-radius:2px;background:var(--line)}.bar i.on{background:var(--gr)}
+.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kinds button{height:auto;min-height:72px;flex-direction:column;align-items:flex-start;padding:12px;text-align:left;background:var(--card)}
+.kinds button small{font:400 12px Inter;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw}
+.sample{font:500 11px 'DM Mono';color:var(--ort);border:1px solid color-mix(in srgb,var(--or) 50%,transparent);border-radius:8px;padding:2px 6px}
+.hide{display:none!important}
+.sweep{animation:sw .35s ease-out}@keyframes sw{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sweep{animation:none}}
+a{color:var(--cyt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="biz" id="bizHead"><a class="logo" href="./"><img src="./assets/icon_128.png" alt="" width="30" height="30"><span><b>2</b>DOPS</span></a></div>
+    <div class="row" style="flex-wrap:nowrap">
+      <button class="icon-btn hide" id="installBtn" aria-label="Install 2Dops" title="Install 2Dops"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
+      <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark" title="Light or dark"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </header>
+
+  <!-- the whole start is one link -->
+  <section class="hero hide" id="vOnboard">
+    <img class="hero-logo" src="./assets/icon_512.png" alt="2Dops logo" width="96" height="96">
+    <span class="mono">DJINJA-C · 2DOPS</span>
+    <h1><span class="a">Paste</span> one link.<br>We do the rest.</h1>
+    <p>Your Google Maps listing, website, Instagram or Facebook page. 2Dops learns your business and gets your marketing ready to approve.</p>
+    <form class="one" id="linkForm">
+      <label for="link" class="hide">Link to your business</label>
+      <input id="link" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/..." autocomplete="url" required>
+      <button class="btn-g" type="submit">Go</button>
+    </form>
+    <p class="err hide" id="linkErr"></p>
+    <p><a href="#" id="sampleBtn">See it with a sample café</a></p>
+  </section>
+
+  <section class="hero hide" id="vLearn">
+    <h1><span class="a">Learning</span> your business</h1>
+    <div class="steps" id="learnSteps"></div>
+  </section>
+
+  <main class="hide" id="vApp"></main>
+</div>
+
+<nav class="tabs hide" id="tabs"><div class="in">
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>Today</button>
+  <button data-v="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+  <button data-v="reviews"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Reviews</button>
+  <button data-v="create"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create</button>
+  <button data-v="brand"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Brand</button>
+</div></nav>
+
+<script>
+'use strict';
+var KEY = 'dops_state_v1';
+var S = load();
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+var LONG_DASH = new RegExp('\\s*[' + String.fromCharCode(8211, 8212) + ']\\s*', 'g');
+function noDash(s){ return String(s || '').replace(LONG_DASH, ', '); }
+function toast(t){ var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 2600); }
+function fact(k){ return S.biz && S.biz.facts && S.biz.facts[k] ? S.biz.facts[k].value : ''; }
+function prof(k){ return S.biz && S.biz.profile && S.biz.profile[k] ? S.biz.profile[k].value : ''; }
+function uid(){ return Math.random().toString(36).slice(2, 10); }
+
+// ---- the sample: clearly marked, never mixed with a real business
+var SAMPLE = {
+  sample: true, kind: 'sample', link: '',
+  facts: { name:{value:'Sample Café',source:'sample'}, category:{value:'Café',source:'sample'}, address:{value:'Sample Street 1',source:'sample'}, rating:{value:'4.7',source:'sample'}, reviewCount:{value:'312',source:'sample'}, about:{value:'Neighbourhood café with fresh bakes every morning.',source:'sample'} },
+  profile: { pitch:{value:'A neighbourhood café known for fresh bakes and good coffee.',source:'sample'}, tone:{value:'warm, friendly, simple',source:'sample'}, loves:{value:['flat white','cinnamon buns','friendly staff'],source:'sample'}, complaints:{value:['busy at weekends'],source:'sample'}, keywords:{value:['cafe near me','best flat white','fresh pastries'],source:'sample'} },
+  reviews: [ {author:'Ana',rating:5,text:'Best flat white in town, and the staff remembered my name.',when:'2 days ago'}, {author:'Tom',rating:3,text:'Lovely buns but we waited 20 minutes on Saturday.',when:'last week'} ],
+  quickWins: ['Add your Saturday hours on Google']
+};
+var SAMPLE_PIECES = [
+  {channel:'Instagram', caption:'Rainy day? Our cinnamon buns are fresh out of the oven until noon. Come in and warm up.'},
+  {channel:'Google', caption:'Fresh bakes every morning from 8. Pop in for a flat white and a warm bun.'},
+  {channel:'Facebook', caption:'Thank you for 312 reviews. Your kind words keep our ovens busy.'}
+];
+
+// ---- views
+var view = 'today';
+function show(id){ ['vOnboard','vLearn','vApp'].forEach(function(v){ $(v).classList.toggle('hide', v !== id); }); $('tabs').classList.toggle('hide', id !== 'vApp'); }
+function head(){
+  var n = fact('name');
+  $('bizHead').innerHTML = n ? '<div class="av">' + esc(n.split(/\s+/).map(function(w){return w[0];}).join('').slice(0,2).toUpperCase()) + '</div><div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(n) + (S.biz.sample ? ' <span class="sample">SAMPLE</span>' : '') + '</div><div class="mono">' + esc([fact('rating') && fact('rating') + ' stars', fact('reviewCount') && fact('reviewCount') + ' reviews'].filter(Boolean).join(' · ') || fact('category')) + '</div></div>' : '<a class="logo" href="./"><img src="./assets/icon_128.png" alt="" width="30" height="30"><span><b>2</b>DOPS</span></a>';
+}
+function go(v){
+  view = v;
+  document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.v === v); });
+  var m = $('vApp'); m.innerHTML = (R[v] || R.today)(); m.classList.remove('sweep'); void m.offsetWidth; m.classList.add('sweep');
+  window.scrollTo(0, 0);
+}
+function start(){ head(); if (!S.biz){ show('vOnboard'); return; } show('vApp'); go(view); }
+
+var PHOTO = function(){ var i = fact('image'); return i ? '<img class="photo" src="' + esc(i) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : ''; };
+function pieceCard(p, big){
+  var col = p.channel === 'Google' ? 'c' : p.channel === 'Review reply' ? 'o' : 'g';
+  return '<article class="card ' + col + '">' + PHOTO() + '<div class="pad">' +
+    '<span class="tag ' + col + '">' + esc((p.channel + (p.subject ? ' · ' + p.subject : '')).toUpperCase()) + '</span>' +
+    (p.editing ? '<textarea class="cap" data-edit="' + p.id + '" aria-label="Caption">' + esc(p.caption) + '</textarea>' : '<p class="cap"' + (big ? ' style="font-size:16px"' : '') + '>' + esc(p.caption) + '</p>') +
+    '<div class="row">' +
+      (big ? '<button data-act="skip" data-id="' + p.id + '">Skip</button>' : '') +
+      '<button data-act="' + (p.editing ? 'saveEdit' : 'edit') + '" data-id="' + p.id + '">' + (p.editing ? 'Save' : 'Edit') + '</button>' +
+      '<button class="btn-g grow" data-act="approve" data-id="' + p.id + '">Approve</button>' +
+    '</div></div></article>';
+}
+var R = {
+  today: function(){
+    var ready = (S.pieces || []).filter(function(p){ return p.status === 'ready'; });
+    var out = '<div style="padding:4px 4px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div><span class="mono">' + esc(new Date().toLocaleDateString(undefined,{weekday:'long'}).toUpperCase()) + ' · ' + ready.length + ' READY</span><h1><span class="a">Today</span></h1></div>' +
+      '<button data-act="focus" aria-pressed="' + (S.focus ? 'true' : 'false') + '">' + (S.focus ? 'All cards' : 'Focus') + '</button></div>';
+    if (!ready.length) return out + '<div class="card"><div class="pad"><p class="cap">All done for today. Want more?</p><button class="btn-g" data-act="more">Write this week\'s posts</button></div></div>' + reviewCards() + winCards();
+    if (S.focus){
+      var total = ready.length + S.doneToday;
+      return out + '<div class="bar">' + ready.map(function(_, i){ return '<i class="' + (i === 0 ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="focus">' + pieceCard(ready[0], true) + '</div><p class="mono" style="text-align:center">1 of ' + ready.length + '</p>';
+    }
+    return out + ready.map(function(p){ return pieceCard(p); }).join('') + reviewCards() + winCards();
+  },
+  calendar: function(){
+    var list = (S.pieces || []).filter(function(p){ return p.status === 'approved'; });
+    var out = '<h1><span class="a">Calendar</span></h1>';
+    if (!list.length) return out + '<div class="card"><div class="pad"><p class="cap">Nothing approved yet. Approve a card on Today and it lands here.</p></div></div>';
+    return out + list.map(function(p){ return '<article class="card"><div class="pad"><span class="tag g">' + esc(new Date(p.when).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}).toUpperCase() + ' · ' + p.channel.toUpperCase()) + '</span><p class="cap">' + esc(p.caption) + '</p><div class="row"><button data-act="copy" data-id="' + p.id + '">Copy</button>' + openBtn(p) + '</div></div></article>'; }).join('');
+  },
+  reviews: function(){
+    var rs = S.biz.reviews || [];
+    var link = S.biz.facts && S.biz.facts.reviewsLink && S.biz.facts.reviewsLink.value;
+    // Google sends no review texts to apps (checked 2026-12-09), so the owner pastes one.
+    var out = '<h1><span class="a">Reviews</span></h1>' +
+      '<div class="card"><div class="pad"><p class="cap">Google Maps does not give review texts to apps. Paste a review here and 2Dops writes the reply in your tone.</p>' +
+      '<textarea class="cap" id="pasteReview" aria-label="A customer review" placeholder="Paste a customer review"></textarea>' +
+      '<div class="row"><button class="btn-o" data-act="pasteReview">Draft a reply</button>' + (link ? '<a class="btn" href="' + esc(link) + '" target="_blank" rel="noopener">Open your reviews on Google</a>' : '') + '</div></div></div>';
+    if (!rs.length) return out;
+    return out + rs.map(function(r, i){ return '<article class="card o"><div class="pad"><span class="tag o">' + esc((r.rating ? r.rating + ' STARS · ' : '') + (r.author || 'Pasted review').toUpperCase() + (r.when ? ' · ' + r.when.toUpperCase() : '')) + '</span><p class="cap" style="color:var(--mute)">' + esc(r.text) + '</p>' +
+      (r.reply ? '<p class="cap">' + esc(r.reply) + '</p><div class="row"><button data-act="copyReply" data-i="' + i + '">Copy reply</button><button data-act="draft" data-i="' + i + '">Write again</button></div>' : '<button class="btn-o" data-act="draft" data-i="' + i + '">Draft a reply</button>') + '</div></article>'; }).join('') +
+      '<p class="mono">Replies post to Google once you connect your Google listing. Until then, copy and paste.</p>';
+  },
+  create: function(){
+    var K = [['posts','This week\'s posts','3 posts, ready to approve'],['offer','An offer','Tell 2Dops the offer'],['event','An event','Date, time, what happens'],['product','A product or dish','What is new'],['google','A Google post','For your Maps listing'],['email','An email to regulars','Short and friendly']];
+    return '<h1><span class="a">Create</span></h1><label class="mono" for="note">ANYTHING NEW? (OPTIONAL)</label><input id="note" class="one" style="height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font:15px Inter" placeholder="e.g. new mango smoothie, 2 for 1 on Friday">' +
+      '<div class="kinds">' + K.map(function(k){ return '<button data-act="make" data-k="' + k[0] + '">' + esc(k[1]) + '<small>' + esc(k[2]) + '</small></button>'; }).join('') + '</div>';
+  },
+  brand: function(){
+    var rows = [['name','Name'],['category','Category'],['about','About'],['address','Address'],['phone','Phone'],['hours','Hours'],['rating','Rating'],['reviewCount','Reviews'],['website','Website'],['socials','Social pages']];
+    var prow = [['pitch','Pitch'],['tone','Tone of voice'],['audiences','For'],['loves','Customers love'],['complaints','They mention'],['keywords','Local search']];
+    function line(src, k, label){
+      var f = S.biz[src] && S.biz[src][k];
+      var v = f ? (Array.isArray(f.value) ? f.value.join(', ') : f.value) : '';
+      return '<div class="fact' + (v ? '' : ' missing') + '"><span class="k">' + esc(label) + '</span><span class="v">' + (v ? esc(v) + '<span class="src">' + esc(f.source) + '</span>' : '2Dops could not find this') + '</span></div>';
+    }
+    return '<h1><span class="a">Brand</span></h1><p class="mono">EVERYTHING 2DOPS FOUND, WITH WHERE IT CAME FROM</p>' +
+      '<div class="card">' + rows.map(function(r){ return line('facts', r[0], r[1]); }).join('') + '</div>' +
+      '<div class="card">' + prow.map(function(r){ return line('profile', r[0], r[1]); }).join('') + '</div>' +
+      '<div class="row"><button data-act="relearn">Learn again</button><button data-act="reset" style="color:var(--rd);border-color:var(--rd)">Start over</button></div>';
+  }
+};
+function reviewCards(){ var r = (S.biz.reviews || []).filter(function(x){ return !x.reply; })[0]; if (!r) return ''; var i = S.biz.reviews.indexOf(r); return '<article class="card o"><div class="pad"><span class="tag o">NEW REVIEW · ' + esc((r.rating ? r.rating + ' STARS · ' : '') + (r.author || 'Pasted review').toUpperCase()) + '</span><p class="cap" style="color:var(--mute)">' + esc(r.text) + '</p><button class="btn-o" data-act="draft" data-i="' + i + '">Draft a reply</button></div></article>'; }
+function winCards(){ return quickWins().map(function(w){ return '<article class="card c"><div class="pad" style="flex-direction:row;align-items:center"><div class="grow"><span class="tag c">QUICK WIN</span><div>' + esc(w) + '</div></div></div></article>'; }).join(''); }
+function quickWins(){
+  if (S.biz.sample) return SAMPLE.quickWins;
+  var w = [];
+  if (!fact('hours')) w.push('Your opening hours were not found. Add them on Google so people know when to come.');
+  if (!fact('phone')) w.push('No phone number was found. Add one to your Google listing.');
+  if (!fact('website')) w.push('No website was found. Djinja-C can build one for you.');
+  if (!fact('socials')) w.push('No Instagram or Facebook page was found. Link one from your listing.');
+  return w.slice(0, 2);
+}
+function openBtn(p){
+  var u = p.channel === 'Instagram' ? 'https://www.instagram.com/' : p.channel === 'Facebook' ? 'https://www.facebook.com/' : p.channel === 'Google' ? 'https://business.google.com/' : '';
+  return u ? '<a class="btn" href="' + u + '" target="_blank" rel="noopener">Open ' + esc(p.channel) + '</a>' : '';
+}
+
+// ---- server calls
+function api(path, body){
+  return fetch('/api/' + path, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body) })
+    .then(function(r){ return r.json().catch(function(){ return { error:'The server did not answer.' }; }).then(function(j){ if (!r.ok && !j.error) j.error = 'Error ' + r.status; return j; }); })
+    .catch(function(){ return { error:'No connection.' }; });
+}
+function brandFor(){ var b = {}; Object.keys(S.biz.facts || {}).forEach(function(k){ b[k] = S.biz.facts[k].value; }); Object.keys(S.biz.profile || {}).forEach(function(k){ b[k] = S.biz.profile[k].value; }); return b; }
+function addPieces(list){ S.pieces = (S.pieces || []).concat(list.map(function(p){ return { id: uid(), channel: noDash(p.channel), subject: p.subject ? noDash(p.subject) : '', caption: noDash(p.caption), status: 'ready' }; })); save(); }
+function write(kind, note){
+  if (S.biz.sample){ addPieces(SAMPLE_PIECES.slice(0, kind === 'posts' ? 3 : 1)); toast('Sample: real writing starts with your own link'); go('today'); return; }
+  toast('Writing...');
+  return api('write', { kind: kind, note: note, brand: brandFor() }).then(function(j){ if (j.error){ toast(j.error); return; } addPieces(j.pieces); go('today'); });
+}
+
+function learn(link){
+  show('vLearn');
+  var steps = ['Reading the link', 'Finding your business details', 'Reading what customers say', 'Writing your brand profile'];
+  var box = $('learnSteps'); box.innerHTML = steps.map(function(s, i){ return '<div class="step" id="st' + i + '"><span class="dot"></span>' + esc(s) + '</div>'; }).join('');
+  var n = 0, t = setInterval(function(){ if (n < steps.length - 1){ $('st' + n).classList.add('done'); n++; } }, 900);
+  api('gather', { link: link }).then(function(j){
+    clearInterval(t);
+    if (j.error){ show('vOnboard'); $('linkErr').textContent = j.error; $('linkErr').classList.remove('hide'); return; }
+    steps.forEach(function(_, i){ $('st' + i).classList.add('done'); });
+    S = { biz: j, pieces: [], focus: false, doneToday: 0 }; save();
+    setTimeout(function(){ start(); go('brand'); write('posts'); }, 500);
+  });
+}
+
+// ---- events
+$('linkForm').addEventListener('submit', function(e){ e.preventDefault(); $('linkErr').classList.add('hide'); learn($('link').value.trim()); });
+$('sampleBtn').addEventListener('click', function(e){ e.preventDefault(); S = { biz: JSON.parse(JSON.stringify(SAMPLE)), pieces: [], focus: false, doneToday: 0 }; addPieces(SAMPLE_PIECES); start(); });
+$('tabs').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b) go(b.dataset.v); });
+$('themeBtn').addEventListener('click', function(){ var light = document.documentElement.classList.toggle('light'); try { localStorage.setItem('djinja_theme', light ? 'light' : 'dark'); } catch(e){} });
+$('vApp').addEventListener('click', function(e){
+  var b = e.target.closest('[data-act]'); if (!b) return;
+  var a = b.dataset.act, p = (S.pieces || []).filter(function(x){ return x.id === b.dataset.id; })[0];
+  if (a === 'approve' && p){ p.status = 'approved'; p.editing = false; p.when = Date.now() + 86400000 * (S.pieces.filter(function(x){ return x.status === 'approved'; }).length - 1); S.doneToday = (S.doneToday || 0) + 1; save(); copy(p.caption, 'Approved and copied. It is on your Calendar.'); go(view); }
+  else if (a === 'skip' && p){ p.status = 'skipped'; save(); go(view); }
+  else if (a === 'edit' && p){ p.editing = true; go(view); }
+  else if (a === 'saveEdit' && p){ var ta = document.querySelector('[data-edit="' + p.id + '"]'); p.caption = noDash(ta.value); p.editing = false; save(); go(view); }
+  else if (a === 'copy' && p){ copy(p.caption, 'Copied'); }
+  else if (a === 'focus'){ S.focus = !S.focus; save(); go('today'); }
+  else if (a === 'more'){ write('posts'); }
+  else if (a === 'make'){ write(b.dataset.k, ($('note') || {}).value || ''); }
+  else if (a === 'draft'){ draftReply(+b.dataset.i); }
+  else if (a === 'pasteReview'){ var t = (($('pasteReview') || {}).value || '').trim(); if (!t){ toast('Paste a review first'); return; }
+    S.biz.reviews = S.biz.reviews || []; S.biz.reviews.unshift({ author:'', rating:0, text:t.slice(0, 1500), when:'', pasted:true }); save(); go(view); draftReply(0); }
+  else if (a === 'copyReply'){ copy(S.biz.reviews[+b.dataset.i].reply, 'Reply copied'); }
+  else if (a === 'relearn'){ if (S.biz.sample){ toast('The sample has no link'); return; } learn(S.biz.link); }
+  else if (a === 'reset'){ S = {}; save(); start(); }
+});
+// The sample's own reviews get a ready reply; real and pasted reviews go to the writer.
+// Only the name, stars and text are sent, and only the ones that exist.
+function draftReply(i){
+  var r = (S.biz.reviews || [])[i]; if (!r) return;
+  if (S.biz.sample && !r.pasted){ r.reply = r.rating >= 4 ? 'Thank you ' + r.author + ', that made our week. See you soon!' : 'Thank you ' + r.author + ' for telling us. Saturdays are busy and we are sorry for the wait. We hope to see you again.'; save(); go(view); return; }
+  toast('Writing...'); api('write', { kind:'reply', brand: brandFor(), review: { author: r.author || undefined, rating: r.rating || undefined, text: r.text } }).then(function(j){ if (j.error){ toast(j.error); return; } r.reply = noDash(j.pieces[0].caption); save(); go(view); });
+}
+function copy(t, msg){ try { navigator.clipboard.writeText(t).then(function(){ toast(msg); }, function(){ toast(msg); }); } catch(e){ toast(msg); } }
+
+// ---- installable app
+var deferred = null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; $('installBtn').classList.remove('hide'); });
+$('installBtn').addEventListener('click', function(){ if (!deferred) return; deferred.prompt(); deferred = null; $('installBtn').classList.add('hide'); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){});
+
+start();
+</script>
+</body>
+</html>

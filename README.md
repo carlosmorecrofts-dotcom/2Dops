@@ -1,24 +1,54 @@
-# 2Dops
+# 2Dops by Djinja-C
 
-2Dops by Djinja-C: content drafts and posts for your business, written by AI
-from your own brand notes. Social posts, ads, newsletters, email sequences and
-website copy in one place. Windows desktop app.
+Marketing for local businesses that already exist. The owner pastes one link (Google Maps, website,
+Instagram or Facebook); 2Dops learns the business and gets posts, review replies and quick wins ready to approve.
 
-Formerly called 2Doppe (and before that Djinja-C Desk), a web page at
-djinja-c.com/desk. This repo is where it is developed from now on.
+Live: https://2dops.pages.dev
+Design canvas (the three Today looks): https://claude.ai/artifact/1crkdb28aSC9Ydu6K9kCuh
+Brief: `..\Djinja\djinja-c-intelligence\knowledge\2dops-rebuild-prompt.md`
 
-## Run
+## What is built (2026-12-09)
 
-    npm install
-    npm start
+- **One link in** (`site/index.html`, `#vOnboard`): exactly one input. "See it with a sample café" shows the app with a made-up business, always marked SAMPLE.
+- **Learning** (`functions/api/gather.js`): reads the link.
+  - Website: structured data (name, category, address, phone, hours, rating), description, photo, theme colour, social links, headlines (`readWebsite`, pure, tested).
+  - Google Maps: Places API (New) text search from the link, with the server key `GOOGLE_PLACES_KEY` (Pages secret). Without it the API answers 503 `needsKey` and the app says so.
+  - Instagram / Facebook: the link and handle only. Their pages are never scraped; reading posts needs the owner's sign-in (Meta's official API, not built yet).
+  - Then Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`) writes the brand profile from those facts only. Every fact keeps its source; a missing one shows "2Dops could not find this".
+- **Today** (look B light, the default; look A dark with the theme button; look C **Focus**: one card at a time, Skip / Edit / Approve).
+- **Calendar**: approved pieces, one a day, Copy and Open the platform.
+- **Reviews**: reviews from the Maps listing (shown, not stored), drafted replies, Copy. Posting replies needs the Google Business connection (not built yet).
+- **Create**: posts, offer, event, product, Google post, email; an optional one-line note. Missing facts become [YOUR OFFER], [DATE].
+- **Brand**: everything found, with where it came from. Learn again, Start over.
+- Installable Chrome app (manifest, service worker that never caches `/api/`, Install button). Brand colours, Orbitron / Inter / DM Mono, light by default with the shared `djinja_theme` key. No long dash anywhere: built from char codes and stripped from everything the AI writes.
 
-## Test
+## Not built yet
 
-    npm test
+Accounts (Djinja-C single sign-on) and saving on the server (D1): the state lives in the browser for now.
+Credits and the LemonSqueezy branch. Connections to Instagram, Facebook and Google Business (posting, review replies, insights).
+Results screen. Translations (pt, es, fr, de, it). The landing page. Scheduled posting (Cron Trigger).
 
-## Build the Windows installer
+## Commands (PowerShell)
 
-    npm run build
+```
+$env:Path = "C:\Users\carlo\AppData\Local\Programs\node-v24.21.0-win-x64;C:\Users\carlo\AppData\Local\Programs\PortableGit\cmd;$env:Path"
+cd C:\Users\carlo\OneDrive\Djinja\2Dops
+npm test
+```
 
-The installer lands in `..\build-out\2dops\2Dops-Setup-<version>.exe`
-(outside this folder, so it never fills OneDrive).
+Deploy: the Cloudflare token from `..\Djinja\.env`, account `4dec8ba51b5773b42b3595acc1b4200f`, then
+`npx wrangler@3 pages deploy --branch=main --commit-dirty=true` from this folder (it reads `wrangler.toml`, so the AI binding and Functions deploy).
+
+## Lessons
+
+- A model copies the JSON shape it is shown: every example in a prompt must itself be valid JSON with quoted strings. `firstJson` also repairs unquoted values (the real answer that broke the profile on 2026-12-09 is a test).
+- The Write tool turns a written dash escape into the character: build such characters with `String.fromCharCode`.
+
+## 2026-12-09 evening
+
+- Logo 1 (pin and sparkle), chosen by Carlos: header, start screen, browser tab and the installable-app icons, plus a padded maskable icon for phones that crop to a circle. Master: `brand/2dops-logo-720.png`.
+- Google Maps is switched on. Key "2Dops Places server" in Google Cloud project dsuite-500515 (2DSUITE), restricted to Places API (New), made by one Chrome agent and saved straight into `..\Djinja\.env` as `GOOGLE_PLACES_KEY` (never pasted in chat), then set as the Pages secret on `2dops`.
+- Google sends no review texts and no photos for this account, even with every field asked for (checked with the real key). Reviews: the owner pastes a review and 2Dops drafts the reply; the facts keep Google's link to the business's reviews page. Reading and answering reviews for real needs the Google Business Profile connection.
+- Google writes opening hours with a long dash: `tidyFacts` turns it into " to " (and any other long dash in a fact into a comma) before anything is shown or written.
+- GitHub: https://github.com/carlosmorecrofts-dotcom/2Dops (public). The new app sits on top of the 2026-11-03 desktop-wrapper commit, which stays in the history. `docs/market-study.md` names other products, so it stays on this laptop only (gitignored, still in OneDrive). The full local history is kept in the branch `before-github-2026-12-09`, which is never pushed.
+- Push with `git push` (local master goes to GitHub main).

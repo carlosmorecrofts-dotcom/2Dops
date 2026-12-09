@@ -1,0 +1,16 @@
+{
+  "name": "2Dops by Djinja-C",
+  "short_name": "2Dops",
+  "description": "Paste one link. 2Dops learns your business and runs your marketing.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#010409",
+  "theme_color": "#03060d",
+  "icons": [
+    { "src": "assets/icon_128.png", "sizes": "128x128", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon.png", "sizes": "256x256", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon_maskable_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

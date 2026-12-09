@@ -1,4 +1,7 @@
+.wrangler/
 node_modules/
-dist/
-.env
-.license-keys/
+.dev.vars
+.secrets/
+
+# Names other products: stays on this laptop only (2026-12-09)
+docs/market-study.md
