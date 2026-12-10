@@ -106,5 +106,11 @@ console.log('\n== posts look like the finished ad (2026-12-09) ==');
   check('the photo list is never sent to the writer', html.includes("if (k !== 'photos')"));
 }
 
+console.log('\n== create like a pro (2026-12-10) ==');
+check('Create has a button for every network to post to or link', html.includes('data-act="pickNet"') && html.includes('+ Link'));
+check('Create shows a live preview of the post on the chosen network', html.includes('id="pv"') && /function mock\(/.test(html) && html.includes("addEventListener('input'"));
+check('own photos can be added (shrunk before saving)', html.includes('id="upPhoto"') && html.includes("toDataURL('image/jpeg'"));
+check('every post card has a Preview window', (html.match(/data-act=\\?"preview\\?"/g) || []).length >= 4);
+
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL CHECKS PASSED');
 process.exit(fails ? 1 : 0);
