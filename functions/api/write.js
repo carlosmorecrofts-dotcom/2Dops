@@ -69,9 +69,10 @@ async function compose(b, env) {
     (b.alt ? '\nThe website calls this picture: ' + clean(String(b.alt)).slice(0, 120) : '') +
     (b.note ? '\nOwner note: ' + clean(String(b.note)).slice(0, 500) : '') +
     (field !== 'both' ? '\nCurrent headline: ' + clean(cur.headline || '').slice(0, 60) + '\nCurrent caption: ' + clean(cur.caption || '').slice(0, 800) + '\nWrite a new, different ' + field + ' that fits the rest.' : '') +
-    '\n\nTask: Write 1 post. Shape: {"headline":"...","caption":"..."}');
+    '\n\nTask: Write 1 post. Shape: {"headline":"...","caption":"..."}. The caption is plain sentences on one line: no hashtags, no list of words at the end.');
   if (text == null) return json({ error: 'The writer is not switched on here.' }, 503);
-  const o = firstJson(text) || {}, p = (o.pieces && o.pieces[0]) || o;
-  if (!p.caption && !p.headline) return json({ error: 'Nothing came back. Try again.' }, 502);
+  // The model sometimes breaks lines inside a JSON string: read it as one line.
+  const o = firstJson(text) || firstJson(String(text).replace(/\r?\n+/g, ' ')) || {}, p = (o.pieces && o.pieces[0]) || o;
+  if (!p.caption && !p.headline) return json(Object.assign({ error: 'Nothing came back. Try again.' }, b.debug ? { raw: String(text).slice(0, 600) } : {}), 502);
   return json({ pieces: [{ channel: net[0], headline: p.headline ? clean(p.headline).replace(/[.]+$/, '').slice(0, 48) : '', caption: clean(p.caption || '') }], seen, seenBy });
 }

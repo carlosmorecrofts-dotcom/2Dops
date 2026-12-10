@@ -61,3 +61,10 @@ Deploy: the Cloudflare token from `..\Djinja\.env`, account `4dec8ba51b5773b42b3
 - The writer returns a 2 to 5 word headline with every post.
 - Accounts: Instagram, Facebook, Google Business, TikTok, YouTube, WhatsApp, X, LinkedIn, Pinterest, Threads. Found ones are prefilled from the website; Link stores the name or link; Open goes to the profile. Posting by itself needs Meta, Google and TikTok app approval; until then Approve copies the words and Open opens the account.
 - A website-only start shows "None yet" for rating and reviews, and says what is missing "on your website", not "on Google".
+
+## AI composer and connectors (2026-12-10)
+- Create: post type (9), Camera (phone camera, or a live camera window on a computer), Upload, or a website photo. A new picture writes the post by itself.
+- Generate the post with AI: /api/write kind compose. Workers AI vision (llama-4-scout, then gemma-3, llama-3.2-vision, llava) describes the photo, llama-3.3 writes headline and caption. Write with AI on each field rewrites only that one.
+- Post: the finished ad is drawn at the network size (Instagram 1080 x 1350 and so on) as a JPEG. Phones get the share menu with the picture; computers download it, copy the caption and open the network.
+- Straight posting: Facebook Page and Instagram through /api/connect/meta and /api/publish. Off until the Meta app exists: Pages secrets META_APP_ID, META_APP_SECRET (SEAL_KEY is set; copy in Djinja\.env as DOPS_SEAL_KEY). Redirect address https://2dops.pages.dev/api/connect/meta
+- /api/img fetches website photos so the ad canvas can draw them.

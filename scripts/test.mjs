@@ -128,6 +128,9 @@ console.log('\n== AI composer, camera and connectors (2026-12-10) ==');
   const tries = []; const shy = { run: async (m, a) => { tries.push(m); if (/scout|gemma/.test(m)) throw new Error('down'); if (/3\.2-11b/.test(m) && !tries.includes('agreed')) { if (a.prompt === 'agree') { tries.push('agreed'); return {}; } throw new Error('Please agree to the licence'); } if (/vision|llava/.test(m)) return { response: 'A pizza on a table' }; return { response: '{"headline":"Pizza","caption":"Pizza"}' }; } };
   const j2 = await (await write({ request: req({ kind: 'compose', brand: {}, network: 'facebook', image: 'data:image/jpeg;base64,eHg=' }), env: { AI: shy } })).json();
   check('when one vision model fails the next one answers, agreeing to its licence', j2.seen === 'A pizza on a table' && tries.includes('agreed'));
+  const nl = { run: async () => ({ response: '{"headline":"Calzone",\n"caption":"Hot calzone.\nCome early"}' }) };
+  const j3 = await (await write({ request: req({ kind: 'compose', brand: {}, seen: 'A calzone on a board' }), env: { AI: nl } })).json();
+  check('a caption with line breaks inside the JSON is still read', j3.pieces && /Come early/.test(j3.pieces[0].caption));
   check('compose without AI says so (503)', (await write({ request: req({ kind: 'compose', brand: {} }), env: {} })).status === 503);
 
   const { onRequestGet: connect } = await import('../functions/api/connect/[net].js');
