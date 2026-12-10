@@ -152,3 +152,50 @@ export function repairJson(s) {
 }
 
 export const RULES = 'Use ONLY the facts given. Never invent a fact, a price, an offer, a number or a quote. If something is unknown, leave it out. No long dashes. No markdown, no hashtags unless asked, no emoji.';
+
+// ---- reading a photo: Cloudflare's vision models, tried in order until one answers.
+const SEE = 'Describe this photo in one or two plain sentences for writing a social media post: what food, drink, product, people or place it shows, the colours and the mood. Only what you can see. No names, prices or places unless they are written in the photo.';
+function toB64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+export async function see(env, bytes) {
+  if (!env.AI || !bytes || !bytes.length) return { text: '', by: '' };
+  const url = 'data:image/jpeg;base64,' + toB64(bytes), ints = () => Array.from(bytes);
+  const chat = (m) => () => env.AI.run(m, { messages: [{ role: 'user', content: [{ type: 'text', text: SEE }, { type: 'image_url', image_url: { url } }] }], max_tokens: 160 });
+  const tries = [
+    ['llama-4-scout', chat('@cf/meta/llama-4-scout-17b-16e-instruct')],
+    ['gemma-3', chat('@cf/google/gemma-3-12b-it')],
+    ['llama-3.2-vision', async () => {
+      const m = '@cf/meta/llama-3.2-11b-vision-instruct', arg = { messages: [{ role: 'user', content: SEE }], image: ints(), max_tokens: 160 };
+      try { return await env.AI.run(m, arg); } catch (e) { if (!/agree/i.test(String(e && e.message))) throw e; await env.AI.run(m, { prompt: 'agree' }); return env.AI.run(m, arg); }
+    }],
+    ['llava', () => env.AI.run('@cf/llava-hf/llava-1.5-7b-hf', { image: ints(), prompt: SEE, max_tokens: 160 })]
+  ];
+  for (const [by, run] of tries) {
+    try { const o = await run(); const v = o && (o.response || o.description || o.result); if (v && String(v).trim().length > 10) return { text: clean(String(v)).replace(/\s+/g, ' ').slice(0, 400), by }; } catch { /* next model */ }
+  }
+  return { text: '', by: '' };
+}
+// The picture sent with a request: a data URL from the phone, or the address of a photo on the web.
+export async function imageBytes(b) {
+  const m = /^data:image\/[a-z+]+;base64,(.+)$/i.exec(String(b.image || ''));
+  if (m) { const s = atob(m[1]); if (s.length > 6e6) return null; return Uint8Array.from(s, (c) => c.charCodeAt(0)); }
+  if (/^https?:\/\//i.test(String(b.imageUrl || ''))) {
+    try { const r = await fetch(b.imageUrl, { headers: { 'user-agent': 'Mozilla/5.0 (2Dops picture reader)' } }); if (!r.ok || !/^image\//i.test(r.headers.get('content-type') || '')) return null; const buf = new Uint8Array(await r.arrayBuffer()); return buf.length > 6e6 ? null : buf; } catch { return null; }
+  }
+  return null;
+}
+
+// ---- connectors: the owner's keys are sealed with SEAL_KEY and only ever opened here.
+export const GRAPH = 'https://graph.facebook.com/v23.0';
+const b64u = (u8) => toB64(u8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s) => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function sealKey(env) { return env.SEAL_KEY ? crypto.subtle.importKey('raw', Uint8Array.from(atob(env.SEAL_KEY), (c) => c.charCodeAt(0)), 'AES-GCM', false, ['encrypt', 'decrypt']) : null; }
+export async function seal(env, obj) {
+  const k = await sealKey(env); if (!k) return null;
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify(obj))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return b64u(out);
+}
+export async function unseal(env, s) {
+  try { const k = await sealKey(env); const b = unb64u(s); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)))); } catch { return null; }
+}
+export async function getJ(u) { try { const r = await fetch(u); return await r.json(); } catch { return {}; } }
+export async function postJ(u, form) { try { const r = await fetch(u, { method: 'POST', body: form instanceof FormData ? form : new URLSearchParams(form) }); return await r.json(); } catch { return {}; } }

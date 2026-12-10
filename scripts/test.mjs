@@ -107,13 +107,70 @@ console.log('\n== posts look like the finished ad (2026-12-09) ==');
 }
 
 console.log('\n== create like a pro (2026-12-10) ==');
-check('Create has a button for every network to post to or link', html.includes('data-act="pickNet"') && html.includes('+ Link'));
+check('Create has a button for every network to post to or link', html.includes('data-act="pickNet"') && html.includes('+ Connect') && html.includes('data-act="connect"'));
 check('Create shows a live preview of the post on the chosen network', html.includes('id="pv"') && /function mock\(/.test(html) && html.includes("addEventListener('input'"));
-check('own photos can be added (shrunk before saving)', html.includes('id="upPhoto"') && html.includes("toDataURL('image/jpeg'"));
+check('own photos can be added (shrunk before saving)', html.includes('id="upPhoto"') && (html.includes("toDataURL('image/jpeg'") || html.includes('function shrink(')));
 check('every post card has a Preview window', (html.match(/data-act=\\?"preview\\?"/g) || []).length >= 4);
 
 check('a handle made from the name keeps its letters (Caf\u00e9 becomes cafe, not caf)', html.includes("normalize('NFD')"));
 check('an empty draft shows "Your headline here" on the picture, not the caption placeholder', html.includes("'Your headline here'"));
+
+console.log('\n== AI composer, camera and connectors (2026-12-10) ==');
+{
+  const calls = [];
+  const ai = { run: async (m, a) => { calls.push({ m, a }); if (/scout/.test(m)) return { response: 'A calzone on a wooden board' };
+    return { response: '{"headline":"Calzone night.","caption":"Hot from the oven ' + String.fromCharCode(8212) + ' come hungry"}' }; } };
+  const r = await write({ request: req({ kind: 'compose', brand: { name: 'TAKE' }, network: 'instagram', type: 'product', field: 'both', image: 'data:image/jpeg;base64,' + Buffer.from('xx').toString('base64') }), env: { AI: ai } });
+  const j = await r.json();
+  check('compose looks at the picture first, with a vision model', /scout/.test(calls[0].m) && j.seen === 'A calzone on a wooden board');
+  check('the prompt carries what the picture shows, the network and the type', /calzone/i.test(JSON.stringify(calls[1].a)) && /instagram/i.test(JSON.stringify(calls[1].a)));
+  check('the headline loses its full stop and the caption its long dash', j.pieces[0].headline === 'Calzone night' && !/[\u2013\u2014]/.test(j.pieces[0].caption));
+  const tries = []; const shy = { run: async (m, a) => { tries.push(m); if (/scout|gemma/.test(m)) throw new Error('down'); if (/3\.2-11b/.test(m) && !tries.includes('agreed')) { if (a.prompt === 'agree') { tries.push('agreed'); return {}; } throw new Error('Please agree to the licence'); } if (/vision|llava/.test(m)) return { response: 'A pizza on a table' }; return { response: '{"headline":"Pizza","caption":"Pizza"}' }; } };
+  const j2 = await (await write({ request: req({ kind: 'compose', brand: {}, network: 'facebook', image: 'data:image/jpeg;base64,eHg=' }), env: { AI: shy } })).json();
+  check('when one vision model fails the next one answers, agreeing to its licence', j2.seen === 'A pizza on a table' && tries.includes('agreed'));
+  check('compose without AI says so (503)', (await write({ request: req({ kind: 'compose', brand: {} }), env: {} })).status === 503);
+
+  const { onRequestGet: connect } = await import('../functions/api/connect/[net].js');
+  const { onRequestPost: publish } = await import('../functions/api/publish.js');
+  const { onRequestGet: img } = await import('../functions/api/img.js');
+  const key = Buffer.from(new Uint8Array(32).map((_, i) => i + 1)).toString('base64');
+  const env = { META_APP_ID: '1', META_APP_SECRET: 's', SEAL_KEY: key, PUBLISH_WAIT_MS: 0 };
+  const s1 = await connect({ request: new Request('https://d.example/api/connect/meta'), env, params: { net: 'meta' } });
+  const state = /state=([^&]+)/.exec(s1.headers.get('location'))[1];
+  check('Connect sends the owner to the Facebook login', s1.status === 302 && /facebook\.com\/v23\.0\/dialog\/oauth/.test(s1.headers.get('location')));
+  const bad = await connect({ request: new Request('https://d.example/api/connect/meta?code=c&state=zzz', { headers: { cookie: 'dops_state=' + state } }), env, params: { net: 'meta' } });
+  check('a login that does not match its state is refused', /#error=/.test(bad.headers.get('location')));
+  const real = globalThis.fetch, seen = [];
+  globalThis.fetch = async (u, o) => { u = String(u); seen.push(u.split('?')[0].replace('https://graph.facebook.com/', ''));
+    const J = (x) => new Response(JSON.stringify(x));
+    if (/oauth\/access_token/.test(u)) return J({ access_token: 'T' });
+    if (/me\/accounts/.test(u)) return J({ data: [{ id: 'P1', name: 'TAKE', access_token: 'PT', instagram_business_account: { id: 'IG1', username: 'take' } }] });
+    if (/P1\/photos/.test(u)) return J({ id: 'PH1', post_id: 'P1_9' });
+    if (/PH1/.test(u)) return J({ images: [{ source: 'https://cdn.example/p.jpg' }] });
+    if (/IG1\/media_publish/.test(u)) return J({ id: 'M9' });
+    if (/IG1\/media/.test(u)) return J({ id: 'C1' });
+    if (/C1/.test(u)) return J({ status_code: 'FINISHED' });
+    return J({}); };
+  const ok = await connect({ request: new Request('https://d.example/api/connect/meta?code=c&state=' + state, { headers: { cookie: 'dops_state=' + state } }), env, params: { net: 'meta' } });
+  const loc = ok.headers.get('location'), k = decodeURIComponent(/k=([^&]+)/.exec(loc)[1]), pub = decodeURIComponent(/p=([^&]*)/.exec(loc)[1]);
+  check('the Page keys come back sealed; the public list holds no key', /connected=meta/.test(loc) && !/PT/.test(k) && !/PT|token/.test(pub));
+  const jpg = 'data:image/jpeg;base64,' + Buffer.from('jpg').toString('base64');
+  const fb = await (await publish({ request: req({ k, net: 'facebook', page: 'P1', caption: 'Hi', image: jpg }), env })).json();
+  check('Post goes straight to the Facebook Page', fb.ok && fb.where === 'TAKE');
+  seen.length = 0;
+  const ig = await (await publish({ request: req({ k, net: 'instagram', caption: 'Hi', image: jpg }), env })).json();
+  check('Instagram: photo parked on the Page, its address handed to Instagram, then published', ig.ok && seen.join(',') === 'v23.0/P1/photos,v23.0/PH1,v23.0/IG1/media,v23.0/C1,v23.0/IG1/media_publish');
+  globalThis.fetch = real;
+  check('a changed key is refused (401)', (await publish({ request: req({ k: k.slice(0, -4) + 'AAAA', net: 'facebook', image: jpg }), env })).status === 401);
+  check('the picture fetcher takes web addresses only, and pictures only', (await img({ request: new Request('https://d.example/api/img?u=file:///etc/passwd'), env: {} })).status === 400);
+  check('the composer offers nine post types', ['offer', 'product', 'event', 'behind', 'love', 'tip', 'season', 'news', 'ad'].every((t) => html.includes("'" + t + "'")));
+  check('Generate, and Write with AI on the headline and the caption', html.includes('data-f="both"') && html.includes('data-f="headline"') && html.includes('data-f="caption"'));
+  check('camera: the phone camera, or a live camera window on a computer', html.includes('capture="environment"') && html.includes('getUserMedia') && html.includes("a === 'snap'"));
+  check('a new picture writes the post by itself when nothing is written', /function addPhoto[\s\S]{0,600}generate\('both'\)/.test(html));
+  check('the finished ad is drawn at the network size and shared as a picture', /function renderAd\(/.test(html) && html.includes('navigator.share') && html.includes('instagram:[1080, 1350]'));
+  check('uploads are stored once and shown through srcOf', /function srcOf\(/.test(html) && html.includes("'up:'"));
+  check('a connected account posts straight away', html.includes("api('publish'"));
+}
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL CHECKS PASSED');
 process.exit(fails ? 1 : 0);
