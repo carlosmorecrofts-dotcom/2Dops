@@ -110,7 +110,7 @@ console.log('\n== create like a pro (2026-12-10) ==');
 check('Create has a button for every network to post to or link', html.includes('data-act="pickNet"') && html.includes('+ Connect') && html.includes('data-act="connect"'));
 check('Create shows a live preview of the post on the chosen network', html.includes('id="pv"') && /function mock\(/.test(html) && html.includes("addEventListener('input'"));
 check('own photos can be added (shrunk before saving)', html.includes('id="upPhoto"') && (html.includes("toDataURL('image/jpeg'") || html.includes('function shrink(')));
-check('Today is the canvas exactly: no Preview button and no headline printed on its photos', !/todayA[\s\S]*?Preview<\/button>[\s\S]*?function todayC/.test(html) && /function photoOnly\(/.test(html));
+check('Today is the canvas exactly: no Preview button and no headline printed on its photos', !html.slice(html.indexOf("function todayA("), html.indexOf("function todayC(") + 1500).includes("Preview</button>") && /function photoOnly\(/.test(html));
 
 check('a handle made from the name keeps its letters (Caf\u00e9 becomes cafe, not caf)', html.includes("normalize('NFD')"));
 check('an empty draft shows "Your headline here" on the picture, not the caption placeholder', html.includes("'Your headline here'"));
