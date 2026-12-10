@@ -451,10 +451,10 @@ function draft(){
   if (!S.draft){ var t = new Date(Date.now() + 86400000); S.draft = { channel:'instagram', photo: photoList()[0] || '', headline:'', caption:'', date: new Date(t - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10), time:'12:30' }; }
   return S.draft;
 }
-function handleOf(net){ var h = linksOf()[net[0]]; return h ? String(h).replace(/^https?:\/\/[^/]+\//, '').replace(/^@/, '') : String(fact('name')).toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+function handleOf(net){ var h = linksOf()[net[0]]; return h ? String(h).replace(/^https?:\/\/[^/]+\//, '').replace(/^@/, '') : String(fact('name')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ''); }
 function mock(p, net){
   var k = net[0], n = fact('name'), ini = esc(initials(n)), cap = p.caption || 'Your caption shows here.', tall = k === 'tiktok';
-  var pic = adPic({ photo: p.photo, headline: p.headline || headlineOf({caption: cap}) }, tall, RATIO[k]);
+  var pic = adPic({ photo: p.photo, headline: p.headline || (p.caption ? headlineOf({caption: p.caption}) : 'Your headline here') }, tall, RATIO[k]);
   var top = '<div class="mh"><span class="ma" style="background:' + net[2] + '">' + ini + '</span><div><b>' + esc(n) + '</b><small>' + (k === 'google' ? 'Google Business post' : k === 'linkedin' ? 'Company page' : '@' + esc(handleOf(net))) + '</small></div><span class="mi" style="background:' + net[2] + '">' + net[3] + '</span></div>';
   var acts = {instagram:'♡  Comment  Send  ·  Save', facebook:'Like  ·  Comment  ·  Share', google:'Learn more  ·  Call  ·  Directions', youtube:'Like  ·  Share  ·  Subscribe', x:'Reply  ·  Repost  ·  Like', linkedin:'Like  ·  Comment  ·  Repost', pinterest:'Save  ·  Visit', threads:'♡  Reply  Repost  Share', whatsapp:'Status  ·  Reply'}[k];
   if (tall) return '<div class="mock tt">' + pic + '<div class="ttx"><b>@' + esc(handleOf(net)) + '</b><p>' + esc(cap) + '</p></div><div class="ttr"><span>♡</span><span>…</span><span>↗</span></div><span class="mi tl2" style="background:' + net[2] + '">' + net[3] + '</span></div>';

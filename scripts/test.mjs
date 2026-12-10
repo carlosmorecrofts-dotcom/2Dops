@@ -112,5 +112,8 @@ check('Create shows a live preview of the post on the chosen network', html.incl
 check('own photos can be added (shrunk before saving)', html.includes('id="upPhoto"') && html.includes("toDataURL('image/jpeg'"));
 check('every post card has a Preview window', (html.match(/data-act=\\?"preview\\?"/g) || []).length >= 4);
 
+check('a handle made from the name keeps its letters (Caf\u00e9 becomes cafe, not caf)', html.includes("normalize('NFD')"));
+check('an empty draft shows "Your headline here" on the picture, not the caption placeholder', html.includes("'Your headline here'"));
+
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL CHECKS PASSED');
 process.exit(fails ? 1 : 0);
