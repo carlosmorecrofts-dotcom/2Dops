@@ -683,7 +683,7 @@ function learn(link){
 
 // ---- events
 $('linkForm').addEventListener('submit', function(e){ e.preventDefault(); $('linkErr').classList.add('hide'); learn($('link').value.trim()); });
-$('sampleBtn').addEventListener('click', function(e){ e.preventDefault(); S = { biz: JSON.parse(JSON.stringify(SAMPLE)), pieces: [], focus: false, doneToday: 0 }; addPieces(SAMPLE_PIECES); start(); });
+$('sampleBtn').addEventListener('click', function(e){ e.preventDefault(); S = { biz: JSON.parse(JSON.stringify(SAMPLE)), pieces: [], focus: window.__look === 'c', doneToday: 0 }; addPieces(SAMPLE_PIECES); start(); });
 $('tabs').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b) go(b.dataset.v); });
 $('themeBtn').addEventListener('click', function(){ var light = document.documentElement.classList.toggle('light'); try { localStorage.setItem('djinja_theme', light ? 'light' : 'dark'); } catch(e){} });
 // One handler for the app, its header and the account sheet.
@@ -750,7 +750,11 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
   if (e) setTimeout(function(){ toast(decodeURIComponent(e[1]).replace(/\+/g, ' ')); }, 600);
   if (m || e) history.replaceState(null, '', location.pathname);
 })();
-fetch('api/connectors').then(function(r){ return r.json(); }).then(function(j){ CONNECTORS = j || {}; }).catch(function(){}).then(start);
+// Direct links to each look: ?look=a (night glass), b (daylight), c (one card at a time). The choice is remembered.
+(function(){ var m = location.search.match(/[?&]look=([abc])/i); if (!m) return; var k = m[1].toLowerCase();
+  document.documentElement.classList.toggle('light', k === 'b'); try { localStorage.setItem('djinja_theme', k === 'b' ? 'light' : 'dark'); } catch(x){}
+  if (S.biz){ S.focus = k === 'c'; save(); } else { window.__look = k; }
+  history.replaceState(null, '', location.pathname); })();fetch('api/connectors').then(function(r){ return r.json(); }).then(function(j){ CONNECTORS = j || {}; }).catch(function(){}).then(start);
 </script>
 </body>
 </html>
