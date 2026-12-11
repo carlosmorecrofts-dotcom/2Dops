@@ -553,7 +553,7 @@ function generate(field){
 
 // ---- the finished ad: the picture, the headline and the name, drawn at the network's own size
 function adSig(p, net){ return [p.photo || '', p.headline || '', p.headline ? '' : p.caption || '', net[0], light() ? 1 : 0, fact('name')].join('|'); }
-function loadImg(k){ return new Promise(function(res){ var s = srcOf(k); if (!s) return res(null); if (/^https?:/i.test(s) && s.indexOf(location.origin + '/') !== 0) s = '/api/img?u=' + encodeURIComponent(s); var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = s; }); }
+function loadImg(k){ return new Promise(function(res){ var s = srcOf(k); if (!s) return res(null); if (/^https?:/i.test(s) && s.indexOf(location.origin + '/') !== 0) s = 'api/img?u=' + encodeURIComponent(s); var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = s; }); }
 function lines(g, text, maxW){ var out = [], cur = ''; String(text).split(/\s+/).forEach(function(w){ var t = cur ? cur + ' ' + w : w; if (cur && g.measureText(t).width > maxW){ out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
 function renderAd(p, net){
   var sig = adSig(p, net); if (adCache.sig === sig && adCache.blob) return Promise.resolve(adCache.blob);
@@ -646,7 +646,7 @@ function openConnect(k){
 
 // ---- server calls
 function api(path, body){
-  return fetch('/api/' + path, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body) })
+  return fetch('api/' + path, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body) })
     .then(function(r){ return r.json().catch(function(){ return { error:'The server did not answer.' }; }).then(function(j){ if (!r.ok && !j.error) j.error = 'Error ' + r.status; return j; }); })
     .catch(function(){ return { error:'No connection.' }; });
 }
@@ -708,7 +708,7 @@ document.addEventListener('click', function(e){
   else if (a === 'postNow'){ postFlow(readDraft(), function(){ finishDraft(true); }); }
   else if (a === 'postPiece' && p){ postFlow(p, function(){ p.posted = true; save(); go(view); }); }
   else if (a === 'connect'){ openConnect(b.dataset.n); }
-  else if (a === 'oauth'){ location.href = '/api/connect/meta'; }
+  else if (a === 'oauth'){ location.href = 'https://2dops.pages.dev/api/connect/meta?home=' + encodeURIComponent(location.origin + location.pathname); }
   else if (a === 'disconnect'){ if (S.conn) delete S.conn.meta; save(); closeSheet(); if (view === 'create') rerender(); toast('Disconnected'); }
   else if (a === 'saveHandle'){ S.links = S.links || {}; S.links[b.dataset.n] = noDash((($('hIn') || {}).value || '').trim()).replace(/^@/, ''); save(); closeSheet(); if (view === 'create') rerender(); toast('Saved'); }
   else if (a === 'preview' && p){ openPreview(p); }
@@ -749,7 +749,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
   if (e) setTimeout(function(){ toast(decodeURIComponent(e[1]).replace(/\+/g, ' ')); }, 600);
   if (m || e) history.replaceState(null, '', location.pathname);
 })();
-fetch('/api/connectors').then(function(r){ return r.json(); }).then(function(j){ CONNECTORS = j || {}; }).catch(function(){}).then(start);
+fetch('api/connectors').then(function(r){ return r.json(); }).then(function(j){ CONNECTORS = j || {}; }).catch(function(){}).then(start);
 </script>
 </body>
 </html>
