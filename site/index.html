@@ -797,7 +797,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
 (function(){ var m = location.search.match(/[?&]look=([abc])/i); if (!m) return; var k = m[1].toLowerCase();
   document.documentElement.classList.toggle('light', k === 'b'); try { localStorage.setItem('djinja_theme', k === 'b' ? 'light' : 'dark'); } catch(x){}
   if (S.biz){ S.focus = k === 'c'; save(); } else { window.__look = k; }
-  history.replaceState(null, '', location.pathname); })();fetch('api/connectors').then(function(r){ return r.json(); }).then(function(j){ CONNECTORS = j || {}; }).catch(function(){}).then(start);
+  history.replaceState(null, '', location.pathname); })();// A sample saved before 2026-12-11 had photos and the calzone text: bring it back to the canvas version.
+if (S.biz && S.biz.sample && (S.pieces || []).some(function(p){ return /assets\/sample\//.test(p.photo || '') || /calzone/i.test(p.caption || ''); })){ S.pieces = []; S.focusDone = 0; S.doneToday = 0; addPieces(SAMPLE_PIECES); }fetch('api/connectors').then(function(r){ return r.json(); }).then(function(j){ CONNECTORS = j || {}; }).catch(function(){}).then(start);
 </script>
 </body>
 </html>
