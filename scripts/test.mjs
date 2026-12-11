@@ -99,7 +99,7 @@ console.log('\n== posts look like the finished ad (2026-12-09) ==');
   check('logos, icons and inline images are not used as post photos', !srcs.some((s) => /logo|favicon|^data:/.test(s)));
   check('YouTube, WhatsApp and LinkedIn are found; share buttons are not', /youtube\.com\/@takecafe/.test(p.socials.value) && /wa\.me\/628123/.test(p.socials.value) && /linkedin\.com\/company\/take/.test(p.socials.value) && !/intent/.test(p.socials.value));
   check('the writer asks for a headline printed on the picture', /"headline"/.test(read('functions/api/write.js')));
-  check('the sample uses real photos that exist', [...html.matchAll(/photo:'\.\/(assets\/sample\/[^']+)'/g)].length === 3 && [...html.matchAll(/photo:'\.\/(assets\/sample\/[^']+)'/g)].every((m) => fs.existsSync(path.join(ROOT, 'site', m[1]))));
+  check('the sample is the canvas word for word: cinnamon buns, the photo slot, phone width', html.includes('Our cinnamon buns are fresh out of the oven until noon') && !/photo:'\.\/assets\/sample/.test(html) && html.includes('.wrap{max-width:430px;'));
   check('a post with no photo still shows a picture: the headline on a brand gradient, never an empty box', html.includes("(src ? '' : ' none')") && /\.ad\.none\b/.test(html));
   check('all three looks are built: night (A), daylight (B), one at a time (C)', /function todayA\(/.test(html) && /function todayB\(/.test(html) && /function todayC\(/.test(html));
   check('the ten most used networks can be linked', ['instagram', 'facebook', 'google', 'tiktok', 'youtube', 'whatsapp', "'x'", 'linkedin', 'pinterest', 'threads'].every((n) => html.includes("['" + n.replace(/'/g, '') + "'")));

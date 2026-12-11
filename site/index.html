@@ -19,7 +19,7 @@ html.light{--bg:#f3f6f9;--bg2:#ffffff;--ink:#0d1b2a;--mute:#4a5d70;--card:#fffff
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,var(--bg2) 0%,var(--bg) 60%);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
 html.light body{background:var(--bg)}
-.wrap{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.wrap{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px;gap:10px}
 .logo{font:900 15px Orbitron;letter-spacing:1px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:9px}.logo b{color:var(--gr)}
 .logo img{width:30px;height:30px;border-radius:8px;display:block}
@@ -150,6 +150,7 @@ html.light .sheet{background:#fff}
 .sheet.cam video{width:100%;border-radius:14px;background:#000;max-height:62vh;display:block}.ok{color:var(--grt);margin:0;line-height:1.5}.net .nm .on{color:var(--grt)}.net .nm .lk{color:var(--cyt)}
 .mock .ad{container-type:inline-size}.mock .ad .tx{left:6cqw;right:6cqw;bottom:5cqw;gap:1.2cqw}.mock .ad .tx b{font-size:6.5cqw}.mock .ad .tx span{font-size:2.4cqw;letter-spacing:.24cqw}.mock.tt .ad .tx b{font-size:8cqw}.mock .ad.none .tx{bottom:0}
 .ph{position:relative;overflow:hidden;background:#0d1e24;display:flex;align-items:center;justify-content:center}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph span{font:400 12px Inter;color:#5b8a9a}html.light .ph{background:#e2e8ef}html.light .ph span{color:#6b7f8f}.cB .th .ph{width:100%;height:100%}#fcard .ph{flex:1;min-height:0}html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+#tabs{padding-left:max(0px,calc(50% - 215px));padding-right:max(0px,calc(50% - 215px))}
 </style>
 </head>
 <body>
@@ -220,9 +221,9 @@ var SAMPLE = {
   quickWins: [ {a:'Saturday hours are missing on Google', b:'add your Saturday hours on Google', fix:'google'} ]
 };
 var SAMPLE_PIECES = [
-  {channel:'Instagram', time:'12:30', headline:'Fresh out of the oven', photo:'./assets/sample/calzone.jpg', caption:'Rainy day? Our calzone is fresh out of the oven until noon. Come in and warm up.'},
-  {channel:'Google', time:'09:00', headline:'Made here every day', photo:'./assets/sample/lasagne.jpg', caption:'Lasagne made here every morning from 8. Pop in for lunch and an iced coffee.'},
-  {channel:'Facebook', time:'18:00', headline:'312 reviews. Thank you', photo:'./assets/sample/pizza.jpg', caption:'Thank you for 312 reviews. Your kind words keep our ovens busy.'}
+  {channel:'Instagram', time:'12:30', headline:'Fresh out of the oven', caption:'Rainy day? Our cinnamon buns are fresh out of the oven until noon. Come in and warm up.'},
+  {channel:'Google', time:'09:00', headline:'Made here every day', caption:'Lasagne made here every morning from 8. Pop in for lunch and an iced coffee.'},
+  {channel:'Facebook', time:'18:00', headline:'312 reviews. Thank you', caption:'Thank you for 312 reviews. Your kind words keep our ovens busy.'}
 ];
 var TIMES = {Instagram:'12:30', Facebook:'18:00', Google:'09:00', TikTok:'19:00', YouTube:'17:00', X:'08:30', LinkedIn:'08:00', Pinterest:'20:00', Threads:'13:00', WhatsApp:'11:00', Email:'10:00'};
 // The most used networks. Linking keeps the account with the business; every post opens it.
@@ -265,7 +266,7 @@ function adPic(p, big, ratio){
     (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'none\');this.remove()">' : '') +
     '<div class="sh"></div><div class="tx"><b>' + esc(headlineOf(p)) + '</b><span>' + esc(String(fact('name')).toUpperCase()) + '</span></div></div>';
 }
-function photoOnly(p, ratio){ var src = srcOf(p.photo); return '<div class="ph"' + (ratio ? ' style="aspect-ratio:' + ratio + '"' : '') + '>' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<span>Their own photo</span>') + '</div>'; }
+function photoOnly(p, ratio){ var src = srcOf(p.photo); return '<div class="ph"' + (ratio ? ' style="aspect-ratio:' + ratio + '"' : '') + '>' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<span>' + (ratio === '1 / 1' ? 'Photo' : 'Their own photo') + '</span>') + '</div>'; }
 function capOrEdit(p, text){ return p.editing ? '<textarea class="cap" data-edit="' + p.id + '" aria-label="Caption">' + esc(p.caption) + '</textarea>' : '<p' + (text ? ' class="clamp2"' : '') + '>' + esc(text || p.caption) + '</p>'; }
 function things(){ return { p: readyPosts()[0], r: (S.biz.reviews || []).filter(function(x){ return !x.posted; })[0], w: quickWins()[0] }; }
 
