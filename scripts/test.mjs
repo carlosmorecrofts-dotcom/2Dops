@@ -147,7 +147,7 @@ console.log('\n== AI composer, camera and connectors (2026-12-10) ==');
   globalThis.fetch = async (u, o) => { u = String(u); seen.push(u.split('?')[0].replace('https://graph.facebook.com/', ''));
     const J = (x) => new Response(JSON.stringify(x));
     if (/oauth\/access_token/.test(u)) return J({ access_token: 'T' });
-    if (/me\/accounts/.test(u)) return J({ data: [{ id: 'P1', name: 'TAKE', access_token: 'PT', instagram_business_account: { id: 'IG1', username: 'take' } }] });
+    if (/me\/accounts/.test(u)) return J({ data: [{ id: 'P1', name: 'TAKE', access_token: 'PAGE-TOKEN-SECRET', instagram_business_account: { id: 'IG1', username: 'take' } }] });
     if (/P1\/photos/.test(u)) return J({ id: 'PH1', post_id: 'P1_9' });
     if (/PH1/.test(u)) return J({ images: [{ source: 'https://cdn.example/p.jpg' }] });
     if (/IG1\/media_publish/.test(u)) return J({ id: 'M9' });
@@ -156,7 +156,7 @@ console.log('\n== AI composer, camera and connectors (2026-12-10) ==');
     return J({}); };
   const ok = await connect({ request: new Request('https://d.example/api/connect/meta?code=c&state=' + state, { headers: { cookie: 'dops_state=' + state } }), env, params: { net: 'meta' } });
   const loc = ok.headers.get('location'), k = decodeURIComponent(/k=([^&]+)/.exec(loc)[1]), pub = decodeURIComponent(/p=([^&]*)/.exec(loc)[1]);
-  check('the Page keys come back sealed; the public list holds no key', /connected=meta/.test(loc) && !/PT/.test(k) && !/PT|token/.test(pub));
+  check('the Page keys come back sealed; the public list holds no key', /connected=meta/.test(loc) && !k.includes('PAGE-TOKEN-SECRET') && !/PAGE-TOKEN-SECRET|token/.test(pub));
   const jpg = 'data:image/jpeg;base64,' + Buffer.from('jpg').toString('base64');
   const fb = await (await publish({ request: req({ k, net: 'facebook', page: 'P1', caption: 'Hi', image: jpg }), env })).json();
   check('Post goes straight to the Facebook Page', fb.ok && fb.where === 'TAKE');
@@ -175,5 +175,8 @@ console.log('\n== AI composer, camera and connectors (2026-12-10) ==');
   check('a connected account posts straight away', html.includes("api('publish'"));
 }
 
+check('calendar zooms: month, week and day, in both themes', html.includes("data-z=\"' + x[0]") && /calZoom === 'week'/.test(html) && html.includes('class=\"dv\"'));
+check('day view: tap a post, then an hour, to set its time; an empty hour starts a post at that time', html.includes("a === 'calSlot'") && /function movePost\(/.test(html) && html.includes('data-time='));
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL CHECKS PASSED');
 process.exit(fails ? 1 : 0);
+

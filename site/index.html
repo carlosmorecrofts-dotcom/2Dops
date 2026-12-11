@@ -151,6 +151,13 @@ html.light .sheet{background:#fff}
 .mock .ad{container-type:inline-size}.mock .ad .tx{left:6cqw;right:6cqw;bottom:5cqw;gap:1.2cqw}.mock .ad .tx b{font-size:6.5cqw}.mock .ad .tx span{font-size:2.4cqw;letter-spacing:.24cqw}.mock.tt .ad .tx b{font-size:8cqw}.mock .ad.none .tx{bottom:0}
 .ph{position:relative;overflow:hidden;background:#0d1e24;display:flex;align-items:center;justify-content:center}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph span{font:400 12px Inter;color:#5b8a9a}html.light .ph{background:#e2e8ef}html.light .ph span{color:#6b7f8f}.cB .th .ph{width:100%;height:100%}#fcard .ph{flex:1;min-height:0}html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 #tabs{padding-left:max(0px,calc(50% - 215px));padding-right:max(0px,calc(50% - 215px))}
+.calZ{margin:0 0 12px}.calT{margin:10px 2px;font:400 12px Inter;color:var(--mute)}
+.wk{display:grid;grid-template-columns:34px repeat(7,1fr);gap:2px}.wk .wh{height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--mute);font:500 11px Inter;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}.wk .wh b{font:700 14px Inter;color:var(--ink)}.wk .wh.now{border-color:var(--gr)}.wk .wh.now b{color:var(--grt)}
+.hr{font:11px 'DM Mono';color:var(--mute);padding-top:4px}.wc{min-height:30px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px;padding:2px;cursor:pointer}.wc.past,.dh.past{opacity:.55}
+.wp{border:0;border-radius:6px;font:700 10px Inter;padding:3px 4px;cursor:pointer;width:100%}.wp.approved,.calC.approved{background:var(--gr);color:var(--onacc)}.wp.ready,.calC.ready{background:rgba(255,154,60,.18);color:var(--ort);border:1px solid var(--or)}
+.dv{display:flex;flex-direction:column}.dh{display:grid;grid-template-columns:52px 1fr;min-height:46px;border-top:1px solid var(--line);cursor:pointer}.dh.now{border-top:2px solid var(--gr)}.dh.drop:hover{background:rgba(0,200,255,.08)}
+.dp{display:flex;flex-direction:column;gap:6px;padding:6px 0}.calC{display:flex;align-items:center;gap:8px;text-align:left;border-radius:12px;padding:6px 10px;cursor:pointer;width:100%}.calC img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}.calC b{font:700 13px 'DM Mono';flex:none}.calC span{font:500 12px/1.35 Inter;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.calC.pick{outline:2px solid var(--cy);outline-offset:2px}
+.when{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -272,27 +279,49 @@ function things(){ return { p: readyPosts()[0], r: (S.biz.reviews || []).filter(
 
 var R = {
   today: function(){ if (focusOn()) return todayC(); return light() ? todayB(things()) : todayA(things()); },
+  // Three zooms: month (pick a day), week (seven days by the hour), day (the hours, to set each post's time).
   calendar: function(){
-    var D = 86400000, t0 = dayStart(Date.now()), all = calPosts(), sel = calSel || t0;
-    var base = new Date(t0); base.setDate(1); base.setMonth(base.getMonth() + calMonth);
-    var y = base.getFullYear(), m = base.getMonth(), first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
-    var out = '<div class="calH"><button data-act="calM" data-d="-1" aria-label="Previous month">&lsaquo;</button><h1>' + esc(base.toLocaleDateString('en', {month:'long', year:'numeric'})) + '</h1><button data-act="calM" data-d="1" aria-label="Next month">&rsaquo;</button></div>' +
-      '<div class="cal">' + ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(d){ return '<span class="wd">' + d + '</span>'; }).join('');
-    for (var i = 0; i < first; i++) out += '<span></span>';
-    for (var d = 1; d <= days; d++){
-      var ms = new Date(y, m, d).getTime(), on = all.filter(function(p){ return dayStart(p.at) === ms; });
-      out += '<button class="day' + (ms === t0 ? ' now' : '') + (ms === sel ? ' sel' : '') + (ms < t0 ? ' past' : '') + '" data-act="calDay" data-ms="' + ms + '"><b>' + d + '</b><span class="th">' +
-        on.slice(0, 2).map(function(p){ return p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" class="' + p.status + '">' : '<i class="' + p.status + '"></i>'; }).join('') + (on.length > 2 ? '<em>+' + (on.length - 2) + '</em>' : '') + '</span></button>';
+    var t0 = dayStart(Date.now()), all = calPosts(), sel = calSel || t0, z = calZoom, sd = new Date(sel), title, body = '';
+    var seg = '<div class="seg calZ">' + [['month','Month'],['week','Week'],['day','Day']].map(function(x){ return '<button data-act="calZ" data-z="' + x[0] + '" class="' + (z === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    var chip = function(p, full){ return '<button class="calC ' + p.status + (calPick === p.id ? ' pick' : '') + '" data-act="calPost" data-id="' + p.id + '">' + (full && p.photo ? '<img src="' + esc(srcOf(p.photo)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<b>' + esc(timeOf(p)) + '</b><span>' + esc(full ? p.channel + ' · ' + shortCap(p.caption) : p.channel) + '</span></button>'; };
+    if (z === 'month'){
+      var y = sd.getFullYear(), m = sd.getMonth(), first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+      title = sd.toLocaleDateString('en', {month:'long', year:'numeric'});
+      body = '<div class="cal">' + WD.map(function(d){ return '<span class="wd">' + d + '</span>'; }).join('');
+      for (var i = 0; i < first; i++) body += '<span></span>';
+      for (var d = 1; d <= days; d++){
+        var ms = new Date(y, m, d).getTime(), on = all.filter(function(p){ return dayStart(p.at) === ms; });
+        body += '<button class="day' + (ms === t0 ? ' now' : '') + (ms === sel ? ' sel' : '') + (ms < t0 ? ' past' : '') + '" data-act="calDay" data-ms="' + ms + '"><b>' + d + '</b><span class="th">' +
+          on.slice(0, 2).map(function(p){ return p.photo ? '<img src="' + esc(srcOf(p.photo)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" class="' + p.status + '">' : '<i class="' + p.status + '"></i>'; }).join('') + (on.length > 2 ? '<em>+' + (on.length - 2) + '</em>' : '') + '</span></button>';
+      }
+      body += '</div><p class="calT">Tap a day to plan its hours.</p>';
+    } else if (z === 'week'){
+      var mon = sel - ((sd.getDay() + 6) % 7) * 86400000, wk = [0,1,2,3,4,5,6].map(function(i){ return dayStart(mon + i * 86400000 + 7200000); });
+      title = new Date(wk[0]).toLocaleDateString('en', {day:'numeric', month:'short'}) + ' to ' + new Date(wk[6]).toLocaleDateString('en', {day:'numeric', month:'short'});
+      body = '<div class="wk"><span></span>' + wk.map(function(ms, i){ return '<button class="wh' + (ms === t0 ? ' now' : '') + '" data-act="calDay" data-ms="' + ms + '">' + WD[i].slice(0, 1) + '<b>' + new Date(ms).getDate() + '</b></button>'; }).join('');
+      HOURS.forEach(function(h){
+        body += '<span class="hr">' + pad2(h) + '</span>' + wk.map(function(ms){ var on = all.filter(function(p){ return dayStart(p.at) === ms && hourOf(p) === h; });
+          return '<div class="wc' + (ms < t0 ? ' past' : '') + '" data-act="calSlot" data-ms="' + ms + '" data-h="' + h + '">' + on.map(function(p){ return '<button class="wp ' + p.status + '" data-act="calPost" data-id="' + p.id + '" title="' + esc(p.channel + ' ' + timeOf(p)) + '" style="' + (p.status === 'approved' ? 'background:' + netByName(p.channel)[2] + ';color:#fff' : '') + '">' + esc(netByName(p.channel)[3]) + '</button>'; }).join('') + '</div>'; }).join('');
+      });
+      body += '</div><p class="calT">Tap a day to see its hours.</p>';
+    } else {
+      title = sd.toLocaleDateString('en', {weekday:'long', day:'numeric', month:'long'});
+      var list = all.filter(function(p){ return dayStart(p.at) === sel; }), picked = (S.pieces || []).filter(function(p){ return p.id === calPick; })[0];
+      var cardHtml = ''; if (picked && dayStart(calPosts().filter(function(p){ return p.id === picked.id; })[0].at) === sel){ var pp = picked;
+        cardHtml = '<article class="aA calP">' + adPic(pp, false, '16 / 9') + '<div class="in"><span class="k">' + esc((pp.channel + ' · ' + timeOf(pp) + ' · ' + (pp.status === 'approved' ? 'APPROVED' : 'WAITING')).toUpperCase()) + '</span><p>' + esc(pp.caption) + '</p>' +
+          '<div class="when"><label class="mv">Day <input type="date" data-move="' + pp.id + '" value="' + isoDay(sel) + '"></label><label class="mv">Time <input type="time" data-time="' + pp.id + '" value="' + esc(timeOf(pp)) + '"></label></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt ed pv" data-act="preview" data-id="' + pp.id + '">Preview</button>' + (pp.status === 'ready' ? '<button class="bt ap" data-act="approve" data-id="' + pp.id + '">Approve</button><button class="bt ed" data-act="skip" data-id="' + pp.id + '">Skip</button>' : '<button class="bt ap" data-act="copy" data-id="' + pp.id + '">Copy</button>' + openBtn(pp)) + '</div></div></article>';
+      }
+      body = cardHtml + '<p class="calT">' + (picked ? 'Tap an hour to move the ' + esc(picked.channel) + ' post there.' : 'Tap a post, then an hour, to change its time. Tap an empty hour to write a post for it.') + '</p><div class="dv">';
+      HOURS.forEach(function(h){
+        var on = list.filter(function(p){ return hourOf(p) === h; }), nowH = sel === t0 && new Date().getHours() === h;
+        body += '<div class="dh' + (nowH ? ' now' : '') + (picked ? ' drop' : '') + '" data-act="calSlot" data-ms="' + sel + '" data-h="' + h + '"><span class="hr">' + pad2(h) + ':00</span><div class="dp">' + on.map(function(p){ return chip(p, true); }).join('') + '</div></div>';
+      });
+      body += '</div>';
+
     }
-    out += '</div><div class="calK"><span><i class="approved"></i>Approved</span><span><i class="ready"></i>Planned, waiting for you</span></div>';
-    var list = all.filter(function(p){ return dayStart(p.at) === sel; });
-    out += '<h2 class="calD">' + esc(new Date(sel).toLocaleDateString('en', {weekday:'long', day:'numeric', month:'long'})) + '</h2>';
-    if (!list.length) return out + '<article class="calE"><p>Nothing planned for this day.</p><button class="bt ap" data-act="more">Write posts</button></article>';
-    return out + '<div class="list">' + list.map(function(p){
-      return '<article class="aA calP">' + adPic(p, false, '16 / 9') + '<div class="in"><span class="k">' + esc((p.channel + ' · ' + timeOf(p) + ' · ' + (p.status === 'approved' ? 'APPROVED' : 'WAITING')).toUpperCase()) + '</span><p>' + esc(p.caption) + '</p>' +
-        '<label class="mv">Move to <input type="date" data-move="' + p.id + '" value="' + new Date(p.at - new Date(p.at).getTimezoneOffset() * 60000).toISOString().slice(0, 10) + '"></label>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt ed pv" data-act="preview" data-id="' + p.id + '">Preview</button>' + (p.status === 'ready' ? '<button class="bt ap" data-act="approve" data-id="' + p.id + '">Approve</button><button class="bt ed" data-act="skip" data-id="' + p.id + '">Skip</button>' : '<button class="bt ap" data-act="copy" data-id="' + p.id + '">Copy</button>' + openBtn(p)) + '</div></div></article>';
-    }).join('') + '</div>';
+    return '<div class="calH"><button data-act="calM" data-d="-1" aria-label="Previous">&lsaquo;</button><h1>' + esc(title) + '</h1><button data-act="calM" data-d="1" aria-label="Next">&rsaquo;</button></div>' + seg + body +
+      '<div class="calK"><span><i class="approved"></i>Approved</span><span><i class="ready"></i>Planned, waiting for you</span></div>';
   },
   reviews: function(){
     var rs = S.biz.reviews || [];
@@ -444,7 +473,14 @@ function pickPhoto(p, used){
 }
 
 // ---- calendar: approved posts on their day, waiting ones planned one a day from today
-var calMonth = 0, calSel = 0;
+var calSel = 0, calZoom = 'month', calPick = '';
+var WD = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], HOURS = [6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23];
+function netByName(c){ var k = String(c).toLowerCase().replace(' business', ''); return NETS.filter(function(n){ return n[0] === k || n[1].toLowerCase() === k; })[0] || [k, c, '#5b6b7b', String(c).slice(0, 2).toUpperCase()]; }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function hourOf(p){ return Math.max(6, Math.min(23, +String(timeOf(p)).split(':')[0] || 12)); }
+function isoDay(ms){ var d = new Date(ms); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+// A post moves to a day and an hour: the day it shows on and the time it goes out.
+function movePost(id, day, time){ var p = (S.pieces || []).filter(function(x){ return x.id === id; })[0]; if (!p) return; var t = String(time).split(':'); p.time = pad2(+t[0]) + ':' + pad2(+t[1] || 0); p.when = dayStart(day) + (+t[0]) * 3600000 + (+t[1] || 0) * 60000; calSel = dayStart(day); save(); }
 function dayStart(ms){ var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
 function calPosts(){
   var t0 = dayStart(Date.now()), taken = {}, out = [];
@@ -453,9 +489,10 @@ function calPosts(){
   return out.map(function(o){ var q = Object.create(o.p); q.at = o.at; q.id = o.p.id; return q; });
 }
 document.addEventListener('change', function(e){
+  var tid = e.target.dataset && e.target.dataset.time; if (tid && e.target.value){ movePost(tid, calSel, e.target.value); toast('Time set'); go('calendar'); return; }
   var id = e.target.dataset && e.target.dataset.move; if (!id || !e.target.value) return;
   var p = S.pieces.filter(function(x){ return x.id === id; })[0], v = e.target.value.split('-');
-  p.when = new Date(+v[0], v[1] - 1, +v[2], 12).getTime(); calSel = dayStart(p.when); save(); toast('Moved'); go('calendar');
+  movePost(id, new Date(+v[0], v[1] - 1, +v[2]).getTime(), timeOf(p)); toast('Moved'); go('calendar');
 });
 
 // ---- composer and the preview window: every post is shown the way it will look on that network
@@ -714,8 +751,14 @@ document.addEventListener('click', function(e){
   else if (a === 'saveHandle'){ S.links = S.links || {}; S.links[b.dataset.n] = noDash((($('hIn') || {}).value || '').trim()).replace(/^@/, ''); save(); closeSheet(); if (view === 'create') rerender(); toast('Saved'); }
   else if (a === 'preview' && p){ openPreview(p); }
   else if (a === 'pvNet'){ var pp = (S.pieces || []).filter(function(x){ return x.id === b.dataset.id; })[0]; if (pp) openPreview({ id: pp.id, channel: b.dataset.n, caption: pp.caption, headline: pp.headline, photo: pp.photo }); }
-  else if (a === 'calM'){ calMonth += +b.dataset.d; go('calendar'); }
-  else if (a === 'calDay'){ calSel = +b.dataset.ms; go('calendar'); }
+  else if (a === 'calM'){ var cd = new Date(calSel || dayStart(Date.now())), st = +b.dataset.d; if (calZoom === 'month'){ cd.setDate(1); cd.setMonth(cd.getMonth() + st); } else cd.setDate(cd.getDate() + st * (calZoom === 'week' ? 7 : 1)); calSel = dayStart(cd.getTime()); go('calendar'); }
+  else if (a === 'calZ'){ calZoom = b.dataset.z; calPick = ''; go('calendar'); }
+  else if (a === 'calDay'){ calSel = +b.dataset.ms; calZoom = 'day'; calPick = ''; go('calendar'); }
+  else if (a === 'calPost'){ var cp2 = calPosts().filter(function(x){ return x.id === b.dataset.id; })[0]; calPick = calPick === b.dataset.id ? '' : b.dataset.id; if (cp2){ calSel = dayStart(cp2.at); calZoom = 'day'; } go('calendar'); }
+  else if (a === 'calSlot'){ var sms = +b.dataset.ms, sh = +b.dataset.h;
+    if (calPick){ movePost(calPick, sms, pad2(sh) + ':00'); calPick = ''; toast('Moved to ' + pad2(sh) + ':00'); go('calendar'); }
+    else if (sms + (sh + 1) * 3600000 < Date.now()){ toast('That hour has passed'); }
+    else { S.draft = null; var nd = draft(); nd.date = isoDay(sms); nd.time = pad2(sh) + ':00'; save(); go('create'); } }
   else if (a === 'closeSheet'){ closeSheet(); }
   else if (a === 'theme'){ var l = b.dataset.t === 'light'; document.documentElement.classList.toggle('light', l); try { localStorage.setItem('djinja_theme', l ? 'light' : 'dark'); } catch(x){} openSheet(); go(view); }
   else if (a === 'install'){ if (deferred){ deferred.prompt(); deferred = null; } closeSheet(); }
