@@ -209,7 +209,11 @@ html.light .sheet{background:#fff}
 'use strict';
 var KEY = 'dops_state_v1';
 var LDHTML = ''; // the website being previewed: kept out of saved state, it is big
-function ldFill(){ var fr = document.getElementById('ldFrame'); if (fr && LDHTML) fr.srcdoc = LDHTML; }
+var WSHTML = ''; // the business's own website preview
+function ldFill(){ var fr = document.getElementById('ldFrame'); if (fr && LDHTML) fr.srcdoc = LDHTML; var w = document.getElementById('wsFrame'); if (w && WSHTML) w.srcdoc = WSHTML; }
+function wsBuild(){ var W = S.web || (S.web = { s:'a' }); W.busy = true; WSHTML = ''; go('brand');
+  var ph = (S.uploads || []).map(function(u){ return u.d; }).filter(Boolean).slice(0, 6);
+  api('site', { biz: S.biz, s: W.s, photos: ph, origin: location.origin + location.pathname.replace(/\/(index\.html)?$/, '') }).then(function(j){ W.busy = false; if (j.error){ toast(j.error); go('brand'); return; } WSHTML = j.html; W.link = j.link || ''; save(); go('brand'); var el = document.getElementById('wsCard'); if (el) el.scrollIntoView(); }); }
 function ldBuild(){ var P = S.leads.pick; P.busy = true; LDHTML = ''; P.link = ''; go('leads'); api('site', { id: P.id, s: P.s, origin: location.origin + location.pathname.replace(/\/(index\.html)?$/, '') }).then(function(j){ P.busy = false; if (j.error){ toast(j.error); go('leads'); return; } LDHTML = j.html; P.link = j.link; P.pitch = j.pitch; P.wa = P.phone ? 'https://wa.me/' + P.phone.replace(/[^\d]/g, '') + '?text=' + encodeURIComponent(j.pitch) : ''; save(); go('leads'); var el = document.getElementById('ldPrev'); if (el) el.scrollIntoView(); }); }
 var S = load();
 // Old uploads were stored as the picture itself; now once, by id.
@@ -283,6 +287,12 @@ function photoOnly(p, ratio){ var src = srcOf(p.photo); return '<div class="ph"'
 function capOrEdit(p, text){ return p.editing ? '<textarea class="cap" data-edit="' + p.id + '" aria-label="Caption">' + esc(p.caption) + '</textarea>' : '<p' + (text ? ' class="clamp2"' : '') + '>' + esc(text || p.caption) + '</p>'; }
 function things(){ return { p: readyPosts()[0], r: (S.biz.reviews || []).filter(function(x){ return !x.posted; })[0], w: quickWins()[0] }; }
 
+function webCard(){
+  var W = S.web || { s:'a' }, has = fact('website');
+  return '<div class="card" id="wsCard"><div class="pad"><b>Your website</b><p class="cap">' + (has ? 'You have one at ' + esc(has) + '. 2Dops can make a new one-page site from everything it learned.' : 'You have no website yet. 2Dops makes one from everything it learned: your facts, reviews and photos.') + '</p>' +
+    (WSHTML || W.busy ? '<div class="seg" style="margin-top:8px">' + [['a','Warm'],['b','Night'],['c','Fresh']].map(function(s){ return '<button class="btn' + (W.s === s[0] ? ' on' : '') + '" data-act="wsStyle" data-s="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' : '<button class="btn btn-g" data-act="wsMake" style="margin-top:8px">Make my website</button>') + '</div>' +
+    (W.busy ? '<p class="pad mono">BUILDING YOUR WEBSITE...</p>' : WSHTML ? '<iframe id="wsFrame" title="Your website" sandbox="allow-popups" style="width:100%;height:620px;border:0;display:block;background:#fff"></iframe><div class="pad row">' + (W.link ? '<a class="btn btn-g" target="_blank" rel="noopener" href="' + esc(W.link) + '">Open your website</a><button class="btn" data-act="wsCopy">Copy the link</button>' : '') + '<button class="btn" data-act="wsSave">Download</button></div>' : '') + '</div>';
+}
 var R = {
   today: function(){ if (focusOn()) return todayC(); return light() ? todayB(things()) : todayA(things()); },
   // Three zooms: month (pick a day), week (seven days by the hour), day (the hours, to set each post's time).
@@ -392,6 +402,7 @@ var R = {
     return '<h1><span class="a">Brand</span></h1><p class="mono">EVERYTHING 2DOPS FOUND, WITH WHERE IT CAME FROM</p>' +
       '<div class="card">' + rows.map(function(r){ return line('facts', r[0], r[1]); }).join('') + '</div>' +
       '<div class="card">' + prow.map(function(r){ return line('profile', r[0], r[1]); }).join('') + '</div>' +
+      webCard() +
       '<div class="row"><button data-act="relearn">Learn again</button><button data-act="reset" style="color:var(--rd);border-color:var(--rd)">Start over</button></div>';
   }
 };
@@ -758,6 +769,10 @@ document.addEventListener('click', function(e){
   else if (a === 'edit' && p){ p.editing = true; go(view); }
   else if (a === 'saveEdit' && p){ var ta = document.querySelector('[data-edit="' + p.id + '"]'); p.caption = noDash(ta.value); p.editing = false; save(); go(view); }
   else if (a === 'copy' && p){ copy(p.caption, 'Copied'); }
+  else if (a === 'wsMake'){ wsBuild(); }
+  else if (a === 'wsCopy'){ copy(S.web.link, 'Link copied'); }
+  else if (a === 'wsStyle'){ (S.web || (S.web = {})).s = b.dataset.s; wsBuild(); }
+  else if (a === 'wsSave'){ var wb = new Blob([WSHTML], { type:'text/html' }), wu = URL.createObjectURL(wb), wd = document.createElement('a'); wd.href = wu; wd.download = (fact('name') || 'website').replace(/[^\w]+/g, '-').toLowerCase() + '-website.html'; wd.click(); setTimeout(function(){ URL.revokeObjectURL(wu); }, 2000); }
   else if (a === 'ldKind'){ S.leads.kind = b.dataset.k; S.leads.area = $('ldArea').value; save(); go('leads'); }
   else if (a === 'ldFind'){ var L = S.leads; L.area = $('ldArea').value.trim(); L.min = +$('ldMin').value; if (!L.area){ toast('Type a town or area'); return; } L.busy = true; L.list = []; L.pick = null; LDHTML = ''; go('leads');
     api('prospects', { area: L.area, kind: L.kind, minRating: L.min, minReviews: 30 }).then(function(j){ L.busy = false; if (j.error){ toast(j.error); } else { L.list = j.leads; L.looked = j.looked; } save(); go('leads'); }); }

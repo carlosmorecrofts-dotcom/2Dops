@@ -14,12 +14,12 @@ export async function onRequestPost({ request, env }) {
   const k = kindOf(link);
   if (k.kind === 'bad') return json({ error: 'That does not look like a link.' }, 400);
 
-  let facts = {}, reviews = [], steps = [];
+  let facts = {}, reviews = [], steps = [], placeId = '';
   if (k.kind === 'maps') {
     if (!env.GOOGLE_PLACES_KEY) return json({ error: 'Google Maps links work as soon as Djinja-C switches Google on. For now, paste the business website or open the sample.', needsKey: true }, 503);
     const p = await readPlace(k.url, env.GOOGLE_PLACES_KEY);
     if (p.error) return json({ error: p.error }, 422);
-    facts = p.facts; reviews = p.reviews; steps.push('Read the Google Maps listing');
+    facts = p.facts; reviews = p.reviews; placeId = p.placeId || ''; steps.push('Read the Google Maps listing');
     if (facts.website) {
       try { const w = readWebsite(await fetchHtml(facts.website.value), facts.website.value); for (const [key, v] of Object.entries(w)) if (!facts[key]) facts[key] = v; steps.push('Read the website'); } catch { steps.push('The website could not be read'); }
     }
@@ -55,5 +55,5 @@ export async function onRequestPost({ request, env }) {
   } else if (env.AI) {
     steps.push('The brand profile could not be written this time. Press Learn again.');
   }
-  return json({ link: k.url, kind: k.kind, facts, profile: profile || {}, reviews, steps });
+  return json({ link: k.url, kind: k.kind, placeId, facts, profile: profile || {}, reviews, steps });
 }

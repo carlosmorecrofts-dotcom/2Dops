@@ -42,14 +42,14 @@ export function render(p, copy, s, origin) {
   const wa = digits ? 'https://wa.me/' + digits + '?text=' + encodeURIComponent(bike ? 'Hi ' + name + ', I would like to rent a scooter.' : 'Hi ' + name + ', I would like to book a table.') : '';
   const tel = f.phone ? 'tel:' + f.phone.replace(/[^\d+]/g, '') : '';
   const maps = p.googleMapsUri || '';
-  const photo = (i) => p.photos && p.photos[i] ? origin + '/api/photo?n=' + encodeURIComponent(p.photos[i].name) : '';
+  const photo = (i) => p._photos ? p._photos[i] || '' : p.photos && p.photos[i] ? origin + '/api/photo?n=' + encodeURIComponent(p.photos[i].name) : '';
   const hero = photo(0);
   const gallery = [1, 2, 3, 4, 5, 6].map(photo).filter(Boolean);
   const reviews = (p.reviews || []).filter((r) => r.rating >= 4 && r.text && r.text.text).slice(0, 3);
   const stars = f.rating ? '★ ' + Number(f.rating).toFixed(1) + (f.reviewCount ? ' · ' + f.reviewCount + ' Google reviews' : '') : '';
   const main = wa ? { href: wa, label: bike ? 'Rent on WhatsApp' : 'Book on WhatsApp' } : tel ? { href: tel, label: bike ? 'Call to rent' : 'Call to book' } : maps ? { href: maps, label: 'Find us' } : null;
   const hours = f.hours ? f.hours.split('; ').map((h) => { const i = h.indexOf(':'); return '<tr><td>' + esc(h.slice(0, i)) + '</td><td>' + esc(noDash(h.slice(i + 1).trim())) + '</td></tr>'; }).join('') : '';
-  const ld = { '@context': 'https://schema.org', '@type': bike ? 'LocalBusiness' : 'Restaurant', name, address: f.address, telephone: f.phone, url: origin + '/api/site?id=' + p.id + '&s=' + s };
+  const ld = { '@context': 'https://schema.org', '@type': bike ? 'LocalBusiness' : 'Restaurant', name, address: f.address, telephone: f.phone, url: p._photos ? undefined : origin + '/api/site?id=' + p.id + '&s=' + s };
   if (f.rating) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: f.rating, reviewCount: f.reviewCount };
   if (p.location) ld.geo = { '@type': 'GeoCoordinates', latitude: p.location.latitude, longitude: p.location.longitude };
   if (hero) ld.image = hero;
@@ -90,7 +90,7 @@ export function render(p, copy, s, origin) {
 }
 
 export async function writeCopy(env, p) {
-  const f = factsOf(p), said = (p.reviews || []).map((r) => r.rating + ' stars: ' + ((r.text && r.text.text) || '')).join('\n').slice(0, 3500);
+  const f = Object.assign(factsOf(p), p._profile || {}), said = (p.reviews || []).map((r) => r.rating + ' stars: ' + ((r.text && r.text.text) || '')).join('\n').slice(0, 3500);
   const text = await ask(env, 'You write the words for a small local business website. ' + RULES + ' Answer with one JSON object only.',
     'Facts:\n' + JSON.stringify(f) + '\n\nGoogle reviews:\n' + (said || 'none') +
     '\n\nReturn: {"tagline":"one short line, max 12 words","about":"two sentences about the place","highlights":[{"title":"2 to 4 words","text":"one sentence"}]}' +
@@ -108,6 +108,25 @@ export function pitchFor(f, link, bike) {
     'but people searching for ' + (bike ? 'a scooter rental' : 'a place to eat') + ' cannot find a website for you. ' +
     'So I made one with your photos and reviews, have a look: ' + link + ' ' +
     'It is yours if you like it, and it comes with 2Dops, an app that writes your social posts and review replies every day. Can I show you in 5 minutes?';
+}
+
+// The business's own data, as 2Dops gathered it, in the shape Google Maps gives.
+export function placeFromBiz(biz, photos) {
+  const v = (k) => biz.facts && biz.facts[k] ? biz.facts[k].value : '';
+  const phone = String(v('phone') || '');
+  const prof = {}; for (const k of ['pitch', 'tone', 'loves', 'audiences']) if (biz.profile && biz.profile[k]) prof[k] = biz.profile[k].value;
+  const site = (v('photos') || []).map((x) => x && x.src).filter((u) => /^https:\/\//.test(u || ''));
+  return {
+    id: biz.placeId || 'own', displayName: { text: v('name') }, primaryTypeDisplayName: { text: v('category') }, primaryType: v('category'),
+    formattedAddress: v('address'), nationalPhoneNumber: phone, internationalPhoneNumber: /^\+/.test(phone.trim()) ? phone : '',
+    rating: v('rating') ? +v('rating') : undefined, userRatingCount: v('reviewCount') ? +v('reviewCount') : undefined,
+    editorialSummary: v('about') ? { text: v('about') } : undefined,
+    regularOpeningHours: v('hours') ? { weekdayDescriptions: String(v('hours')).split('; ') } : undefined,
+    googleMapsUri: /^https:\/\/(maps\.app\.goo\.gl|(www\.)?google\.[a-z.]+\/maps)/.test(biz.link || '') ? biz.link : '',
+    reviews: (biz.reviews || []).map((r) => ({ rating: r.rating, text: { text: r.text || '' }, authorAttribution: { displayName: r.author } })),
+    _photos: (photos || []).filter((u) => /^(https:\/\/|data:image\/)/.test(u || '')).concat(site).slice(0, 7),
+    _profile: prof,
+  };
 }
 
 async function build(env, id, s, origin) {
@@ -134,8 +153,17 @@ export async function onRequestGet({ request, env, waitUntil }) {
 export async function onRequestPost({ request, env }) {
   let b = {};
   try { b = await request.json(); } catch { /* empty */ }
-  if (!env.GOOGLE_PLACES_KEY) return json({ error: 'Google Maps is not switched on.' }, 503);
   const s = STYLES[b.s] ? b.s : 'a', id = String(b.id || '');
+  if (b.biz && b.biz.facts) {
+    // The business's own website, from what 2Dops gathered. A Maps business also gets a link that stays up to date.
+    const p = placeFromBiz(b.biz, Array.isArray(b.photos) ? b.photos.slice(0, 6) : []);
+    if (!p.displayName.text) return json({ error: 'Learn the business first.' }, 400);
+    const o = String(b.origin || '').replace(/\/$/, '');
+    const html = render(p, await writeCopy(env, p), s, o);
+    const link = b.biz.placeId && /^https:\/\/(2dops\.pages\.dev|djinja-c\.com\/2Dops)$/.test(o) ? o + '/api/site?id=' + encodeURIComponent(b.biz.placeId) + '&s=' + s : '';
+    return json({ name: p.displayName.text, html, link });
+  }
+  if (!env.GOOGLE_PLACES_KEY) return json({ error: 'Google Maps is not switched on.' }, 503);
   const origin = String(b.origin || new URL(request.url).origin).replace(/\/$/, '');
   if (!/^https:\/\/(2dops\.pages\.dev|djinja-c\.com\/2Dops|[\w-]+\.2dops\.pages\.dev)$/.test(origin) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return json({ error: 'Unknown address.' }, 400);
   const out = await build(env, id, s, origin);
