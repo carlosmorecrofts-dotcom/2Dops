@@ -177,6 +177,31 @@ console.log('\n== AI composer, camera and connectors (2026-12-10) ==');
 
 check('calendar zooms: month, week and day, in both themes', html.includes("data-z=\"' + x[0]") && /calZoom === 'week'/.test(html) && html.includes('class=\"dv\"'));
 check('day view: tap a post, then an hour, to set its time; an empty hour starts a post at that time', html.includes("a === 'calSlot'") && /function movePost\(/.test(html) && html.includes('data-time='));
+
+// Leads: businesses with good reviews and no website, and the website 2Dops makes for them.
+{
+  const { pick, NOT_A_SITE } = await import('../functions/api/prospects.js');
+  const { render, pitchFor, factsOf, STYLES } = await import('../functions/api/site.js');
+  const P = (o) => Object.assign({ id: 'x', displayName: { text: 'Warung Test' }, rating: 4.7, userRatingCount: 220, businessStatus: 'OPERATIONAL' }, o);
+  const got = pick([P({ id: 'a' }), P({ id: 'b', websiteUri: 'https://warung.com' }), P({ id: 'c', websiteUri: 'https://instagram.com/warung' }), P({ id: 'd', rating: 3.9 }), P({ id: 'e', userRatingCount: 5 }), P({ id: 'f', businessStatus: 'CLOSED_PERMANENTLY' })], 4.3, 30);
+  check('leads: no website, or only a social page, good rating, enough reviews, still open', got.map((x) => x.id).join() === 'a,c');
+  check('leads: a Facebook or Instagram page is not a website', NOT_A_SITE.test('https://www.facebook.com/x') && !NOT_A_SITE.test('https://warung.com'));
+  const place = P({ id: 'ChIJabcdefghij', primaryType: 'restaurant', primaryTypeDisplayName: { text: 'Restaurant' }, internationalPhoneNumber: '+62 812 3456 789', formattedAddress: 'Jl. Pantai, Canggu', googleMapsUri: 'https://maps.google.com/?cid=1',
+    regularOpeningHours: { weekdayDescriptions: ['Monday: 8:00\u202fAM \u2013 10:00\u202fPM'] }, photos: [{ name: 'places/ChIJabcdefghij/photos/p1' }, { name: 'places/ChIJabcdefghij/photos/p2' }],
+    reviews: [{ rating: 5, text: { text: 'Best nasi goreng in town' }, authorAttribution: { displayName: 'Ana' } }, { rating: 2, text: { text: 'Slow' }, authorAttribution: { displayName: 'Bo' } }] });
+  const site = render(place, { tagline: 'Fresh food by the beach', about: '', highlights: [] }, 'a', 'https://djinja-c.com/2Dops');
+  check('website: three styles to pick from', Object.keys(STYLES).join() === 'a,b,c');
+  check('website: book on WhatsApp with their number, and directions', site.includes('https://wa.me/628123456789') && site.includes('Directions'));
+  check('website: their Google photos through 2Dops, never the Google key', site.includes('/api/photo?n=places%2FChIJabcdefghij%2Fphotos%2Fp1') && !/key=/.test(site));
+  check('website: only good reviews, quoted with the name', site.includes('Best nasi goreng in town') && site.includes('Ana on Google') && !site.includes('Slow'));
+  check('website: real rating and search-ready business data', site.includes('4.7 · 220 Google reviews') && site.includes('application/ld+json') && site.includes('"@type":"Restaurant"'));
+  check('website: no long dashes, even in Google hours', !/[\u2013\u2014]/.test(site));
+  check('website: no made-up prices or menus', !/(\$|\bRp|IDR|menu)/i.test(site.replace(/<script[\s\S]*?<\/script>/, '')));
+  check('website: a bike rental gets a rent button', render(P({ primaryType: 'scooter_rental', internationalPhoneNumber: '+62 1' }), {}, 'b', 'https://x').includes('Rent on WhatsApp'));
+  const msg = pitchFor(factsOf(place), 'https://link', false);
+  check('owner message: their rating, the website link, 2Dops, no price', msg.includes('4.7 stars from 220') && msg.includes('https://link') && msg.includes('2Dops') && !/[\u2013\u2014$]/.test(msg));
+  check('Leads tab: find, make the website, three styles, message, WhatsApp, download', html.includes('data-v="leads"') && html.includes("api('prospects'") && html.includes("api('site'") && html.includes('data-act="ldStyle"') && html.includes('Send on WhatsApp') && html.includes('ldSave'));
+}
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL CHECKS PASSED');
 process.exit(fails ? 1 : 0);
 

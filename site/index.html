@@ -158,6 +158,8 @@ html.light .sheet{background:#fff}
 .dv{display:flex;flex-direction:column}.dh{display:grid;grid-template-columns:52px 1fr;min-height:46px;border-top:1px solid var(--line);cursor:pointer}.dh.now{border-top:2px solid var(--gr)}.dh.drop:hover{background:rgba(0,200,255,.08)}
 .dp{display:flex;flex-direction:column;gap:6px;padding:6px 0}.calC{display:flex;align-items:center;gap:8px;text-align:left;border-radius:12px;padding:6px 10px;cursor:pointer;width:100%}.calC img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}.calC b{font:700 13px 'DM Mono';flex:none}.calC span{font:500 12px/1.35 Inter;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.calC.pick{outline:2px solid var(--cy);outline-offset:2px}
 .when{display:flex;gap:8px;flex-wrap:wrap}
+.ld{padding:14px 16px;border-top:1px solid var(--line)}.ld:first-child{border-top:0}.ld b{display:block}.ld .row{margin-top:8px}.ld .btn{height:38px;font-size:13px}
+#ldFrame{width:100%;height:620px;border:0;display:block;background:#fff}
 </style>
 </head>
 <body>
@@ -199,12 +201,16 @@ html.light .sheet{background:#fff}
   <button data-v="calendar">Calendar</button>
   <button data-v="reviews">Reviews</button>
   <button data-v="create">Create</button>
+  <button data-v="leads">Leads</button>
   <button data-v="brand">Brand</button>
 </div></nav>
 
 <script>
 'use strict';
 var KEY = 'dops_state_v1';
+var LDHTML = ''; // the website being previewed: kept out of saved state, it is big
+function ldFill(){ var fr = document.getElementById('ldFrame'); if (fr && LDHTML) fr.srcdoc = LDHTML; }
+function ldBuild(){ var P = S.leads.pick; P.busy = true; LDHTML = ''; P.link = ''; go('leads'); api('site', { id: P.id, s: P.s, origin: location.origin + location.pathname.replace(/\/(index\.html)?$/, '') }).then(function(j){ P.busy = false; if (j.error){ toast(j.error); go('leads'); return; } LDHTML = j.html; P.link = j.link; P.pitch = j.pitch; P.wa = P.phone ? 'https://wa.me/' + P.phone.replace(/[^\d]/g, '') + '?text=' + encodeURIComponent(j.pitch) : ''; save(); go('leads'); var el = document.getElementById('ldPrev'); if (el) el.scrollIntoView(); }); }
 var S = load();
 // Old uploads were stored as the picture itself; now once, by id.
 if (S.uploads && S.uploads.length && typeof S.uploads[0] === 'string'){ S.uploads = S.uploads.map(function(d, i){ return { id: 'u' + i + Date.now().toString(36), d: d }; }); }
@@ -256,7 +262,7 @@ function go(v){
   view = v;
   document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.v === v); });
   var m = $('vApp'); m.innerHTML = (R[v] || R.today)(); m.classList.toggle('fm', focusOn()); document.querySelector('.wrap').classList.toggle('wide', v === 'create'); m.classList.remove('sweep'); void m.offsetWidth; m.classList.add('sweep');
-  head(); $('tabs').classList.toggle('hide', focusOn()); swipe();
+  head(); $('tabs').classList.toggle('hide', focusOn()); swipe(); ldFill();
   window.scrollTo(0, 0); if (v === 'create') prerender();
 }
 function start(){ head(); if (!S.biz){ show('vOnboard'); return; } show('vApp'); go(view); }
@@ -355,6 +361,25 @@ var R = {
       '<div class="go"><button class="bt ap" data-act="schedule">Add to calendar</button><button class="bt ed" data-act="postNow">' + (cs.direct ? 'Post now to ' : 'Post to ') + esc(short(net)) + '</button></div>' +
       '<button class="lnk" data-act="more">Or write a whole week of posts for Today</button>' +
       '</div><div class="crR"><span class="tl">PREVIEW · ' + esc(net[1].toUpperCase()) + '</span><div id="pv">' + mock(d, net) + '</div><div class="pvf"><span class="tl">' + SIZE[net[0]].join(' × ') + ' · JPEG</span><button class="lnk" data-act="download">Download the picture</button></div></div></div>';
+  },
+  leads: function(){
+    var L = S.leads || (S.leads = { kind:'restaurant', area: fact('city') || '', min: 4.3, list: [] });
+    var form = '<div class="card"><div class="pad"><div class="seg"><button class="btn' + (L.kind === 'restaurant' ? ' on' : '') + '" data-act="ldKind" data-k="restaurant">Restaurants</button><button class="btn' + (L.kind === 'bike' ? ' on' : '') + '" data-act="ldKind" data-k="bike">Bike rental</button></div>' +
+      '<input id="ldArea" placeholder="Town or area, for example Canggu" value="' + esc(L.area) + '" style="margin-top:10px;width:100%">' +
+      '<div class="row" style="margin-top:10px;align-items:center"><label class="mono" for="ldMin">LOWEST RATING</label><select id="ldMin">' + [4, 4.3, 4.5, 4.7].map(function(v){ return '<option' + (v == L.min ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select>' +
+      '<button class="btn btn-g" data-act="ldFind" style="margin-left:auto">Find leads</button></div></div></div>';
+    var pick = L.pick, prev = '';
+    if (pick){
+      prev = '<div class="card" id="ldPrev"><div class="pad"><b>' + esc(pick.name) + '</b><div class="seg" style="margin-top:8px">' + [['a','Warm'],['b','Night'],['c','Fresh']].map(function(s){ return '<button class="btn' + (pick.s === s[0] ? ' on' : '') + '" data-act="ldStyle" data-s="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div></div>' +
+        (LDHTML ? '<iframe id="ldFrame" title="Website preview" sandbox="allow-popups"></iframe>' : '<p class="pad mono">' + (pick.busy ? 'BUILDING THE WEBSITE...' : 'PRESS A STYLE') + '</p>') +
+        (pick.link ? '<div class="pad"><p class="mono">MESSAGE FOR THE OWNER</p><p style="margin:6px 0 10px">' + esc(pick.pitch) + '</p><div class="row"><a class="btn btn-g" target="_blank" rel="noopener" href="' + esc(pick.link) + '">Open the website</a><button class="btn" data-act="ldCopy">Copy the message</button>' + (pick.wa ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(pick.wa) + '">Send on WhatsApp</a>' : '') + '<button class="btn" data-act="ldSave">Download</button></div></div>' : '') + '</div>';
+    }
+    var list = (L.list || []).map(function(x, i){
+      return '<div class="ld"><b>' + esc(x.name) + '</b><span class="mono">★ ' + esc(x.rating) + ' · ' + esc(x.reviews) + ' REVIEWS' + (x.social ? ' · ONLY A SOCIAL PAGE' : ' · NO WEBSITE') + '</span><div class="cap">' + esc(x.address) + '</div>' +
+        '<div class="row"><button class="btn btn-o" data-act="ldMake" data-i="' + i + '">Make their website</button>' + (x.maps ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(x.maps) + '">Maps</a>' : '') + (x.phone ? '<a class="btn" href="tel:' + esc(x.phone.replace(/[^\d+]/g, '')) + '">Call</a>' : '') + '</div></div>';
+    }).join('');
+    return '<h1><span class="a">Leads</span></h1><p class="mono">GOOD GOOGLE REVIEWS, NO WEBSITE: MAKE THEM ONE AND SELL 2DOPS WITH IT</p>' + form + prev +
+      (L.busy ? '<p class="mono">LOOKING ON GOOGLE MAPS...</p>' : L.list && L.list.length ? '<div class="card">' + list + '</div>' : L.looked != null ? '<p class="mono">' + L.looked + ' BUSINESSES LOOKED AT, NONE WITHOUT A WEBSITE AT THAT RATING. TRY A LOWER RATING OR ANOTHER AREA.</p>' : '');
   },
   brand: function(){
     var rows = [['name','Name'],['category','Category'],['about','About'],['address','Address'],['phone','Phone'],['hours','Hours'],['rating','Rating'],['reviewCount','Reviews'],['website','Website'],['socials','Social pages']];
@@ -733,6 +758,13 @@ document.addEventListener('click', function(e){
   else if (a === 'edit' && p){ p.editing = true; go(view); }
   else if (a === 'saveEdit' && p){ var ta = document.querySelector('[data-edit="' + p.id + '"]'); p.caption = noDash(ta.value); p.editing = false; save(); go(view); }
   else if (a === 'copy' && p){ copy(p.caption, 'Copied'); }
+  else if (a === 'ldKind'){ S.leads.kind = b.dataset.k; S.leads.area = $('ldArea').value; save(); go('leads'); }
+  else if (a === 'ldFind'){ var L = S.leads; L.area = $('ldArea').value.trim(); L.min = +$('ldMin').value; if (!L.area){ toast('Type a town or area'); return; } L.busy = true; L.list = []; L.pick = null; LDHTML = ''; go('leads');
+    api('prospects', { area: L.area, kind: L.kind, minRating: L.min, minReviews: 30 }).then(function(j){ L.busy = false; if (j.error){ toast(j.error); } else { L.list = j.leads; L.looked = j.looked; } save(); go('leads'); }); }
+  else if (a === 'ldMake'){ var x = S.leads.list[+b.dataset.i]; S.leads.pick = { id: x.id, name: x.name, phone: x.phone, s: 'a' }; ldBuild(); }
+  else if (a === 'ldStyle'){ S.leads.pick.s = b.dataset.s; ldBuild(); }
+  else if (a === 'ldCopy'){ copy(S.leads.pick.pitch, 'Message copied'); }
+  else if (a === 'ldSave'){ var bl = new Blob([LDHTML], { type:'text/html' }), u = URL.createObjectURL(bl), dl = document.createElement('a'); dl.href = u; dl.download = (S.leads.pick.name || 'website').replace(/[^\w]+/g, '-').toLowerCase() + '.html'; dl.click(); setTimeout(function(){ URL.revokeObjectURL(u); }, 2000); }
   else if (a === 'focus'){ S.focus = !S.focus; S.focusDone = 0; save(); closeSheet(); go('today'); }
   else if (a === 'sheet'){ openSheet(); }
   else if (a === 'pickNet'){ readDraft(); draft().channel = b.dataset.n; save(); rerender(); if (!connState(netOf(b.dataset.n)).cls) openConnect(b.dataset.n); }
