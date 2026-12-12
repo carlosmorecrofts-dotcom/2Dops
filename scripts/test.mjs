@@ -180,6 +180,7 @@ check('day view: tap a post, then an hour, to set its time; an empty hour starts
 
 // Websites moved to their own app, 2Dforge (2026-12-12): 2Dops sends the business there with its link.
 check("websites are 2Dforge: no Leads tab here, the Brand tab hands the link over", !html.includes('data-v="leads"') && !fs.existsSync(path.join(ROOT, "functions/api/site.js")) && html.includes("https://djinja-c.com/2Dforge/?from=") && html.includes("Build it with 2Dforge"));
+check('tabs in order: Today, Create, Calendar, Reviews, Brand (Carlos 2026-12-12)', /data-v="today"[^\n]*\n\s*<button data-v="create">[^\n]*\n\s*<button data-v="calendar">[^\n]*\n\s*<button data-v="reviews">[^\n]*\n\s*<button data-v="brand"/.test(html.replace(/\r/g,'')));
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL CHECKS PASSED');
 process.exit(fails ? 1 : 0);
 
