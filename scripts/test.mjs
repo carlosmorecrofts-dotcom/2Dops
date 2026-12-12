@@ -71,7 +71,7 @@ check('every icon the worker keeps exists', [...sw.matchAll(/'\.\/(assets\/[^']+
 check('the worker never caches /api/', sw.includes("indexOf('/api/') >= 0) return"));
 check('an Install button', html.includes('beforeinstallprompt') && html.includes('id="installBtn"'));
 check('brand colours green, orange, blue', html.includes('--gr:#00ffaa') && html.includes('--or:#ff9a3c') && html.includes('--cy:#00c8ff'));
-check('light theme by default, shared djinja_theme key', html.includes("(localStorage.getItem('djinja_theme')||'light')==='light'"));
+check('opens on look A, Night glass Good morning (Carlos 2026-12-12): dark unless chosen light in 2Dops', html.includes("localStorage.getItem('dops_theme')==='light'") && !html.includes("getItem('djinja_theme')"));
 check('Orbitron, Inter and DM Mono loaded', /family=Orbitron.*family=Inter.*family=DM\+Mono/.test(html));
 check('nothing blinks: no infinite animation', !/infinite/.test(html));
 check('Focus view exists (look C)', html.includes("data-act=\"focus\"") || html.includes("data-act=\\\"focus\\\"") || html.includes("'focus'"));
