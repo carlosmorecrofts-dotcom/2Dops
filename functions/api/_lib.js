@@ -199,3 +199,26 @@ export async function unseal(env, s) {
 }
 export async function getJ(u) { try { const r = await fetch(u); return await r.json(); } catch { return {}; } }
 export async function postJ(u, form) { try { const r = await fetch(u, { method: 'POST', body: form instanceof FormData ? form : new URLSearchParams(form) }); return await r.json(); } catch { return {}; } }
+
+
+// ---- The Djinja-C account (2026-12-24) ----
+// People sign in once at djinja-c.com (auth.html) and every app sends that login as "Authorization: Bearer <token>".
+// djinja-c.com/api/account/me says who it is and which apps the email has paid for (the Stripe webhook writes that).
+// ACCESS = "paid" (a Pages variable) turns the lock on: then only a paid account gets the AI work done.
+// Until then the check still runs, so the app knows who is signed in, but nobody is turned away.
+export const ACCOUNT_ME = 'https://djinja-c.com/api/account/me';
+export async function member(request, env, app, name) {
+  const lock = String(env.ACCESS || '').toLowerCase() === 'paid';
+  const auth = request.headers.get('authorization') || '';
+  const signin = { status: 401, need: 'signin', error: 'Sign in with your Djinja-C account to use ' + name + '.' };
+  if (!/^Bearer\s+[\w.-]{20,4000}$/.test(auth)) return lock ? signin : { ok: true };
+  let who = null;
+  try {
+    const r = await (env.accountFetch || fetch)(ACCOUNT_ME, { headers: { authorization: auth } });
+    who = r.ok ? await r.json() : null;
+  } catch { who = null; }
+  if (!who || !who.email) return lock ? signin : { ok: true };
+  if (who.apps && who.apps[app]) return { ok: true, email: who.email, until: who.apps[app].until || null };
+  return lock ? { status: 402, need: 'pay', email: who.email, error: name + ' is not on the Djinja-C account ' + who.email + ' yet.' } : { ok: true, email: who.email };
+}
+export function refuse(m) { return json({ error: m.error, need: m.need, email: m.email }, m.status); }

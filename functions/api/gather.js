@@ -1,5 +1,5 @@
 // POST /api/gather {link} -> the business's brand profile, every fact with its source.
-import { json, kindOf, readWebsite, readPlace, ask, firstJson, clean, tidyFacts, RULES } from './_lib.js';
+import { json, kindOf, readWebsite, readPlace, ask, firstJson, clean, tidyFacts, RULES, member, refuse } from './_lib.js';
 
 async function fetchHtml(url) {
   const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; 2Dops by Djinja-C)', accept: 'text/html' }, redirect: 'follow' });
@@ -8,6 +8,7 @@ async function fetchHtml(url) {
 }
 
 export async function onRequestPost({ request, env }) {
+  const who = await member(request, env, '2dops', '2Dops'); if (!who.ok) return refuse(who);
   let link = '';
   try { link = String((await request.json()).link || '').trim(); } catch { /* empty */ }
   if (!link) return json({ error: 'Paste a link to the business.' }, 400);

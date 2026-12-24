@@ -181,6 +181,27 @@ check('day view: tap a post, then an hour, to set its time; an empty hour starts
 // Websites moved to their own app, 2Dforge (2026-12-12): 2Dops sends the business there with its link.
 check("websites are 2Dforge: no Leads tab here, the Brand tab hands the link over", !html.includes('data-v="leads"') && !fs.existsSync(path.join(ROOT, "functions/api/site.js")) && html.includes("https://djinja-c.com/2Dforge/?from=") && html.includes("Build it with 2Dforge"));
 check('tabs in order: Today, Create, Calendar, Reviews, Brand (Carlos 2026-12-12)', /data-v="today"[^\n]*\n\s*<button data-v="create">[^\n]*\n\s*<button data-v="calendar">[^\n]*\n\s*<button data-v="reviews">[^\n]*\n\s*<button data-v="brand"/.test(html.replace(/\r/g,'')));
+
+// The Djinja-C account (2026-12-24): sign in once, pay, and the app is yours.
+{
+  const { member } = await import('../functions/api/_lib.js');
+  const R = (auth) => new Request('https://x/api/x', { method: 'POST', headers: auth ? { authorization: auth } : {} });
+  const TOK = 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjF9.signaturepart';
+  const acc = (j, status = 200) => async (url, o) => { if (url !== 'https://djinja-c.com/api/account/me' || o.headers.authorization !== TOK) throw new Error('wrong call'); return new Response(JSON.stringify(j), { status }); };
+  check('account: until the lock is on, nobody is turned away (signed in or not)', (await member(R(), {}, '2dops', '2Dops')).ok && (await member(R(TOK), { accountFetch: acc({ email: 'a@b.co', apps: {} }) }, '2dops', '2Dops')).ok);
+  const off = await member(R(), { ACCESS: 'paid' }, '2dops', '2Dops');
+  check('account: with the lock on, no login means "sign in" (401)', off.status === 401 && off.need === 'signin');
+  const no = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc({ email: 'a@b.co', apps: { other: {} } }) }, '2dops', '2Dops');
+  check('account: signed in but not paid means "get the app" (402), with the email', no.status === 402 && no.need === 'pay' && no.email === 'a@b.co');
+  const yes = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc({ email: 'a@b.co', apps: { '2dops': { until: '2027-02-01' } } }) }, '2dops', '2Dops');
+  check('account: paid means in', yes.ok && yes.email === 'a@b.co');
+  const bad = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc({ error: 'Please sign in' }, 401) }, '2dops', '2Dops');
+  check('account: an old login means "sign in" again', bad.status === 401);
+  check('account: the app sends the login with every call and shows the sign-in or pay card', html.includes("h.authorization = 'Bearer ' + t") && html.includes('function accGate(need, email)') && html.includes('djinja-c.com/auth.html?return=') && html.includes('id="accBtn"'));
+  check('account: the login never stays in the address bar', html.includes("history.replaceState(null, '', location.pathname + location.search); })(); // the token never stays"));
+  check('account: the paid calls check it', ['gather', 'write', 'publish'].every((f) => f === 'FILES' || read('functions/api/' + f + '.js').includes("await member(request, env, '2dops'")));
+}
+
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL CHECKS PASSED');
 process.exit(fails ? 1 : 0);
 

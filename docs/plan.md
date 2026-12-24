@@ -46,3 +46,20 @@ Carlos: "i want 1, 2, 3". Canvas: https://claude.ai/artifact/1crkdb28aSC9Ydu6K9k
 - Look C (One card at a time) = a Focus view switched on from Today, in either theme: one big card, Skip / Edit / Approve, swipe to approve or skip.
 
 Next: the same three-look treatment for Calendar, Reviews, Create and Brand on the same canvas.
+
+## Status 2026-12-24 (the 2026-11-17 session merged in)
+
+- The 2026-11-17 session's study and plan (commit c18308f) and the whole build that followed are in main. Commit 8c77bf4 holds exactly the same files as that branch's last commit (e66cf63). The local branch before-github-2026-12-09 is kept as history only.
+- The market study stays on this laptop only (.gitignore): it names other products and the GitHub repo is public.
+- Changed since this plan was written:
+  - Payments are Stripe (live since 2026-12-24 in the Djinja-c account), not LemonSqueezy. A 2Dops payment link carries the note app=2dops, and the webhook puts 2Dops on the buyer's Djinja-C account.
+  - Sign-in is the Djinja-C account (djinja-c.com/auth.html). The server asks djinja-c.com/api/account/me before gather, write and publish. The lock (Pages variable ACCESS=paid) stays off until 2Dops has a price.
+  - Websites for businesses moved out to 2Dforge (djinja-c.com/2Dforge).
+  - Live at djinja-c.com/2Dops. Opens on look A (Night glass, "Good morning"). Tabs: Today, Create, Calendar, Reviews, Brand.
+  - The D1 tables above are not built: drafts and the brand profile live in the browser for now.
+- Needs Carlos, now:
+  1. Google Places key: done.
+  2. Meta app (META_APP_ID, META_APP_SECRET; redirect https://2dops.pages.dev/api/connect/meta): still open.
+  3. Google Business Profile API access: not started.
+  4. A monthly and a yearly price for 2Dops (Stripe link with app=2dops), then ACCESS=paid.
+  5. GitHub repo: done.

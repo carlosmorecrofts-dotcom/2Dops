@@ -184,6 +184,7 @@ html.light .sheet{background:#fff}
     </form>
     <p class="err hide" id="linkErr"></p>
     <p><a href="#" id="sampleBtn">See it with a sample café</a></p>
+    <p class="mono">DJINJA-C ACCOUNT · <a href="#" id="accBtn" onclick="if(ME){accSignOut();}else{accSignIn();}return false;">Sign in</a></p>
   </section>
 
   <section class="hero hide" id="vLearn">
@@ -457,6 +458,7 @@ function openSheet(){
   d.innerHTML = '<div class="veil" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Your business">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>' + esc(fact('name')) + '</h2><button data-act="closeSheet">Close</button></div>' +
     '<span class="mono">LOOK</span><div class="seg"><button data-act="theme" data-t="light" class="' + (light() ? 'on' : '') + '">Light</button><button data-act="theme" data-t="dark" class="' + (light() ? '' : 'on') + '">Dark</button><button data-act="focus" class="' + (S.focus ? 'on' : '') + '">One at a time</button></div>' +
+    '<span class="mono">DJINJA-C ACCOUNT</span><div class="net"><div class="nm"><b>' + (ME ? esc(ME.email) : 'Not signed in') + '</b><span class="' + (accPaid() ? 'ok' : '') + '">' + (ME ? (accPaid() ? '2Dops is on this account' : '2Dops is not on this account yet') : 'Sign in to use your own business') + '</span></div><button data-act="' + (ME ? 'accOut' : 'accIn') + '">' + (ME ? 'Sign out' : 'Sign in') + '</button></div>' +
     '<span class="mono">ACCOUNTS</span><div>' + rows + '</div>' +
     '<p class="mono" style="line-height:1.5;letter-spacing:.2px">Every approved post opens the linked account, with the words copied. Posting by itself switches on as Meta, Google and TikTok approve 2Dops.</p>' +
     (deferred ? '<button data-act="install">Install 2Dops</button>' : '') +
@@ -689,11 +691,57 @@ function openConnect(k){
 }
 
 // ---- server calls
-function api(path, body){
-  return fetch('api/' + path, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body) })
-    .then(function(r){ return r.json().catch(function(){ return { error:'The server did not answer.' }; }).then(function(j){ if (!r.ok && !j.error) j.error = 'Error ' + r.status; return j; }); })
-    .catch(function(){ return { error:'No connection.' }; });
+// ---- The Djinja-C account (2026-12-24): one login for every Djinja-C app, made at djinja-c.com/auth.html. ----
+// The login comes back here as #djinja_token=...; every API call sends it, and the server asks
+// djinja-c.com/api/account/me whether this email has paid for 2Dops. Shared by every app on djinja-c.com.
+var ACC = { app:'2dops', name:'2Dops', home:'https://djinja-c.com/2Dops/', me:'https://djinja-c.com/api/account/me',
+  login:'https://wydgdaqhltddeqafgvea.supabase.co', key:'sb_publishable_-uCVHsSGQY_ct8puRbYx8w_Weu4ElKn', // public by design, as in auth.html
+  buy:'https://djinja-c.com/account.html' };
+var ME = null;
+function accSess(){ try { return JSON.parse(localStorage.getItem('djinja_sso') || 'null'); } catch(e){ return null; } }
+function accSet(s){ try { if (s) localStorage.setItem('djinja_sso', JSON.stringify(s)); else localStorage.removeItem('djinja_sso'); } catch(e){} }
+(function accArrival(){ var m = /[#&]djinja_token=([^&]+)/.exec(location.hash); if (!m) return; var r = /[#&]refresh_token=([^&]*)/.exec(location.hash);
+  accSet({ a: decodeURIComponent(m[1]), r: r ? decodeURIComponent(r[1]) : '' }); history.replaceState(null, '', location.pathname + location.search); })(); // the token never stays in the address bar
+function accSignIn(){ location.href = 'https://djinja-c.com/auth.html?return=' + encodeURIComponent(ACC.home); }
+function accSignOut(){ accSet(null); ME = null; accShow(); }
+function accExp(t){ try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000; } catch(e){ return 0; } }
+function accToken(){ var s = accSess(); if (!s || !s.a) return Promise.resolve(''); if (accExp(s.a) > Date.now() + 60000 || !s.r) return Promise.resolve(s.a);
+  return fetch(ACC.login + '/auth/v1/token?grant_type=refresh_token', { method:'POST', headers:{ apikey: ACC.key, 'content-type':'application/json' }, body: JSON.stringify({ refresh_token: s.r }) })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){ if (!j || !j.access_token){ accSet(null); return ''; } accSet({ a: j.access_token, r: j.refresh_token || s.r }); return j.access_token; })
+    .catch(function(){ return s.a; }); }
+function accLoad(){ return accToken().then(function(t){ if (!t){ ME = null; accShow(); return null; }
+  return fetch(ACC.me, { headers:{ authorization:'Bearer ' + t } }).then(function(r){ if (r.status === 401) accSet(null); return r.ok ? r.json() : null; })
+    .then(function(j){ ME = j; accShow(); return j; }).catch(function(){ return null; }); }); }
+function accPaid(){ return !!(ME && ME.apps && ME.apps[ACC.app]); }
+function accLabel(){ return ME ? ME.email : 'Sign in'; }
+function accShow(){ var b = document.getElementById('accBtn'); if (b) b.textContent = accLabel(); }
+// The server said this account must sign in (401) or pay (402): one calm card, never a dead end.
+function accGate(need, email){
+  var old = document.getElementById('accGate'); if (old) old.remove();
+  var d = document.createElement('div'); d.id = 'accGate';
+  d.setAttribute('style', 'position:fixed;inset:0;z-index:60;background:rgba(3,6,13,.55);display:flex;align-items:center;justify-content:center;padding:20px');
+  var pay = need === 'pay', B = 'height:44px;padding:0 16px;border-radius:12px;font:600 14px Inter,sans-serif;cursor:pointer;width:100%;margin-top:8px;';
+  d.innerHTML = '<div role="dialog" aria-label="Djinja-C account" style="max-width:380px;width:100%;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px">' +
+    '<b style="font-size:17px">' + (pay ? esc(ACC.name) + ' is not on your account yet' : 'Sign in to use ' + esc(ACC.name)) + '</b>' +
+    '<p style="color:var(--mute);font-size:14px;margin:8px 0 6px">' + (pay ? 'Signed in as ' + esc(email || (ME && ME.email) || '') + '. As soon as ' + esc(ACC.name) + ' is paid with this email, it opens here by itself.' : 'One Djinja-C account works in every Djinja-C app. The sample works without one.') + '</p>' +
+    (pay ? '<a id="accBuy" href="' + esc(ACC.buy) + '" target="_blank" rel="noopener" style="' + B + 'display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--gr);border:1px solid var(--gr);color:var(--onacc)">Get ' + esc(ACC.name) + '</a><button id="accCheck" style="' + B + 'background:transparent;border:1px solid var(--line);color:var(--ink)">I have paid: check again</button><button id="accOther" style="' + B + 'background:transparent;border:1px solid var(--line);color:var(--ink)">Use another account</button>'
+         : '<button id="accGo" style="' + B + 'background:var(--gr);border:1px solid var(--gr);color:var(--onacc)">Continue with your Djinja-C account</button>') +
+    '<button id="accNo" style="' + B + 'background:transparent;border:0;color:var(--mute)">Not now</button></div>';
+  document.body.appendChild(d);
+  var on = function(id, f){ var e = document.getElementById(id); if (e) e.addEventListener('click', f); };
+  on('accGo', accSignIn); on('accNo', function(){ d.remove(); });
+  on('accOther', function(){ accSet(null); accSignIn(); });
+  on('accCheck', function(){ accLoad().then(function(){ if (accPaid()){ d.remove(); toast(ACC.name + ' is on your account. Carry on.'); } else toast('Not paid yet on ' + ((ME && ME.email) || 'this account') + '.'); }); });
 }
+function api(path, body){
+  return accToken().then(function(t){
+    var h = {'content-type':'application/json'}; if (t) h.authorization = 'Bearer ' + t;
+    return fetch('api/' + path, { method:'POST', headers: h, body: JSON.stringify(body) })
+      .then(function(r){ return r.json().catch(function(){ return { error:'The server did not answer.' }; }).then(function(j){ if (!r.ok && !j.error) j.error = 'Error ' + r.status; if (j.need) accGate(j.need, j.email); return j; }); });
+  }).catch(function(){ return { error:'No connection.' }; });
+}
+accLoad();
 function brandFor(){ var b = {}; Object.keys(S.biz.facts || {}).forEach(function(k){ if (k !== 'photos') b[k] = S.biz.facts[k].value; }); Object.keys(S.biz.profile || {}).forEach(function(k){ b[k] = S.biz.profile[k].value; }); return b; }
 function addPieces(list){
   var used = (S.pieces || []).map(function(p){ return p.photo; }).filter(Boolean);
@@ -739,6 +787,8 @@ document.addEventListener('click', function(e){
   else if (a === 'edit' && p){ p.editing = true; go(view); }
   else if (a === 'saveEdit' && p){ var ta = document.querySelector('[data-edit="' + p.id + '"]'); p.caption = noDash(ta.value); p.editing = false; save(); go(view); }
   else if (a === 'copy' && p){ copy(p.caption, 'Copied'); }
+  else if (a === 'accIn'){ accSignIn(); }
+  else if (a === 'accOut'){ accSignOut(); closeSheet(); toast('Signed out'); }
   else if (a === 'focus'){ S.focus = !S.focus; S.focusDone = 0; save(); closeSheet(); go('today'); }
   else if (a === 'sheet'){ openSheet(); }
   else if (a === 'pickNet'){ readDraft(); draft().channel = b.dataset.n; save(); rerender(); if (!connState(netOf(b.dataset.n)).cls) openConnect(b.dataset.n); }

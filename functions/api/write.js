@@ -1,6 +1,6 @@
 // POST /api/write {brand, kind, note?, review?} -> pieces ready to approve.
 // kind 'compose' {network, type, field, current, note, image|imageUrl|seen, alt?} -> one post for the composer.
-import { json, ask, firstJson, clean, RULES, see, imageBytes } from './_lib.js';
+import { json, ask, firstJson, clean, RULES, see, imageBytes, member, refuse } from './_lib.js';
 
 // Every shape below is valid JSON with quoted strings: a model copies the shape it is shown.
 const KINDS = {
@@ -14,6 +14,7 @@ const KINDS = {
 };
 
 export async function onRequestPost({ request, env }) {
+  const who = await member(request, env, '2dops', '2Dops'); if (!who.ok) return refuse(who);
   let b = {};
   try { b = await request.json(); } catch { /* empty */ }
   if (b.kind === 'compose') return compose(b, env);

@@ -1,5 +1,5 @@
 // POST /api/publish {k, net, page, caption, image} -> posts the finished ad straight to a connected Facebook Page or Instagram account.
-import { json, unseal, getJ, postJ, GRAPH } from './_lib.js';
+import { json, unseal, getJ, postJ, GRAPH, member, refuse } from './_lib.js';
 
 const why = (r) => (r && r.error && r.error.message ? 'Facebook: ' + String(r.error.message).slice(0, 160) : 'Facebook did not answer. Try again.');
 function photo(page, bytes, caption, published) {
@@ -13,6 +13,7 @@ function photo(page, bytes, caption, published) {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function onRequestPost({ request, env }) {
+  const who = await member(request, env, '2dops', '2Dops'); if (!who.ok) return refuse(who);
   let b = {};
   try { b = await request.json(); } catch { /* empty */ }
   const s = await unseal(env, b.k || '');
