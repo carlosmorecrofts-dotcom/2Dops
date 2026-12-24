@@ -1,6 +1,6 @@
 // POST /api/write {brand, kind, note?, review?} -> pieces ready to approve.
 // kind 'compose' {network, type, field, current, note, image|imageUrl|seen, alt?} -> one post for the composer.
-import { json, ask, firstJson, clean, RULES, see, imageBytes, member, refuse } from './_lib.js';
+import { json, ask, firstJson, clean, RULES, see, imageBytes, member, refuse, count, CREDITS } from './_lib.js';
 
 // Every shape below is valid JSON with quoted strings: a model copies the shape it is shown.
 const KINDS = {
@@ -13,11 +13,12 @@ const KINDS = {
   reply: 'Write a reply to the customer review given, in the business tone, 1 to 3 sentences, thanking them by first name when the review gives one, answering any complaint calmly without promising anything not in the facts. Shape: {"pieces":[{"channel":"Review reply","caption":"..."}]}'
 };
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(ctx) {
+  const { request, env } = ctx;
   const who = await member(request, env, '2dops', '2Dops'); if (!who.ok) return refuse(who);
   let b = {};
   try { b = await request.json(); } catch { /* empty */ }
-  if (b.kind === 'compose') return compose(b, env);
+  if (b.kind === 'compose') return compose(b, env, (n) => count(ctx, who, n));
   const task = KINDS[b.kind];
   if (!task) return json({ error: 'Unknown kind.' }, 400);
   const text = await ask(env,
@@ -28,6 +29,7 @@ export async function onRequestPost({ request, env }) {
   const out = firstJson(text);
   const pieces = ((out && out.pieces) || []).filter((p) => p && p.caption).map((p) => ({ channel: clean(p.channel || 'Instagram'), subject: p.subject ? clean(p.subject) : undefined, headline: p.headline ? clean(p.headline).replace(/[.]+$/, "").slice(0, 48) : undefined, caption: clean(p.caption) }));
   if (!pieces.length) return json({ error: 'Nothing came back. Try again.' }, 502);
+  count(ctx, who, CREDITS.write);
   return json({ pieces });
 }
 
@@ -55,7 +57,7 @@ const TYPES = {
   news: 'News from the business. Do not invent news: if the note gives none, write [YOUR NEWS].',
   ad: 'A paid ad: one clear benefit and one clear call to action (visit, order, call or book).'
 };
-async function compose(b, env) {
+async function compose(b, env, spent) {
   const net = NETWORKS[b.network] || NETWORKS.instagram, type = TYPES[b.type] || TYPES.product;
   const field = b.field === 'headline' || b.field === 'caption' ? b.field : 'both', cur = b.current || {};
   let seen = b.seen ? clean(String(b.seen)).slice(0, 400) : '', seenBy = '';
@@ -75,5 +77,6 @@ async function compose(b, env) {
   // The model sometimes breaks lines inside a JSON string: read it as one line.
   const o = firstJson(text) || firstJson(String(text).replace(/\r?\n+/g, ' ')) || {}, p = (o.pieces && o.pieces[0]) || o;
   if (!p.caption && !p.headline) return json(Object.assign({ error: 'Nothing came back. Try again.' }, b.debug ? { raw: String(text).slice(0, 600) } : {}), 502);
+  spent(CREDITS.write + (seenBy ? CREDITS.look : 0));
   return json({ pieces: [{ channel: net[0], headline: p.headline ? clean(p.headline).replace(/[.]+$/, '').slice(0, 48) : '', caption: clean(p.caption || '') }], seen, seenBy });
 }

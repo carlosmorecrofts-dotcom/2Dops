@@ -1,5 +1,5 @@
 // POST /api/gather {link} -> the business's brand profile, every fact with its source.
-import { json, kindOf, readWebsite, readPlace, ask, firstJson, clean, tidyFacts, RULES, member, refuse } from './_lib.js';
+import { json, kindOf, readWebsite, readPlace, ask, firstJson, clean, tidyFacts, RULES, member, refuse, count, CREDITS } from './_lib.js';
 
 async function fetchHtml(url) {
   const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; 2Dops by Djinja-C)', accept: 'text/html' }, redirect: 'follow' });
@@ -7,7 +7,8 @@ async function fetchHtml(url) {
   return (await r.text()).slice(0, 400000);
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(ctx) {
+  const { request, env } = ctx;
   const who = await member(request, env, '2dops', '2Dops'); if (!who.ok) return refuse(who);
   let link = '';
   try { link = String((await request.json()).link || '').trim(); } catch { /* empty */ }
@@ -56,5 +57,6 @@ export async function onRequestPost({ request, env }) {
   } else if (env.AI) {
     steps.push('The brand profile could not be written this time. Press Learn again.');
   }
+  count(ctx, who, k.kind === 'maps' ? CREDITS.learnMaps : CREDITS.learn);
   return json({ link: k.url, kind: k.kind, placeId, facts, profile: profile || {}, reviews, steps });
 }

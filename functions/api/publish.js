@@ -13,7 +13,7 @@ function photo(page, bytes, caption, published) {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function onRequestPost({ request, env }) {
-  const who = await member(request, env, '2dops', '2Dops'); if (!who.ok) return refuse(who);
+  const who = await member(request, env, '2dops', '2Dops', true); if (!who.ok) return refuse(who);
   let b = {};
   try { b = await request.json(); } catch { /* empty */ }
   const s = await unseal(env, b.k || '');

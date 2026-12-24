@@ -202,23 +202,35 @@ export async function postJ(u, form) { try { const r = await fetch(u, { method: 
 
 
 // ---- The Djinja-C account (2026-12-24) ----
-// People sign in once at djinja-c.com (auth.html) and every app sends that login as "Authorization: Bearer <token>".
-// djinja-c.com/api/account/me says who it is and which apps the email has paid for (the Stripe webhook writes that).
-// ACCESS = "paid" (a Pages variable) turns the lock on: then only a paid account gets the AI work done.
-// Until then the check still runs, so the app knows who is signed in, but nobody is turned away.
-export const ACCOUNT_ME = 'https://djinja-c.com/api/account/me';
-export async function member(request, env, app, name) {
+// One payment, one plan, every app: people sign in once at djinja-c.com (auth.html) and every app sends that login
+// as "Authorization: Bearer <token>". djinja-c.com/api/account/use says who it is, whether their plan opens this
+// app, and how many of the month's AI credits are left (one pot for all the apps).
+// ACCESS = "paid" (a Pages variable) turns the lock on: then only an account whose plan opens the app gets the work
+// done. Until then nobody is turned away; the work of someone who has a plan is counted either way.
+export const ACCOUNT_USE = 'https://djinja-c.com/api/account/use';
+// What a job costs, in AI credits. One credit is one US cent of AI and map data at most.
+export const CREDITS = { write: 1, look: 1, learn: 1, learnMaps: 5, site: 1, siteMaps: 8, search: 10 };
+function account(env, auth, body) {
+  return (env.accountFetch || fetch)(ACCOUNT_USE, { method: 'POST', headers: { authorization: auth, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+}
+// free: this job spends no credits, so it goes on when they are used up.
+export async function member(request, env, app, name, free) {
   const lock = String(env.ACCESS || '').toLowerCase() === 'paid';
   const auth = request.headers.get('authorization') || '';
   const signin = { status: 401, need: 'signin', error: 'Sign in with your Djinja-C account to use ' + name + '.' };
   if (!/^Bearer\s+[\w.-]{20,4000}$/.test(auth)) return lock ? signin : { ok: true };
   let who = null;
-  try {
-    const r = await (env.accountFetch || fetch)(ACCOUNT_ME, { headers: { authorization: auth } });
-    who = r.ok ? await r.json() : null;
-  } catch { who = null; }
+  try { who = await (await account(env, auth, { app })).json(); } catch { who = null; }
   if (!who || !who.email) return lock ? signin : { ok: true };
-  if (who.apps && who.apps[app]) return { ok: true, email: who.email, until: who.apps[app].until || null };
-  return lock ? { status: 402, need: 'pay', email: who.email, error: name + ' is not on the Djinja-C account ' + who.email + ' yet.' } : { ok: true, email: who.email };
+  if (who.ok || (free && who.need === 'more')) return { ok: true, email: who.email, plan: who.plan, until: who.until || null, count: { auth, app } };
+  if (!lock) return { ok: true, email: who.email };
+  if (who.need === 'more') return { status: 429, need: 'more', email: who.email, ai: who.ai, error: 'The AI credits of this month are used up.' };
+  return { status: 402, need: 'pay', email: who.email, plan: who.plan, error: name + ' is not in the plan of ' + who.email + ' yet.' };
 }
-export function refuse(m) { return json({ error: m.error, need: m.need, email: m.email }, m.status); }
+export function refuse(m) { return json({ error: m.error, need: m.need, email: m.email, plan: m.plan, ai: m.ai }, m.status); }
+// The job is done: count its credits, after the answer has gone. A job that failed never gets here.
+export function count(ctx, who, n) {
+  if (!who.count || !n) return;
+  const p = account(ctx.env, who.count.auth, { app: who.count.app, n }).catch((e) => console.log('credits not counted', String((e && e.message) || e)));
+  if (ctx.waitUntil) ctx.waitUntil(p);
+}

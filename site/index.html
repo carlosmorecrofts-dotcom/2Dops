@@ -458,7 +458,7 @@ function openSheet(){
   d.innerHTML = '<div class="veil" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Your business">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>' + esc(fact('name')) + '</h2><button data-act="closeSheet">Close</button></div>' +
     '<span class="mono">LOOK</span><div class="seg"><button data-act="theme" data-t="light" class="' + (light() ? 'on' : '') + '">Light</button><button data-act="theme" data-t="dark" class="' + (light() ? '' : 'on') + '">Dark</button><button data-act="focus" class="' + (S.focus ? 'on' : '') + '">One at a time</button></div>' +
-    '<span class="mono">DJINJA-C ACCOUNT</span><div class="net"><div class="nm"><b>' + (ME ? esc(ME.email) : 'Not signed in') + '</b><span class="' + (accPaid() ? 'ok' : '') + '">' + (ME ? (accPaid() ? '2Dops is on this account' : '2Dops is not on this account yet') : 'Sign in to use your own business') + '</span></div><button data-act="' + (ME ? 'accOut' : 'accIn') + '">' + (ME ? 'Sign out' : 'Sign in') + '</button></div>' +
+    '<span class="mono">DJINJA-C ACCOUNT</span><div class="net"><div class="nm"><b>' + (ME ? esc(ME.email) : 'Not signed in') + '</b><span class="' + (accPaid() ? 'ok' : '') + '">' + (ME ? accPlan() : 'Sign in to use your own business') + '</span></div><button data-act="' + (ME ? 'accOut' : 'accIn') + '">' + (ME ? 'Sign out' : 'Sign in') + '</button></div>' +
     '<span class="mono">ACCOUNTS</span><div>' + rows + '</div>' +
     '<p class="mono" style="line-height:1.5;letter-spacing:.2px">Every approved post opens the linked account, with the words copied. Posting by itself switches on as Meta, Google and TikTok approve 2Dops.</p>' +
     (deferred ? '<button data-act="install">Install 2Dops</button>' : '') +
@@ -714,19 +714,25 @@ function accLoad(){ return accToken().then(function(t){ if (!t){ ME = null; accS
   return fetch(ACC.me, { headers:{ authorization:'Bearer ' + t } }).then(function(r){ if (r.status === 401) accSet(null); return r.ok ? r.json() : null; })
     .then(function(j){ ME = j; accShow(); return j; }).catch(function(){ return null; }); }); }
 function accPaid(){ return !!(ME && ME.apps && ME.apps[ACC.app]); }
+var PLANS = { pro:'Pro', studio:'Studio', enterprise:'Enterprise' };
+// "Studio plan, 1,986 AI credits left this month": what this account has here.
+function accPlan(){ if (!accPaid()) return ACC.name + ' comes with the Studio plan'; var a = ME.ai, p = PLANS[ME.plan];
+  return (p ? p + ' plan' : ACC.name + ' is on this account') + (a ? ', ' + a.left.toLocaleString('en-GB') + ' AI credits left this month' : ''); }
 function accLabel(){ return ME ? ME.email : 'Sign in'; }
-function accShow(){ var b = document.getElementById('accBtn'); if (b) b.textContent = accLabel(); }
+function accShow(){ var b = document.getElementById('accBtn'); if (b){ b.textContent = accLabel(); b.title = ME ? accPlan() : ''; } }
 // The server said this account must sign in (401) or pay (402): one calm card, never a dead end.
-function accGate(need, email){
+function accGate(need, email, ai){
   var old = document.getElementById('accGate'); if (old) old.remove();
   var d = document.createElement('div'); d.id = 'accGate';
   d.setAttribute('style', 'position:fixed;inset:0;z-index:60;background:rgba(3,6,13,.55);display:flex;align-items:center;justify-content:center;padding:20px');
-  var pay = need === 'pay', B = 'height:44px;padding:0 16px;border-radius:12px;font:600 14px Inter,sans-serif;cursor:pointer;width:100%;margin-top:8px;';
+  var B = 'height:44px;padding:0 16px;border-radius:12px;font:600 14px Inter,sans-serif;cursor:pointer;width:100%;margin-top:8px;';
+  var MAIN = B + 'display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--gr);border:1px solid var(--gr);color:var(--onacc)', LINE = B + 'background:transparent;border:1px solid var(--line);color:var(--ink)';
+  var mail = esc(email || (ME && ME.email) || ''), app = esc(ACC.name), plans = '<a id="accBuy" href="' + esc(ACC.buy) + '" target="_blank" rel="noopener" style="' + MAIN + '">See the plans</a>';
+  var say = need === 'pay' ? [app + ' comes with the Studio plan', 'One payment opens every Djinja-C app. Signed in as ' + mail + '. As soon as the plan is paid with this email, ' + app + ' opens here by itself.', plans + '<button id="accCheck" style="' + LINE + '">I have paid: check again</button><button id="accOther" style="' + LINE + '">Use another account</button>']
+    : need === 'more' ? ['This month\'s AI credits are used up', 'You have used ' + (ai ? ai.used.toLocaleString('en-GB') : 'all your') + ' credits across your Djinja-C apps. They come back on ' + (ai ? new Date(ai.resets + 'T12:00:00').toLocaleDateString('en-GB', { day:'numeric', month:'long' }) : 'the first of the month') + ', or a higher plan gives you more now. Everything you made is still here.', plans]
+    : ['Sign in to use ' + app, 'One Djinja-C account works in every Djinja-C app. The sample works without one.', '<button id="accGo" style="' + MAIN + '">Continue with your Djinja-C account</button>'];
   d.innerHTML = '<div role="dialog" aria-label="Djinja-C account" style="max-width:380px;width:100%;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px">' +
-    '<b style="font-size:17px">' + (pay ? esc(ACC.name) + ' is not on your account yet' : 'Sign in to use ' + esc(ACC.name)) + '</b>' +
-    '<p style="color:var(--mute);font-size:14px;margin:8px 0 6px">' + (pay ? 'Signed in as ' + esc(email || (ME && ME.email) || '') + '. As soon as ' + esc(ACC.name) + ' is paid with this email, it opens here by itself.' : 'One Djinja-C account works in every Djinja-C app. The sample works without one.') + '</p>' +
-    (pay ? '<a id="accBuy" href="' + esc(ACC.buy) + '" target="_blank" rel="noopener" style="' + B + 'display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--gr);border:1px solid var(--gr);color:var(--onacc)">Get ' + esc(ACC.name) + '</a><button id="accCheck" style="' + B + 'background:transparent;border:1px solid var(--line);color:var(--ink)">I have paid: check again</button><button id="accOther" style="' + B + 'background:transparent;border:1px solid var(--line);color:var(--ink)">Use another account</button>'
-         : '<button id="accGo" style="' + B + 'background:var(--gr);border:1px solid var(--gr);color:var(--onacc)">Continue with your Djinja-C account</button>') +
+    '<b style="font-size:17px">' + say[0] + '</b><p style="color:var(--mute);font-size:14px;margin:8px 0 6px">' + say[1] + '</p>' + say[2] +
     '<button id="accNo" style="' + B + 'background:transparent;border:0;color:var(--mute)">Not now</button></div>';
   document.body.appendChild(d);
   var on = function(id, f){ var e = document.getElementById(id); if (e) e.addEventListener('click', f); };
@@ -738,7 +744,7 @@ function api(path, body){
   return accToken().then(function(t){
     var h = {'content-type':'application/json'}; if (t) h.authorization = 'Bearer ' + t;
     return fetch('api/' + path, { method:'POST', headers: h, body: JSON.stringify(body) })
-      .then(function(r){ return r.json().catch(function(){ return { error:'The server did not answer.' }; }).then(function(j){ if (!r.ok && !j.error) j.error = 'Error ' + r.status; if (j.need) accGate(j.need, j.email); return j; }); });
+      .then(function(r){ return r.json().catch(function(){ return { error:'The server did not answer.' }; }).then(function(j){ if (!r.ok && !j.error) j.error = 'Error ' + r.status; if (j.need) accGate(j.need, j.email, j.ai); return j; }); });
   }).catch(function(){ return { error:'No connection.' }; });
 }
 accLoad();

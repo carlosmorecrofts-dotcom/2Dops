@@ -184,20 +184,29 @@ check('tabs in order: Today, Create, Calendar, Reviews, Brand (Carlos 2026-12-12
 
 // The Djinja-C account (2026-12-24): sign in once, pay, and the app is yours.
 {
-  const { member } = await import('../functions/api/_lib.js');
+  const { member, count, refuse } = await import('../functions/api/_lib.js');
   const R = (auth) => new Request('https://x/api/x', { method: 'POST', headers: auth ? { authorization: auth } : {} });
   const TOK = 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjF9.signaturepart';
-  const acc = (j, status = 200) => async (url, o) => { if (url !== 'https://djinja-c.com/api/account/me' || o.headers.authorization !== TOK) throw new Error('wrong call'); return new Response(JSON.stringify(j), { status }); };
-  check('account: until the lock is on, nobody is turned away (signed in or not)', (await member(R(), {}, '2dops', '2Dops')).ok && (await member(R(TOK), { accountFetch: acc({ email: 'a@b.co', apps: {} }) }, '2dops', '2Dops')).ok);
+  const acc = (j, status = 200) => async (url, o) => { if (url !== 'https://djinja-c.com/api/account/use' || o.method !== 'POST' || JSON.parse(o.body).app !== '2dops' || o.headers.authorization !== TOK) throw new Error('wrong call'); return new Response(JSON.stringify(j), { status }); };
+  check('account: until the lock is on, nobody is turned away (signed in or not)', (await member(R(), {}, '2dops', '2Dops')).ok && (await member(R(TOK), { accountFetch: acc({ ok: false, need: 'pay', email: 'a@b.co' }, 402) }, '2dops', '2Dops')).ok);
   const off = await member(R(), { ACCESS: 'paid' }, '2dops', '2Dops');
   check('account: with the lock on, no login means "sign in" (401)', off.status === 401 && off.need === 'signin');
-  const no = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc({ email: 'a@b.co', apps: { other: {} } }) }, '2dops', '2Dops');
+  const no = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc({ ok: false, need: 'pay', email: 'a@b.co', plan: 'pro' }, 402) }, '2dops', '2Dops');
   check('account: signed in but not paid means "get the app" (402), with the email', no.status === 402 && no.need === 'pay' && no.email === 'a@b.co');
-  const yes = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc({ email: 'a@b.co', apps: { '2dops': { until: '2027-02-01' } } }) }, '2dops', '2Dops');
+  const yes = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc({ ok: true, email: 'a@b.co', plan: 'studio', until: '2027-02-01', ai: { left: 5 } }) }, '2dops', '2Dops');
   check('account: paid means in', yes.ok && yes.email === 'a@b.co');
   const bad = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc({ error: 'Please sign in' }, 401) }, '2dops', '2Dops');
   check('account: an old login means "sign in" again', bad.status === 401);
-  check('account: the app sends the login with every call and shows the sign-in or pay card', html.includes("h.authorization = 'Bearer ' + t") && html.includes('function accGate(need, email)') && html.includes('djinja-c.com/auth.html?return=') && html.includes('id="accBtn"'));
+  check('account: the app sends the login with every call and shows the sign-in or pay card', html.includes("h.authorization = 'Bearer ' + t") && html.includes('function accGate(need, email, ai)') && html.includes('djinja-c.com/auth.html?return=') && html.includes('id="accBtn"'));
+  const gone = { ok: false, need: 'more', email: 'a@b.co', plan: 'studio', ai: { used: 2000, left: 0, resets: '2027-01-01' } };
+  const more = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc(gone, 429) }, '2dops', '2Dops');
+  check('credits: used up means "more" (429), with the day they come back', more.status === 429 && more.need === 'more' && (await refuse(more).json()).ai.resets === '2027-01-01');
+  check('credits: a job that spends none goes on', (await member(R(TOK), { ACCESS: 'paid', accountFetch: acc(gone, 429) }, '2dops', '2Dops', true)).ok);
+  const sent = [], wait = [];
+  count({ env: { accountFetch: async (u, o) => { sent.push(JSON.parse(o.body)); return new Response('{}'); } }, waitUntil: (p) => wait.push(p) }, yes, 5);
+  count({ env: {} }, { ok: true }, 5); await Promise.all(wait);
+  check('credits: counted once, on the signed-in account only', sent.length === 1 && sent[0].app === '2dops' && sent[0].n === 5 && wait.length === 1);
+  check('credits: every job that spends AI or map data is counted', ['gather', 'write'].every((f) => /count\(ctx, who, /.test(read('functions/api/' + f + '.js'))));
   check('account: the login never stays in the address bar', html.includes("history.replaceState(null, '', location.pathname + location.search); })(); // the token never stays"));
   check('account: the paid calls check it', ['gather', 'write', 'publish'].every((f) => f === 'FILES' || read('functions/api/' + f + '.js').includes("await member(request, env, '2dops'")));
 }
