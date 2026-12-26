@@ -10,7 +10,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 let fails = 0;
 const check = (name, ok) => { console.log((ok ? '  PASS  ' : '  FAIL  ') + name); if (!ok) fails++; };
-const html = read('site/index.html');
+const html = read('site/index.html'), look = read('site/assets/djinja-visuals.css'), shared = read('site/assets/djinja-app.js');
 
 console.log('== the start is one link ==');
 const onboard = html.slice(html.indexOf('id="vOnboard"'), html.indexOf('id="vLearn"'));
@@ -64,14 +64,17 @@ console.log('\n== installable, on brand, calm ==');
 const man = JSON.parse(read('site/manifest.webmanifest'));
 check('manifest: standalone with 256 and 512 icons that exist', man.display === 'standalone' && man.icons.every((i) => fs.existsSync(path.join(ROOT, 'site', i.src))));
 check('a separate maskable icon, so phones cropping to a circle keep the hexagon whole', man.icons.some((i) => i.purpose === 'maskable') && man.icons.filter((i) => i.purpose === 'maskable').every((i) => i.src !== 'assets/icon_512.png'));
-check('the 2Dops logo (concept 1, chosen 2026-12-09) is in the start header and on the start screen; inside the app the header is the canvas wordmark', (html.match(/class="logo" href="\.\/"><img src="\.\/assets\/icon_128\.png"/g) || []).length === 1 && html.includes('<span class="wm"><b>2</b>DOPS</span>') && html.includes('class="hero-logo" src="./assets/icon_512.png"'));
+check('the 2Dops logo (concept 1, chosen 2026-12-09) is in the shared bar, on the start and on the door; inside the app the header is the canvas wordmark', html.includes("logo: './assets/logo.png'") && (onboard.match(/src="\.\/assets\/logo\.png"/g) || []).length === 1 && html.includes('<b>2</b>DOPS') && fs.existsSync(path.join(ROOT, 'site/assets/logo.png')));
 check('the logo master is kept in brand/', fs.existsSync(path.join(ROOT, 'brand/2dops-logo-720.png')));
 const sw = read('site/sw.js');
 check('every icon the worker keeps exists', [...sw.matchAll(/'\.\/(assets\/[^']+)'/g)].every((m) => fs.existsSync(path.join(ROOT, 'site', m[1]))));
 check('the worker never caches /api/', sw.includes("indexOf('/api/') >= 0) return"));
-check('an Install button', html.includes('beforeinstallprompt') && html.includes('id="installBtn"'));
-check('brand colours green, orange, blue', html.includes('--gr:#00ffaa') && html.includes('--or:#ff9a3c') && html.includes('--cy:#00c8ff'));
-check('opens on look A, Night glass Good morning (Carlos 2026-12-12): dark unless chosen light in 2Dops', html.includes("localStorage.getItem('dops_theme')==='light'") && !html.includes("getItem('djinja_theme')"));
+check('an Install button: in the shared menu, and in the sheet inside the app', shared.includes('beforeinstallprompt') && shared.includes("'Install this app'") && html.includes('DjinjaApp.canInstall()') && html.includes('DjinjaApp.install()'));
+check('brand colours green, orange, blue', html.includes('--o-gr:#00ffaa') && html.includes('--o-or:#ff9a3c') && html.includes('--o-cy:#00c8ff') && look.includes('--gr:#00ffaa'));
+check('opens on look A, Night glass Good morning (Carlos 2026-12-12): dark unless chosen light in 2Dops', html.includes('data-theme-key="dops_theme" data-theme-default="dark"') && shared.includes("html.getAttribute('data-theme-key') || 'djinja_theme'") && !html.includes("getItem('djinja_theme')"));
+check('the approved screens stay the canvas: the shared bar and picture step aside, and none of its colours carry a shared name', html.includes('html:not(.dj-locked) body.in-app > .dj-appbar,html:not(.dj-locked) body.in-app > .dj-pic') && !/var\(--(?!o-)/.test(html.slice(html.indexOf('/* ---- Today, exactly as the canvas'), html.indexOf('</style>'))) && !/var\(--(?!o-)/.test(html.slice(html.indexOf('</style>'))));
+check('the shared look, bar, menu and sign-in of every Djinja-C app', /assets\/djinja-visuals\.css\?v=\w+/.test(html) && /assets\/djinja-app\.js\?v=\w+/.test(html) && html.includes('DjinjaApp.start({'));
+check('the worker removes only its own old copies: djinja-c.com is shared with the other apps', sw.includes('/^dops-shell-/.test(k) && k !== VERSION'));
 check('Orbitron, Inter and DM Mono loaded', /family=Orbitron.*family=Inter.*family=DM\+Mono/.test(html));
 check('nothing blinks: no infinite animation', !/infinite/.test(html));
 check('Focus view exists (look C)', html.includes("data-act=\"focus\"") || html.includes("data-act=\\\"focus\\\"") || html.includes("'focus'"));
@@ -197,7 +200,8 @@ check('tabs in order: Today, Create, Calendar, Reviews, Brand (Carlos 2026-12-12
   check('account: paid means in', yes.ok && yes.email === 'a@b.co');
   const bad = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc({ error: 'Please sign in' }, 401) }, '2dops', '2Dops');
   check('account: an old login means "sign in" again', bad.status === 401);
-  check('account: the app sends the login with every call and shows the sign-in or pay card', html.includes("h.authorization = 'Bearer ' + t") && html.includes('function accGate(need, email, ai)') && html.includes('djinja-c.com/auth.html?return=') && html.includes('id="accBtn"'));
+  check('account: 2Dops opens for a member whose plan has it; every call carries the sign-in, and what is missing has a card of its own', html.includes('<html lang="en" data-dj-gate') && /app: '2dops'[^\n]*gate: 'plan'/.test(html) && html.includes("h.authorization = 'Bearer ' + t") && html.includes('if (j.need) DjinjaApp.need(j.need, j)') && !/accGate|supabase/.test(html));
+  check('account: without the plan the sample still opens, marked as a sample', html.includes("sample: { text: 'See it with a sample caf\u00e9', run: sample }"));
   const gone = { ok: false, need: 'more', email: 'a@b.co', plan: 'studio', ai: { used: 2000, left: 0, resets: '2027-01-01' } };
   const more = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc(gone, 429) }, '2dops', '2Dops');
   check('credits: used up means "more" (429), with the day they come back', more.status === 429 && more.need === 'more' && (await refuse(more).json()).ai.resets === '2027-01-01');
@@ -207,7 +211,8 @@ check('tabs in order: Today, Create, Calendar, Reviews, Brand (Carlos 2026-12-12
   count({ env: {} }, { ok: true }, 5); await Promise.all(wait);
   check('credits: counted once, on the signed-in account only', sent.length === 1 && sent[0].app === '2dops' && sent[0].n === 5 && wait.length === 1);
   check('credits: every job that spends AI or map data is counted', ['gather', 'write'].every((f) => /count\(ctx, who, /.test(read('functions/api/' + f + '.js'))));
-  check('account: the login never stays in the address bar', html.includes("history.replaceState(null, '', location.pathname + location.search); })(); // the token never stays"));
+  check('account: the login never stays in the address bar', shared.includes("history.replaceState(null, '', location.pathname + location.search);"));
+  check('account: signing out takes the Facebook connection with it, so the next person here cannot post to that Page', html.includes('if (S.conn){ delete S.conn; save(); } DjinjaAccount.signOut();'));
   check('account: the paid calls check it', ['gather', 'write', 'publish'].every((f) => f === 'FILES' || read('functions/api/' + f + '.js').includes("await member(request, env, '2dops'")));
 }
 

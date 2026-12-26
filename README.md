@@ -68,3 +68,24 @@ Deploy: the Cloudflare token from `..\Djinja\.env`, account `4dec8ba51b5773b42b3
 - Post: the finished ad is drawn at the network size (Instagram 1080 x 1350 and so on) as a JPEG. Phones get the share menu with the picture; computers download it, copy the caption and open the network.
 - Straight posting: Facebook Page and Instagram through /api/connect/meta and /api/publish. Off until the Meta app exists: Pages secrets META_APP_ID, META_APP_SECRET (SEAL_KEY is set; copy in Djinja\.env as DOPS_SEAL_KEY). Redirect address https://2dops.pages.dev/api/connect/meta
 - /api/img fetches website photos so the ad canvas can draw them.
+
+## The look and the sign-in (2026-12-26)
+
+- The start, the learning screen, the bar, the menu and the sign-in are the shared ones of every Djinja-C app. The files
+  `site/assets/djinja-visuals.css`, `djinja-app.js`, `app-hex.jpg` and `logo.png` are copies: change them in
+  `djinja-c-intelligence/design-convention/` and run `node convention.mjs sync` there. That folder's README is the
+  place to start.
+- Today and the other screens inside the app are the canvas Carlos approved and were not changed: 27 pictures (all
+  views, light, dark, one at a time, phone and wide) are the same to the pixel before and after. There the shared bar
+  and picture step aside (`body.in-app`). The app's own colours are called `--o-...`, because the shared look uses some
+  of the same words for other things.
+- 2Dops keeps its own light or dark choice (`dops_theme`) and opens dark: `data-theme-key` and `data-theme-default` on
+  `<html>`.
+- The app opens for a member whose plan has it (Studio). Not signed in, or without the plan, one card says what to do;
+  without the plan the sample café still opens. The sign-in happens on djinja-c.com and comes back here.
+- Signing out also forgets the Facebook connection of this browser. The work itself is still saved in the browser, not
+  in the account.
+- The server's own lock is still the Pages variable `ACCESS=paid`: it is turned on last, when the page with the
+  sign-in is live.
+- After changing a file in `site/`, raise `VERSION` in `site/sw.js`. The worker removes only its own old copies: the
+  other apps on djinja-c.com keep theirs in the same place.
