@@ -67,7 +67,8 @@
   // an app with a door shows nothing before it knows who is there: <html data-dj-gate>
   if (html.hasAttribute('data-dj-gate') && !last()) html.classList.add('dj-locked');
 
-  // ---- Words: this file's own, in the languages of the site. A page's text is translated by the page.
+  // ---- Words: this file's own, in the languages of the site. A page's text is translated by the page, and an app with
+  // more languages answers for this file's words too: window.djinjaI18n = { t: function (english) { ... } }
   var LANG = ['pt', 'es', 'fr', 'de', 'it'], WORDS = {
     'Menu': ['Menu', 'Menú', 'Menu', 'Menü', 'Menu'],
     'View': ['Ver', 'Ver', 'Affichage', 'Ansicht', 'Vista'],
@@ -111,7 +112,7 @@
   };
   function lang() { return (html.lang || 'en').slice(0, 2); }
   function say(text, v) {
-    var i = LANG.indexOf(lang()), w = WORDS[text], s = w ? (i < 0 ? text : w[i]) : root.djinjaI18n && root.djinjaI18n.t ? root.djinjaI18n.t(text) : text;
+    var i = LANG.indexOf(lang()), w = i < 0 ? null : WORDS[text], s = w ? w[i] : lang() !== 'en' && root.djinjaI18n && root.djinjaI18n.t ? root.djinjaI18n.t(text) : text;
     return v ? s.replace(/\{(\w+)\}/g, function (all, k) { return v[k] == null ? all : v[k]; }) : s;
   }
 
@@ -222,7 +223,7 @@
     if (who) {
       b = el('a', 'dj-me'); b.href = SITE + '/account.html'; b.appendChild(el('span', 'av ' + (who.plan || ''), (who.name || who.email || '?').charAt(0).toUpperCase())); b.appendChild(el('span', 'nm', who.plan || 'Free'));
       b.title = who.email + (who.ai ? '\n' + say('{n} AI credits left this month', { n: who.ai.left.toLocaleString(lang()) }) : '');
-    } else if (opt.app) b = button('dj-me out', say('Sign in'), signIn);
+    } else if (opt.app && !sso()) b = button('dj-me out', say('Sign in'), signIn);   // not while the server is being asked who this is
     slot.replaceChildren(b || '');
   }
 

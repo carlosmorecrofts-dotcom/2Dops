@@ -389,7 +389,7 @@ html.dj-locked [data-dj-app]{display:none!important}
 .dj-gatecard p{margin:0 0 16px;color:var(--mu);font-size:15px;line-height:1.55}
 .dj-gatecard .dj-cap{width:100%;min-height:46px;margin-top:10px;padding:6px 16px;white-space:normal;text-decoration:none}
 .dj-gatecard .sm{margin:16px 0 0;color:var(--mute);font-size:13px}
-.dj-gatecard .sm a,.dj-a{color:var(--cy);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.dj-gatecard .sm a,.dj-a,.dj a.dj-a{color:var(--cy);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 /* forms inside a card */
 .dj-tabs{display:flex;margin:0 0 18px;border:1px solid var(--card-bd);border-radius:10px;overflow:hidden}
 .dj-tab{flex:1;padding:11px 8px;border:0;background:transparent;color:var(--mute);font:700 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
