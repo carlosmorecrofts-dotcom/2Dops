@@ -56,7 +56,7 @@
   function signIn(change) {
     var s = Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
     write('djinja_state', JSON.stringify({ s: s, at: Date.now() }));
-    location.href = SITE + '/auth.html?app=' + encodeURIComponent(opt.app || '2dsuite') + '&state=' + s + (change === true ? '&change=1' : '') + '&return=' + encodeURIComponent(home());
+    location.href = SITE + '/auth.html?app=' + encodeURIComponent(opt.app || '2dsuite') + '&state=' + s + (change === true ? '&change=1' : change === 'new' ? '&new=1' : '') + '&return=' + encodeURIComponent(home());
   }
   // signs out of this browser: the app's sign-in ends on the server, then djinja-c.com signs out too
   function signOut() {
@@ -284,7 +284,8 @@
     new MutationObserver(function () { closeMenu(); paintBar(); if (shown) door(shown[0], shown[1]); }).observe(html, { attributes: true, attributeFilter: ['lang'] });
     root.addEventListener('storage', function (e) { if (e.key === 'djinja_sso' && opt.app) check(); if (e.key === THEME) { paintTheme(); paintBar(); root.dispatchEvent(new Event('djinja-theme')); } });
     if (!opt.app) return Promise.resolve(null);
-    if (/[?&]signin\b/.test(location.search) && !sso()) { signIn(); return Promise.resolve(null); }   // sent here by the members area
+    var ask = /[?&]sign(in|up)\b/.exec(location.search);   // sent here by the members area, or by a page about the app
+    if (ask && !sso()) { signIn(ask[1] === 'up' && 'new'); return Promise.resolve(null); }
     if (last()) enter(last()); else if (!sso() && opt.gate) door('signin');
     return check();
   }
