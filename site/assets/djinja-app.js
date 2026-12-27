@@ -107,6 +107,7 @@
     '{n} AI credits left this month': ['{n} créditos de IA restantes este mês', '{n} créditos de IA restantes este mes', '{n} crédits IA restants ce mois-ci', 'Noch {n} KI-Credits diesen Monat', '{n} crediti AI rimasti questo mese'],
     'No internet': ['Sem internet', 'Sin internet', 'Pas d\'internet', 'Kein Internet', 'Nessuna connessione'],
     'djinja-c.com cannot be reached. Check your connection and try again.': ['Não é possível chegar a djinja-c.com. Verifique a ligação e tente de novo.', 'No se puede acceder a djinja-c.com. Comprueba la conexión e inténtalo de nuevo.', 'djinja-c.com est injoignable. Vérifiez votre connexion et réessayez.', 'djinja-c.com ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.', 'djinja-c.com non è raggiungibile. Controlla la connessione e riprova.'],
+    'Install': ['Instalar', 'Instalar', 'Installer', 'Installieren', 'Installa'],
     'Try again': ['Tentar de novo', 'Intentar de nuevo', 'Réessayer', 'Erneut versuchen', 'Riprova'],
     'Close': ['Fechar', 'Cerrar', 'Fermer', 'Schließen', 'Chiudi']
   };
@@ -134,10 +135,11 @@
 
   // ---- The bar and the menu
   var opt = {}, who = null, bar = null, box = null, gate = null, deferred = null;
-  root.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+  root.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; paintBar(); });
+  root.addEventListener('appinstalled', function () { deferred = null; paintBar(); });
   var iPhone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
   function install() {
-    if (deferred) { deferred.prompt(); deferred = null; } else toast(say('Tap Share, then Add to Home Screen.'));
+    if (deferred) { deferred.prompt(); deferred = null; paintBar(); } else toast(say('Tap Share, then Add to Home Screen.'));
   }
   function row(r) {
     var b = r.href ? el('a', 'dj-m-item') : button('dj-m-item', null, noop), ic = el('span', 'dj-m-ic');
@@ -209,6 +211,8 @@
     box = el('div', 'dj-menu'); box.setAttribute('role', 'menu'); wrap.appendChild(mb); wrap.appendChild(box);
     L.appendChild(wrap); L.appendChild(pills);
     logo.href = opt.start || './'; img.src = opt.logo; img.alt = ''; logo.appendChild(img); logo.appendChild(el('span', '', opt.name));
+    var put = button('dj-ib dj-install', null, install), own = bar.querySelector('.dj-tools'); put.appendChild(icon('down')); put.appendChild(el('span')); put.hidden = true; R.appendChild(put);
+    if (own) R.appendChild(own);   // what one app adds here: 2DSUITE's zoom and voice
     var th = button('dj-ib th', null, function () { setTheme(theme() === 'dark' ? 'light' : 'dark'); }); R.appendChild(th);
     slot.setAttribute('data-lang-slot', 'icon'); if (doc.querySelector('script[src*="i18n.js"]') && !opt.language) R.appendChild(slot);
     if (opt.app || opt.account) R.appendChild(el('span', 'dj-meslot'));
@@ -219,6 +223,8 @@
     var th = bar.querySelector('.dj-ib.th'), slot = bar.querySelector('.dj-meslot'), light = theme() !== 'dark', b;
     bar.querySelector('.dj-m-lb').textContent = say('Menu').toUpperCase(); menuButton().setAttribute('aria-label', say('Menu'));
     th.replaceChildren(icon(light ? 'moon' : 'sun')); th.title = say(light ? 'Dark look' : 'Light look'); th.setAttribute('aria-label', th.title);
+    // Chrome and Edge say when the app can be installed; once it is, the button goes
+    var put = bar.querySelector('.dj-install'); put.hidden = !deferred; put.lastChild.textContent = say('Install'); put.title = say('Install this app'); put.setAttribute('aria-label', put.title);
     if (!slot) return;
     if (who) {
       b = el('a', 'dj-me'); b.href = SITE + '/account.html'; b.appendChild(el('span', 'av ' + (who.plan || ''), (who.name || who.email || '?').charAt(0).toUpperCase())); b.appendChild(el('span', 'nm', who.plan || 'Free'));

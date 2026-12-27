@@ -361,6 +361,9 @@ html.light .dj-m-brand,:root[data-theme="light"] .dj-m-brand{color:rgba(10,24,40
 .dj-frame .dj-menuwrap{margin:0 4px 0 0}
 .dj-frame .dj-pills{display:flex;align-items:center;gap:8px;min-width:0}
 .dj-frame [data-lang-slot]{display:inline-flex}
+.dj-frame .dj-tools{display:inline-flex;align-items:center;gap:8px}
+body.dj-app .dj-install{color:var(--gr);border-color:rgba(var(--c-gr),.55);background:rgba(var(--c-gr),.1)} body.dj-app .dj-install:hover{background:rgba(var(--c-gr),.2);border-color:rgba(var(--c-gr),.8)} body.dj-app .dj-install[hidden]{display:none}
+@media(max-width:640px){.dj-frame .dj-tools,.dj-install span{display:none}}
 .dj-frame .dj-lang--icon .dj-lang-btn{width:34px;height:30px;border-radius:7px}
 button.dj-m-item{width:100%;background:none;text-align:left}
 .dj-m-foot .dj-m-item{width:auto} .dj-m-brand{white-space:nowrap}
