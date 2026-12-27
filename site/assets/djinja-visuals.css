@@ -379,6 +379,7 @@ body.dj-app .dj-cap.quiet.quiet:hover{color:var(--cy)} .dj-cap.quiet::before{dis
 .dj-me .av.studio{color:#000;background:linear-gradient(135deg,#00c8ff,#0080ff)}
 .dj-me .av.enterprise{color:#000;background:linear-gradient(135deg,#c880ff,#8040ff)}
 .dj-me.out{padding:0 13px;color:var(--gr);border-color:rgba(var(--c-gr),.45);background:rgba(var(--c-gr),.08)}
+.dj-me.out svg{display:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* the sign-in card, and what the plan does not open */
 html.dj-locked [data-dj-app]{display:none!important}
 .dj-gate{position:relative;z-index:1;min-height:calc(100vh - 56px);display:grid;place-items:center;padding:28px 18px}
@@ -420,10 +421,11 @@ html.dj-locked [data-dj-app]{display:none!important}
   .dj-frame{padding:0 10px}
   .dj-frame .dj-logo{font-size:14px;gap:7px} .dj-frame .dj-logo img{width:26px;height:26px}
   .dj-frame .dj-pills,.dj-frame .dj-ib.th,.dj-menubtn .dj-m-lb,.dj-me .nm{display:none}
-  .dj-menubtn{height:32px;padding:0 12px} .dj-me{padding:0 3px} .dj-me.out{padding:0 12px}
+  .dj-menubtn{height:32px;padding:0 12px} .dj-me{padding:0 3px} .dj-me.out{width:32px;height:32px;padding:0;justify-content:center} .dj-me.out svg{display:block}
   .dj-menu{width:calc(100vw - 20px);max-width:none;max-height:calc(100vh - 80px)} .dj-m-cols{grid-template-columns:1fr} .dj-m-item{min-height:42px}
   .dj-gatecard{padding:26px 20px 20px} .dj-li{flex-wrap:wrap}
 }
+@media(max-width:380px){.dj-frame .dj-logo{font-size:12px;gap:6px} .dj-frame .dj-logo img{width:24px;height:24px}}
 /* an iPhone zooms the page into any field with smaller letters */
 @media (pointer:coarse){.dj .dj-field.dj-field{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.dj-menu.open{animation:none}}

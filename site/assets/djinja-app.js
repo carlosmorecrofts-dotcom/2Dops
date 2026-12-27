@@ -175,7 +175,7 @@
       { title: 'Language', rows: [ (opt.language || pick) && { icon: 'globe', text: (opt.language && opt.language.name && opt.language.name()) || (pick && pick.querySelector('.dj-lang-name') || {}).textContent || 'English', more: true,
         run: function (e) { e.stopPropagation(); if (opt.language) opt.language.open(); else pick.click(); } } ] },
       { title: 'Account', rows: [
-        !who && opt.app && { icon: 'user', text: 'Sign in', run: signIn },
+        !who && opt.app && !opt.guest && { icon: 'user', text: 'Sign in', run: signIn },
         { icon: 'user', text: 'My account', href: SITE + '/account.html', show: function () { return !!who || !opt.app; } },
         { icon: 'info', text: 'Help', href: opt.help || SITE + '/help.html', blank: true } ] }];
   }
@@ -223,7 +223,9 @@
     if (who) {
       b = el('a', 'dj-me'); b.href = SITE + '/account.html'; b.appendChild(el('span', 'av ' + (who.plan || ''), (who.name || who.email || '?').charAt(0).toUpperCase())); b.appendChild(el('span', 'nm', who.plan || 'Free'));
       b.title = who.email + (who.ai ? '\n' + say('{n} AI credits left this month', { n: who.ai.left.toLocaleString(lang()) }) : '');
-    } else if (opt.app && !sso()) b = button('dj-me out', say('Sign in'), signIn);   // not while the server is being asked who this is
+    } else if (opt.app && !sso() && !opt.guest) {   // not while the server is being asked who this is. A phone shows the symbol, wider screens the words
+      b = button('dj-me out', null, signIn); b.appendChild(icon('user')); b.appendChild(el('span', 'nm', say('Sign in'))); b.title = say('Sign in'); b.setAttribute('aria-label', b.title);
+    }
     slot.replaceChildren(b || '');
   }
 
@@ -275,12 +277,13 @@
   }
   // what an app's own server answered: need 'signin', 'pay' or 'more'
   function need(kind, j) {
-    if (kind === 'signin') { forget(); who = null; paintBar(); door('signin'); } else door(kind, kind === 'more' ? (j && j.ai) || (who && who.ai) : j);
+    if (kind === 'signin') { forget(); who = null; opt.guest = false; paintBar(); door('signin'); } else door(kind, kind === 'more' ? (j && j.ai) || (who && who.ai) : j);
   }
   function toast(text) { var t = el('div', 'dj-toast', text); t.setAttribute('role', 'status'); t.setAttribute('data-i18n-skip', ''); doc.body.appendChild(t); setTimeout(function () { t.remove(); }, 3600); }
 
   function start(o) {
     opt = o || {}; drawBar();
+    if (opt.guest) { opt.gate = ''; html.classList.remove('dj-locked'); }   // invited by a member (a call link): no account needed for that
     new MutationObserver(function () { closeMenu(); paintBar(); if (shown) door(shown[0], shown[1]); }).observe(html, { attributes: true, attributeFilter: ['lang'] });
     root.addEventListener('storage', function (e) { if (e.key === 'djinja_sso' && opt.app) check(); if (e.key === THEME) { paintTheme(); paintBar(); root.dispatchEvent(new Event('djinja-theme')); } });
     if (!opt.app) return Promise.resolve(null);
