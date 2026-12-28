@@ -181,8 +181,11 @@ console.log('\n== AI composer, camera and connectors (2026-12-10) ==');
 check('calendar zooms: month, week and day, in both themes', html.includes("data-z=\"' + x[0]") && /calZoom === 'week'/.test(html) && html.includes('class=\"dv\"'));
 check('day view: tap a post, then an hour, to set its time; an empty hour starts a post at that time', html.includes("a === 'calSlot'") && /function movePost\(/.test(html) && html.includes('data-time='));
 
-// Websites moved to their own app, 2Dforge (2026-12-12): 2Dops sends the business there with its link.
-check("websites are 2Dforge: no Leads tab here, the Brand tab hands the link over", !html.includes('data-v="leads"') && !fs.existsSync(path.join(ROOT, "functions/api/site.js")) && html.includes("https://djinja-c.com/2Dforge/?from=") && html.includes("Build it with 2Dforge"));
+// 2Dforge came back in on 2026-12-28 (Carlos: "Merge 2DOps and 2DForge in one APP"): two more tabs, their code in websites.js.
+const forge = read('site/websites.js');
+check('one app: Websites and Leads are tabs here, and the Brand tab builds from what is already known', html.includes('<button data-v="web">Websites</button>') && html.includes('<button data-v="leads">Leads</button>') && html.includes('Forge.build(S.biz)') && !/2Dforge\//.test(html + forge));
+check('the two halves do not answer each other: own buttons, own ids', !/data-act/.test(forge) && !/data-w=/.test(html) && !/id="link"/.test(forge));
+check('2Dops is only for Djinja-C: locked on the server, and anybody else goes to their own account page', /\[vars\]\s+ACCESS = "paid"/.test(read('wrangler.toml')) && html.includes("location.replace('https://djinja-c.com/account.html')"));
 check('tabs in order: Today, Create, Calendar, Reviews, Brand (Carlos 2026-12-12)', /data-v="today"[^\n]*\n\s*<button data-v="create">[^\n]*\n\s*<button data-v="calendar">[^\n]*\n\s*<button data-v="reviews">[^\n]*\n\s*<button data-v="brand"/.test(html.replace(/\r/g,'')));
 
 // The Djinja-C account (2026-12-24): sign in once, pay, and the app is yours.
@@ -201,7 +204,7 @@ check('tabs in order: Today, Create, Calendar, Reviews, Brand (Carlos 2026-12-12
   const bad = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc({ error: 'Please sign in' }, 401) }, '2dops', '2Dops');
   check('account: an old login means "sign in" again', bad.status === 401);
   check('account: 2Dops opens for a member whose plan has it; every call carries the sign-in, and what is missing has a card of its own', html.includes('<html lang="en" data-dj-gate') && /app: '2dops'[^\n]*gate: 'plan'/.test(html) && html.includes("h.authorization = 'Bearer ' + t") && html.includes('if (j.need) DjinjaApp.need(j.need, j)') && !/accGate|supabase/.test(html));
-  check('account: without the plan the sample still opens, marked as a sample', html.includes("sample: { text: 'See it with a sample caf\u00e9', run: sample }"));
+  check('account: no sample for strangers', !html.includes('sample: { text:'));
   const gone = { ok: false, need: 'more', email: 'a@b.co', plan: 'studio', ai: { used: 2000, left: 0, resets: '2027-01-01' } };
   const more = await member(R(TOK), { ACCESS: 'paid', accountFetch: acc(gone, 429) }, '2dops', '2Dops');
   check('credits: used up means "more" (429), with the day they come back', more.status === 429 && more.need === 'more' && (await refuse(more).json()).ai.resets === '2027-01-01');
@@ -215,6 +218,61 @@ check('tabs in order: Today, Create, Calendar, Reviews, Brand (Carlos 2026-12-12
   check('account: signing out takes the Facebook connection with it, so the next person here cannot post to that Page', html.includes('if (S.conn){ delete S.conn; save(); } DjinjaAccount.signOut();'));
   check('account: the paid calls check it', ['gather', 'write', 'publish'].every((f) => f === 'FILES' || read('functions/api/' + f + '.js').includes("await member(request, env, '2dops'")));
 }
+
+console.log('\n== my business: one link, one website ==');
+check('one link starts it, from Maps, a website or a social page', forge.includes('id="wbLink" type="url"') && forge.includes("api('gather'") && forge.includes("api('site', { biz:"));
+check('?from=<link> builds a business website straight away, after signing in if need be; ?view= opens the screen', html.includes("q.get('from')") && html.includes('Forge.read(l)') && html.includes("v === 'websites'") && html.includes("v === 'leads'"));
+check('the business website: three styles, download, a link for a Maps business', forge.includes("'mineStyle'") && forge.includes('mineSave') && forge.includes('mineCopy'));
+check('websites are signed Djinja-C and only built for 2Dops addresses', read('functions/api/site.js').includes('Website by <a href="https://djinja-c.com/">Djinja-C</a>') && !/2dforge/i.test(read('functions/api/site.js') + read('functions/api/prospects.js')));
+{
+  const { placeFromBiz, render } = await import('../functions/api/site.js');
+  const p = placeFromBiz({ placeId: 'ChIJabcdefghij', link: 'https://maps.app.goo.gl/x', facts: { name: { value: 'Cafe Test' }, phone: { value: '+62 812 1' }, rating: { value: '4.6' }, reviewCount: { value: '88' }, photos: { value: [{ src: 'https://cafe.test/a.jpg' }] } }, profile: { pitch: { value: 'Slow mornings' } }, reviews: [{ author: 'Ana', rating: 5, text: 'Lovely coffee' }] }, ['data:image/jpeg;base64,AAAA', 'javascript:alert(1)']);
+  const s = render(p, { tagline: 'Slow mornings' }, 'c', 'https://djinja-c.com/2Dops');
+  check('own website: their uploaded and website photos, nothing unsafe', s.includes('data:image/jpeg;base64,AAAA') && s.includes('https://cafe.test/a.jpg') && !s.includes('javascript:'));
+  check('own website: their reviews quoted with the name, booking on WhatsApp', s.includes('Lovely coffee') && s.includes('Ana on Google') && s.includes('https://wa.me/628121'));
+}
+
+console.log('\n== leads ==');
+// Leads: businesses with good reviews and no website, and the website 2Dops makes for them.
+{
+  const { pick, NOT_A_SITE } = await import('../functions/api/prospects.js');
+  const { render, pitchFor, factsOf, STYLES } = await import('../functions/api/site.js');
+  const P = (o) => Object.assign({ id: 'x', displayName: { text: 'Warung Test' }, rating: 4.7, userRatingCount: 220, businessStatus: 'OPERATIONAL' }, o);
+  const got = pick([P({ id: 'a' }), P({ id: 'b', websiteUri: 'https://warung.com' }), P({ id: 'c', websiteUri: 'https://instagram.com/warung' }), P({ id: 'd', rating: 3.9 }), P({ id: 'e', userRatingCount: 5 }), P({ id: 'f', businessStatus: 'CLOSED_PERMANENTLY' })], 4.3, 30);
+  check('leads: no website, or only a social page, good rating, enough reviews, still open', got.map((x) => x.id).join() === 'a,c');
+  check('leads: a Facebook or Instagram page is not a website', NOT_A_SITE.test('https://www.facebook.com/x') && !NOT_A_SITE.test('https://warung.com'));
+  const place = P({ id: 'ChIJabcdefghij', primaryType: 'restaurant', primaryTypeDisplayName: { text: 'Restaurant' }, internationalPhoneNumber: '+62 812 3456 789', formattedAddress: 'Jl. Pantai, Canggu', googleMapsUri: 'https://maps.google.com/?cid=1',
+    regularOpeningHours: { weekdayDescriptions: ['Monday: 8:00\u202fAM \u2013 10:00\u202fPM'] }, photos: [{ name: 'places/ChIJabcdefghij/photos/p1' }, { name: 'places/ChIJabcdefghij/photos/p2' }],
+    reviews: [{ rating: 5, text: { text: 'Best nasi goreng in town' }, authorAttribution: { displayName: 'Ana' } }, { rating: 2, text: { text: 'Slow' }, authorAttribution: { displayName: 'Bo' } }] });
+  const site = render(place, { tagline: 'Fresh food by the beach', about: '', highlights: [] }, 'a', 'https://djinja-c.com/2Dops');
+  check('website: three styles to pick from', Object.keys(STYLES).join() === 'a,b,c');
+  check('website: book on WhatsApp with their number, and directions', site.includes('https://wa.me/628123456789') && site.includes('Directions'));
+  check('website: their Google photos through 2Dops, never the Google key', site.includes('/api/photo?n=places%2FChIJabcdefghij%2Fphotos%2Fp1') && !/key=/.test(site));
+  check('website: only good reviews, quoted with the name', site.includes('Best nasi goreng in town') && site.includes('Ana on Google') && !site.includes('Slow'));
+  check('website: real rating and search-ready business data', site.includes('4.7 · 220 Google reviews') && site.includes('application/ld+json') && site.includes('"@type":"Restaurant"'));
+  check('website: no long dashes, even in Google hours', !/[\u2013\u2014]/.test(site));
+  check('website: no made-up prices or menus', !/(\$|\bRp|IDR|menu)/i.test(site.replace(/<script[\s\S]*?<\/script>/, '')));
+  check('website: a bike rental gets a rent button', render(P({ primaryType: 'scooter_rental', internationalPhoneNumber: '+62 1' }), {}, 'b', 'https://x').includes('Rent on WhatsApp'));
+  const msg = pitchFor(factsOf(place), 'https://link', false);
+  check('owner message: their rating, the website link, no price, no app they cannot have', msg.includes('4.7 stars from 220') && msg.includes('https://link') && !/2D/.test(msg) && !/[\u2013\u2014$]/.test(msg));
+  check("Leads tab: find, make the website, three styles, message, WhatsApp, download", html.includes("data-v=\"leads\"") && forge.includes("api('prospects'") && forge.includes("data-w=\"' + act") && forge.includes("Send on WhatsApp") && forge.includes("ldSave"));
+}
+
+console.log('\n== many kinds of business (2026-12-12) ==');
+{
+  const { KINDS, QUERY } = await import('../functions/api/prospects.js');
+  const { groupOf, render } = await import('../functions/api/site.js');
+  const m = forge.match(/var KINDS = (\[.*?\]\]);/);
+  const appKinds = m ? JSON.parse(m[1].replace(/'/g, '"')) : [];
+  check('25+ kinds of business, the app and the server list the same ones', KINDS.length >= 25 && JSON.stringify(appKinds) === JSON.stringify(KINDS.map((k) => [k[0], k[1]])));
+  check('every kind has a Google search phrase', KINDS.every((k) => QUERY[k[0]] && QUERY[k[0]].endsWith(' in ')));
+  check('Something else: the user types the kind of business', forge.includes('value="other"') && forge.includes('id="ldWhat"') && forge.includes('id="ldMap"') && forge.includes("data-w=\"ldType\"") && forge.includes("pick('ldRev'") && forge.includes("pick('ldWeb'") && read('functions/api/prospects.js').includes("b.kind === 'other' && other"));
+  const g = (t, n) => groupOf({ primaryType: t, displayName: { text: n || 'X' } }).id;
+  check('each business gets the right button: rent, room, table, class, appointment, trip, shop', g('scooter_rental') === 'rental' && g('hotel') === 'stay' && g('cafe') === 'food' && g('yoga_studio') === 'class' && g('barber_shop') === 'care' && g('tour_agency') === 'tour' && g('florist') === 'shop' && g('lawyer') === 'other');
+  const yoga = render({ id: 'y', primaryType: 'yoga_studio', displayName: { text: 'Om Yoga' }, internationalPhoneNumber: '+62 1' }, {}, 'c', 'https://x');
+  check('a yoga studio site books a class on WhatsApp', yoga.includes('Book a class on WhatsApp') && yoga.includes('book%20a%20class'));
+}
+
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL CHECKS PASSED');
 process.exit(fails ? 1 : 0);

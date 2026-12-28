@@ -225,7 +225,7 @@ export async function member(request, env, app, name, free) {
   if (who.ok || (free && who.need === 'more')) return { ok: true, email: who.email, plan: who.plan, until: who.until || null, count: { auth, app } };
   if (!lock) return { ok: true, email: who.email };
   if (who.need === 'more') return { status: 429, need: 'more', email: who.email, ai: who.ai, error: 'The AI credits of this month are used up.' };
-  return { status: 402, need: 'pay', email: who.email, plan: who.plan, error: name + ' is not in the plan of ' + who.email + ' yet.' };
+  return { status: 402, need: 'pay', email: who.email, plan: who.plan, error: name + ' is for the Djinja-C team.' };
 }
 export function refuse(m) { return json({ error: m.error, need: m.need, email: m.email, plan: m.plan, ai: m.ai }, m.status); }
 // The job is done: count its credits, after the answer has gone. A job that failed never gets here.

@@ -4,3 +4,7 @@ compatibility_date = "2026-10-01"
 
 [ai]
 binding = "AI"
+
+# 2Dops is Djinja-C's own tool (Carlos, 2026-12-28): only an account that djinja-c.com opens it for gets work done.
+[vars]
+ACCESS = "paid"

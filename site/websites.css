@@ -1,0 +1,25 @@
+/* The Websites and Leads screens (they were 2Dforge until 2026-12-28). Every rule stays inside #vForge. */
+#vForge .acts{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+#vForge .line{display:flex;gap:10px;flex-wrap:wrap}#vForge .line .dj-field{flex:1;min-width:200px;width:auto}
+#vForge .dj-field{min-height:42px;font-size:15px}
+#vForge > .dj-h2{margin:0 0 6px}
+#vForge .kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+#vForge .kinds .dj-card{padding:11px 13px;font:600 13px/1.25 var(--sans)}
+#vForge .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px}
+#vForge .tick{display:flex;align-items:center;gap:9px;margin-top:12px;color:var(--mu);font-size:14px;cursor:pointer}#vForge .tick input{width:18px;height:18px;accent-color:var(--gr)}
+#vForge .shot{width:100%;height:620px;margin-top:4px;border:1px solid var(--card-bd);border-radius:10px;display:block;background:#fff}
+#vForge .num{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ff9a3c;color:#2a1400;font:700 12px var(--sans)}
+#vForge .dj-li .acts{margin:0}#vForge .dj-li .cap{margin-top:3px;color:var(--mu);font-size:13px}
+#vForge .dj-li.hl{background:rgba(var(--c-gr),.10);border-radius:8px}
+#ldMap{height:360px;border-radius:10px;overflow:hidden;background:var(--s2)}
+#vForge .pin span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ff9a3c;color:#2a1400;font:700 12px var(--sans);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#vForge .leaflet-popup-content-wrapper,#vForge .leaflet-popup-tip,#ldMap .leaflet-bar a{background:var(--s1);color:var(--tx)}#ldMap .leaflet-bar a{border-color:var(--card-bd)}
+#ldMap .leaflet-control-attribution{background:var(--plate);color:var(--mute)}#vForge .leaflet-popup-content .dj-cap{margin-top:8px}
+html:not(.light) #ldMap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
+#vForge .hide{display:none!important}
+@media(max-width:640px){#vForge .dj-li .acts{width:100%;padding-left:42px}}
+#vForge{padding-bottom:84px}
+/* the tabs stay on top of these two screens */
+body:not(.in-app) nav.tabs{z-index:5;background:rgba(3,6,13,.94)}
+html.light body:not(.in-app) nav.tabs{background:#fff}
+body:not(.in-app){overflow-x:clip}

@@ -16,6 +16,7 @@
 <!-- The look of the start, the bar, the menu and the sign-in are shared by every Djinja-C app: djinja-c-intelligence/design-convention -->
 <link rel="stylesheet" href="./assets/djinja-visuals.css?v=aa85f0efd6">
 <script src="./assets/djinja-app.js?v=2a40c58ce0"></script>
+<link rel="stylesheet" href="./websites.css">
 <style>
 :root{--o-bg:#03060d;--o-bg2:#0b1a2a;--o-ink:#e8f0f8;--o-mute:#9fb3c8;--o-card:rgba(255,255,255,.04);--o-line:rgba(255,255,255,.12);--o-gr:#00ffaa;--o-or:#ff9a3c;--o-cy:#00c8ff;--o-rd:#ff2255;--o-onacc:#03060d;--o-grt:#00ffaa;--o-ort:#ffb978;--o-cyt:#7fe3ff;--o-sh:inset 0 1px 0 rgba(255,255,255,.08)}
 html.light{--o-bg:#f3f6f9;--o-bg2:#ffffff;--o-ink:#0d1b2a;--o-mute:#4a5d70;--o-card:#ffffff;--o-line:#dfe7ee;--o-gr:#009966;--o-or:#ff9a3c;--o-cy:#00a3cc;--o-rd:#d0103a;--o-onacc:#ffffff;--o-grt:#00664a;--o-ort:#a14f00;--o-cyt:#005a75;--o-sh:0 6px 24px rgba(13,27,42,.07)}
@@ -186,14 +187,20 @@ html.light .sheet{background:#fff}
   <main id="vApp"></main>
 </div>
 
+<!-- Websites and Leads: what 2Dforge was (websites.js) -->
+<main class="dj dj-page nar hide" id="vForge" data-dj-app></main>
+
 <nav class="tabs hide" id="tabs" data-dj-app><div class="in">
   <button data-v="today" class="on">Today</button>
   <button data-v="create">Create</button>
   <button data-v="calendar">Calendar</button>
   <button data-v="reviews">Reviews</button>
   <button data-v="brand">Brand</button>
+  <button data-v="web">Websites</button>
+  <button data-v="leads">Leads</button>
 </div></nav>
 
+<script src="./websites.js"></script>
 <script>
 'use strict';
 var KEY = 'dops_state_v1';
@@ -231,7 +238,7 @@ var NETS = [ ['instagram','Instagram','#d62976','IG','https://www.instagram.com/
 // ---- views
 var view = 'today';
 // Today and the other screens are the approved canvas; the start and learning screens wear the shared look.
-function show(id){ var app = id === 'vApp'; ['vOnboard','vLearn'].forEach(function(v){ $(v).classList.toggle('hide', v !== id); }); $('wrap').classList.toggle('hide', !app); $('tabs').classList.toggle('hide', !app); document.body.classList.toggle('in-app', app); tint(); }
+function show(id){ var app = id === 'vApp'; ['vOnboard','vLearn'].forEach(function(v){ $(v).classList.toggle('hide', v !== id); }); $('wrap').classList.toggle('hide', !app); $('vForge').classList.toggle('hide', id !== 'vForge'); $('tabs').classList.toggle('hide', id === 'vLearn'); document.body.classList.toggle('in-app', app); tint(); }
 function inApp(){ return document.body.classList.contains('in-app'); }
 function tint(){ if (inApp()) document.querySelector('meta[name="theme-color"]').content = '#03060d'; } // the phone's own bar above Today
 function light(){ return document.documentElement.classList.contains('light'); }
@@ -250,6 +257,9 @@ function head(){
 function go(v){
   view = v;
   document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.v === v); });
+  if (v === 'web' || v === 'leads'){ show('vForge'); window.scrollTo(0, 0); Forge.open(v === 'web' ? 'mine' : 'leads'); return; }
+  if (!S.biz){ show('vOnboard'); return; } // the other five are about one business: its link comes first
+  if (!inApp()) show('vApp');
   var m = $('vApp'); m.innerHTML = (R[v] || R.today)(); m.classList.toggle('fm', focusOn()); document.querySelector('.wrap').classList.toggle('wide', v === 'create'); m.classList.remove('sweep'); void m.offsetWidth; m.classList.add('sweep');
   head(); $('tabs').classList.toggle('hide', focusOn()); swipe();
   window.scrollTo(0, 0); if (v === 'create') prerender();
@@ -273,9 +283,8 @@ function capOrEdit(p, text){ return p.editing ? '<textarea class="cap" data-edit
 function things(){ return { p: readyPosts()[0], r: (S.biz.reviews || []).filter(function(x){ return !x.posted; })[0], w: quickWins()[0] }; }
 
 function webCard(){
-  // Websites are made by 2Dforge, its own app: send this business there with its link.
-  var has = fact('website'), u = 'https://djinja-c.com/2Dforge/?from=' + encodeURIComponent(S.biz.link || '');
-  return '<div class="card"><div class="pad"><b>Your website</b><p class="cap">' + (has ? 'You have one at ' + esc(has) + '. 2Dforge can build a new one from what 2Dops learned.' : 'You have no website yet. 2Dforge builds one from what 2Dops learned: your facts, reviews and photos.') + '</p><a class="btn btn-g" target="_blank" rel="noopener" href="' + esc(u) + '" style="margin-top:8px">Build it with 2Dforge</a></div></div>';
+  var has = fact('website');
+  return '<div class="card"><div class="pad"><b>Your website</b><p class="cap">' + (has ? 'You have one at ' + esc(has) + '. 2Dops can build a new one from what it learned.' : 'You have no website yet. 2Dops builds one from what it learned: your facts, reviews and photos.') + '</p><button class="btn-g" data-act="webBuild" style="margin-top:8px">Build the website</button></div></div>';
 }
 var R = {
   today: function(){ if (focusOn()) return todayC(); return light() ? todayB(things()) : todayA(things()); },
@@ -754,6 +763,7 @@ document.addEventListener('click', function(e){
   else if (a === 'accOut'){ if (S.conn){ delete S.conn; save(); } DjinjaAccount.signOut(); } // whoever signs in here next cannot post to this Page
   else if (a === 'focus'){ S.focus = !S.focus; S.focusDone = 0; save(); closeSheet(); go('today'); }
   else if (a === 'sheet'){ openSheet(); }
+  else if (a === 'webBuild'){ go('web'); Forge.build(S.biz); }
   else if (a === 'pickNet'){ readDraft(); draft().channel = b.dataset.n; save(); rerender(); if (!connState(netOf(b.dataset.n)).cls) openConnect(b.dataset.n); }
   else if (a === 'pickType'){ readDraft(); draft().type = b.dataset.t; save(); rerender(); }
   else if (a === 'pickPhoto'){ readDraft(); draft().photo = b.dataset.src; save(); rerender(); }
@@ -817,20 +827,34 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
 // A sample saved before 2026-12-11 had photos and the calzone text: bring it back to the canvas version.
 if (S.biz && S.biz.sample && (S.pieces || []).some(function(p){ return /assets\/sample\//.test(p.photo || '') || /calzone/i.test(p.caption || ''); })){ S.pieces = []; S.focusDone = 0; S.doneToday = 0; addPieces(SAMPLE_PIECES); }
 start();
+// ?view=websites and ?view=leads open those screens; ?from=<link> builds that business's website after the sign-in.
+var wantLink = (function(){ var q = new URLSearchParams(location.search), v = q.get('view'), l = q.get('from') || '';
+  if (v || l) history.replaceState(null, '', location.pathname);
+  if (l || v === 'websites') go('web'); else if (v === 'leads') go('leads');
+  return l; })();
 fetch('api/connectors').then(function(r){ return r.json(); }).then(function(j){ CONNECTORS = j || {}; }).catch(function(){});
 
-// ---- the shared bar, menu and door. Members whose plan has 2Dops come in; without it the sample still opens.
+// ---- the shared bar, menu and door. 2Dops is Djinja-C's own tool since 2026-12-28 and sold to nobody: anybody else
+// who signs in goes to their own account page, and the server does no work for them (ACCESS in wrangler.toml).
 DjinjaApp.start({
   app: '2dops', name: '2DOPS', title: '2Dops', logo: './assets/logo.png', gate: 'plan',
   about: 'Paste one link to your business and get its posts and review replies ready to approve.',
-  sample: { text: 'See it with a sample café', run: sample },
   menu: function(){ return [
-    { title: 'Start', rows: [
+    { title: 'Marketing', rows: [
+      { icon: 'chat', text: 'Posts and reviews', run: function(){ go('today'); } },
       { icon: 'star', text: 'See it with a sample café', run: sample } ] },
+    { title: 'Websites', rows: [
+      { icon: 'plus', text: 'New website', run: function(){ go('web'); Forge.fresh(); } },
+      { icon: 'copy', text: 'Copy the link', show: function(){ return !!Forge.siteLink(); }, run: Forge.copyLink },
+      { icon: 'down', text: 'Download the website', show: Forge.hasPage, run: Forge.savePage },
+      { icon: 'search', text: 'Find businesses without one', run: function(){ go('leads'); } } ] },
     { title: 'Apps', rows: [
-      { icon: 'pin', text: '2Dforge: websites from one link', href: 'https://djinja-c.com/2Dforge/' },
-      { icon: 'apps', text: 'All apps', href: 'https://djinja-c.com/account.html' } ] } ]; }
-});
+      { icon: 'apps', text: 'All apps', href: 'https://djinja-c.com/account.html' } ] } ]; },
+  onMember: function(me){
+    if (!me) return; Forge.redraw();
+    if (wantLink){ var l = wantLink; wantLink = ''; go('web'); Forge.read(l); }
+  }
+}).then(function(me){ if (me && !(me.apps && me.apps['2dops'])) location.replace('https://djinja-c.com/account.html'); });
 </script>
 </body>
 </html>
