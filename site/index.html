@@ -59,7 +59,8 @@ body.desk #deskAds{display:flex;gap:12px;flex:none;overflow-x:auto;padding:6px 2
 #deskAds .one i{position:absolute;top:8px;left:8px;z-index:3;font:700 10px 'DM Mono',monospace;font-style:normal;letter-spacing:.06em;padding:3px 7px;border-radius:8px;background:rgba(3,6,13,.66);color:#fff;text-transform:uppercase}
 #deskAds .one i.ok{background:var(--gr);color:#03060d}
 body.desk #deskPane{display:block;flex:1;min-height:0;overflow:auto;padding:4px 22px 10px;color:var(--o-ink);font:15px/1.45 Inter,system-ui,sans-serif}
-body.desk #deskPane .wrap{max-width:760px;min-height:0;background:none}
+body.desk #deskPane .wrap{max-width:760px;min-height:0;background:color-mix(in srgb,var(--o-bg) 94%,transparent);border-radius:16px;padding:6px 4px 0;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+html.light body.desk #deskPane .wrap{background:rgba(255,255,255,.94);box-shadow:0 8px 30px rgba(13,27,42,.10)}
 body.desk #deskPane .wrap.wide{max-width:1000px}
 body.desk #deskPane :where(.wrap) main{padding:0 0 20px}
 body.desk #deskPane #vForge{margin:0 auto}
