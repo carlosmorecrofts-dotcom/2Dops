@@ -96,12 +96,12 @@
     'Sign in to open {app}': ['Inicie sessão para abrir {app}', 'Inicia sesión para abrir {app}', 'Connectez-vous pour ouvrir {app}', 'Melden Sie sich an, um {app} zu öffnen', 'Accedi per aprire {app}'],
     'One Djinja-C account opens every app.': ['Uma conta Djinja-C abre todas as apps.', 'Una cuenta Djinja-C abre todas las apps.', 'Un compte Djinja-C ouvre toutes les apps.', 'Ein Djinja-C-Konto öffnet jede App.', 'Un account Djinja-C apre tutte le app.'],
     'Sign in or create an account': ['Entrar ou criar conta', 'Entrar o crear una cuenta', 'Se connecter ou créer un compte', 'Anmelden oder Konto erstellen', 'Accedi o crea un account'],
-    '{app} comes with the {plan} plan': ['{app} vem com o plano {plan}', '{app} viene con el plan {plan}', '{app} est inclus dans le plan {plan}', '{app} ist im Tarif {plan} enthalten', '{app} è incluso nel piano {plan}'],
-    'You are signed in as {email}. When the plan is paid with this email, {app} opens here by itself.': ['Tem sessão iniciada como {email}. Quando o plano for pago com este email, {app} abre aqui sozinho.', 'Has iniciado sesión como {email}. Cuando el plan se pague con este correo, {app} se abre aquí solo.', 'Vous êtes connecté en tant que {email}. Dès que le plan est payé avec cet e-mail, {app} s\'ouvre ici tout seul.', 'Sie sind als {email} angemeldet. Sobald der Tarif mit dieser E-Mail bezahlt ist, öffnet sich {app} hier von selbst.', 'Hai effettuato l\'accesso come {email}. Quando il piano viene pagato con questa email, {app} si apre qui da solo.'],
+    '{app} is not on your plan yet': ['{app} ainda não está no seu plano', '{app} aún no está en tu plan', '{app} n\'est pas encore dans votre plan', '{app} ist noch nicht in Ihrem Tarif', '{app} non è ancora nel tuo piano'],
+    'You are signed in as {email}. When {app} is paid with this email, it opens here by itself.': ['Tem sessão iniciada como {email}. Quando {app} for pago com este email, abre aqui sozinho.', 'Has iniciado sesión como {email}. Cuando {app} se pague con este correo, se abre aquí solo.', 'Vous êtes connecté en tant que {email}. Dès que {app} est payé avec cet e-mail, il s\'ouvre ici tout seul.', 'Sie sind als {email} angemeldet. Sobald {app} mit dieser E-Mail bezahlt ist, öffnet es sich hier von selbst.', 'Hai effettuato l\'accesso come {email}. Quando {app} viene pagato con questa email, si apre qui da solo.'],
     'See the plans': ['Ver os planos', 'Ver los planes', 'Voir les plans', 'Tarife ansehen', 'Vedi i piani'],
     'I have paid: check again': ['Já paguei: verificar de novo', 'Ya he pagado: comprobar de nuevo', 'J\'ai payé : vérifier à nouveau', 'Ich habe bezahlt: erneut prüfen', 'Ho pagato: controlla di nuovo'],
     'Use another account': ['Usar outra conta', 'Usar otra cuenta', 'Utiliser un autre compte', 'Anderes Konto verwenden', 'Usa un altro account'],
-    'No plan is paid with this email yet.': ['Ainda não há um plano pago com este email.', 'Aún no hay un plan pagado con este correo.', 'Aucun plan n\'est encore payé avec cet e-mail.', 'Mit dieser E-Mail ist noch kein Tarif bezahlt.', 'Nessun piano è ancora pagato con questa email.'],
+    '{app} is not paid with this email yet.': ['{app} ainda não está pago com este email.', '{app} aún no está pagado con este correo.', '{app} n\'est pas encore payé avec cet e-mail.', '{app} ist mit dieser E-Mail noch nicht bezahlt.', '{app} non è ancora pagato con questa email.'],
     'This month\'s AI credits are used up': ['Os créditos de IA deste mês acabaram', 'Los créditos de IA de este mes se han agotado', 'Les crédits IA de ce mois sont épuisés', 'Die KI-Credits dieses Monats sind aufgebraucht', 'I crediti AI di questo mese sono finiti'],
     'They come back on {day}. A higher plan gives you more now. Everything you made is still here.': ['Voltam em {day}. Um plano superior dá-lhe mais agora. Tudo o que fez continua aqui.', 'Vuelven el {day}. Un plan superior te da más ahora. Todo lo que hiciste sigue aquí.', 'Ils reviennent le {day}. Un plan supérieur vous en donne plus maintenant. Tout ce que vous avez fait est toujours là.', 'Sie sind am {day} wieder da. Ein höherer Tarif gibt Ihnen jetzt mehr. Alles, was Sie gemacht haben, ist noch hier.', 'Tornano il {day}. Un piano superiore te ne dà di più adesso. Tutto quello che hai fatto è ancora qui.'],
     '{n} AI credits left this month': ['{n} créditos de IA restantes este mês', '{n} créditos de IA restantes este mes', '{n} crédits IA restants ce mois-ci', 'Noch {n} KI-Credits diesen Monat', '{n} crediti AI rimasti questo mese'],
@@ -190,6 +190,9 @@
     if (who) foot.appendChild(row({ icon: 'power', text: 'Sign out', red: true, run: opt.signOut || signOut }));
     box.replaceChildren(cols, foot);
   }
+  // what is paid, the largest first: 'Studio', 'Business', or the one app somebody took alone
+  var NAMES = { pro: 'Pro', studio: 'Studio', enterprise: 'Enterprise', business: 'Business', '2dsite': '2DSite', '2dweb': '2DWeb', 'live-translate': 'Live Translate', '2dops': '2Dops', '2dforge': '2Dforge', '2ddj': '2DDJ' };
+  function planName(m) { var id = m.plans && m.plans[0] ? m.plans[0].id : m.plan; return id ? NAMES[id] || id : 'Free'; }
   function menuButton() { return bar && bar.querySelector('.dj-menubtn'); }
   function openMenu() { drawMenu(); box.classList.add('open'); menuButton().classList.add('on'); menuButton().setAttribute('aria-expanded', 'true'); }
   function closeMenu() { if (!box || !box.classList.contains('open')) return; box.classList.remove('open'); menuButton().classList.remove('on'); menuButton().setAttribute('aria-expanded', 'false'); }
@@ -227,7 +230,7 @@
     var put = bar.querySelector('.dj-install'); put.hidden = !deferred; put.lastChild.textContent = say('Install'); put.title = say('Install this app'); put.setAttribute('aria-label', put.title);
     if (!slot) return;
     if (who) {
-      b = el('a', 'dj-me'); b.href = SITE + '/account.html'; b.appendChild(el('span', 'av ' + (who.plan || ''), (who.name || who.email || '?').charAt(0).toUpperCase())); b.appendChild(el('span', 'nm', who.plan || 'Free'));
+      b = el('a', 'dj-me'); b.href = SITE + '/account.html'; b.appendChild(el('span', 'av ' + (who.plan || (who.plans && who.plans.length ? 'pro' : '')), (who.name || who.email || '?').charAt(0).toUpperCase())); b.appendChild(el('span', 'nm', planName(who)));
       b.title = who.email + (who.ai ? '\n' + say('{n} AI credits left this month', { n: who.ai.left.toLocaleString(lang()) }) : '');
     } else if (opt.app && !sso() && !opt.guest) {   // not while the server is being asked who this is. A phone shows the symbol, wider screens the words
       b = button('dj-me out', null, signIn); b.appendChild(icon('user')); b.appendChild(el('span', 'nm', say('Sign in'))); b.title = say('Sign in'); b.setAttribute('aria-label', b.title);
@@ -236,12 +239,11 @@
   }
 
   // ---- The door: 'signin' lets every member in, 'plan' only those whose plan has this app
-  var PLAN = { '2dsuite': 'Pro', '2dsite': 'Pro', 'live-translate': 'Pro', '2dweb': 'Studio', '2dops': 'Studio', '2dforge': 'Studio' };
   function allowed(m) { return !!m && (opt.gate !== 'plan' || !!(m.apps && m.apps[opt.app])); }
   function shut() { if (gate) gate.remove(); gate = null; shown = null; }
   var shown = null;
   function door(kind, m) {
-    var over = kind === 'more', v = { app: opt.title || opt.name, plan: PLAN[opt.app] || 'Pro', email: (m && m.email) || (who && who.email) || '' }, card = el('div', 'dj-panel dj-gatecard'), lg = el('img', 'lg');
+    var over = kind === 'more', v = { app: opt.title || opt.name, email: (m && m.email) || (who && who.email) || '' }, card = el('div', 'dj-panel dj-gatecard'), lg = el('img', 'lg');
     shut(); shown = [kind, m];
     if (!over) html.classList.add('dj-locked');
     gate = el('div', 'dj dj-gate' + (over ? ' over' : '')); gate.setAttribute('data-i18n-skip', ''); gate.setAttribute('translate', 'no');
@@ -252,15 +254,15 @@
       title('Sign in to open {app}', opt.about || 'One Djinja-C account opens every app.'); add('gr', 'Sign in or create an account', signIn);
       if (opt.about) card.appendChild(el('p', 'sm', say('One Djinja-C account opens every app.')));
     } else if (kind === 'pay') {
-      title('{app} comes with the {plan} plan', 'You are signed in as {email}. When the plan is paid with this email, {app} opens here by itself.');
-      add('gr', 'See the plans', SITE + '/auth.html?plan=' + v.plan.toLowerCase());
-      add('cy', 'I have paid: check again', function () { check().then(function () { if (gate) toast(say('No plan is paid with this email yet.')); }); });
+      title('{app} is not on your plan yet', 'You are signed in as {email}. When {app} is paid with this email, it opens here by itself.');
+      add('gr', 'See the plans', SITE + '/auth.html?plan=' + (opt.app === '2dsuite' ? 'pro' : opt.app));
+      add('cy', 'I have paid: check again', function () { check().then(function () { if (gate) toast(say('{app} is not paid with this email yet.', v)); }); });
       if (opt.sample) add('quiet', opt.sample.text, function () { opt.sample.run(); html.classList.remove('dj-locked'); shut(); });
       add('quiet', 'Use another account', function () { signIn(true); });
     } else if (kind === 'more') {
       v.day = m && m.resets ? new Date(m.resets + 'T12:00:00').toLocaleDateString(lang(), { day: 'numeric', month: 'long' }) : '1';
       title('This month\'s AI credits are used up', 'They come back on {day}. A higher plan gives you more now. Everything you made is still here.');
-      add('gr', 'See the plans', SITE + '/account.html'); add('quiet', 'Close', shut);
+      add('gr', 'See the plans', SITE + '/plans.html'); add('quiet', 'Close', shut);
     } else { title('No internet', 'djinja-c.com cannot be reached. Check your connection and try again.'); add('gr', 'Try again', function () { check(); }); }
     gate.appendChild(card);
     if (over) doc.body.appendChild(gate); else bar.parentNode.insertBefore(gate, bar.nextSibling);

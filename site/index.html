@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap">
 <!-- The look of the start, the bar, the menu and the sign-in are shared by every Djinja-C app: djinja-c-intelligence/design-convention -->
 <link rel="stylesheet" href="./assets/djinja-visuals.css?v=aa85f0efd6">
-<script src="./assets/djinja-app.js?v=1829006f91"></script>
+<script src="./assets/djinja-app.js?v=2a40c58ce0"></script>
 <style>
 :root{--o-bg:#03060d;--o-bg2:#0b1a2a;--o-ink:#e8f0f8;--o-mute:#9fb3c8;--o-card:rgba(255,255,255,.04);--o-line:rgba(255,255,255,.12);--o-gr:#00ffaa;--o-or:#ff9a3c;--o-cy:#00c8ff;--o-rd:#ff2255;--o-onacc:#03060d;--o-grt:#00ffaa;--o-ort:#ffb978;--o-cyt:#7fe3ff;--o-sh:inset 0 1px 0 rgba(255,255,255,.08)}
 html.light{--o-bg:#f3f6f9;--o-bg2:#ffffff;--o-ink:#0d1b2a;--o-mute:#4a5d70;--o-card:#ffffff;--o-line:#dfe7ee;--o-gr:#009966;--o-or:#ff9a3c;--o-cy:#00a3cc;--o-rd:#d0103a;--o-onacc:#ffffff;--o-grt:#00664a;--o-ort:#a14f00;--o-cyt:#005a75;--o-sh:0 6px 24px rgba(13,27,42,.07)}
@@ -444,10 +444,11 @@ function profileUrl(net, h){
   if (net[0] === 'whatsapp') return 'https://wa.me/' + String(h).replace(/\D/g, '');
   return net[4] + String(h).replace(/^@/, '');
 }
-// "Studio plan, 1,986 AI credits left this month": what this account has here.
+// "Business plan, 1,486 AI credits left this month": what this account has here.
 function planLine(m){
-  if (!m.apps || !m.apps['2dops']) return '2Dops comes with the Studio plan';
-  var p = { pro:'Pro', studio:'Studio', enterprise:'Enterprise' }[m.plan];
+  var a = m.apps && m.apps['2dops'];
+  if (!a) return '2Dops is not on your plan yet';
+  var p = { pro:'Pro', studio:'Studio', enterprise:'Enterprise', business:'Business', '2dops':'2Dops' }[a.from];
   return (p ? p + ' plan' : '2Dops is on this account') + (m.ai ? ', ' + m.ai.left.toLocaleString('en-GB') + ' AI credits left this month' : '');
 }
 function openSheet(){
