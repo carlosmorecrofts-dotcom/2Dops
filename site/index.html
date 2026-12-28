@@ -26,7 +26,63 @@ html.light{--o-bg:#f3f6f9;--o-bg2:#ffffff;--o-ink:#0d1b2a;--o-mute:#4a5d70;--o-c
 body{margin:0;color:var(--tx);font-family:var(--sans)}
 html:not(.dj-locked) body.dj-app.in-app{background:radial-gradient(120% 60% at 50% 0%,var(--o-bg2) 0%,var(--o-bg) 60%);color:var(--o-ink);font:15px/1.45 Inter,system-ui,sans-serif}
 html.light:not(.dj-locked) body.dj-app.in-app{background:var(--o-bg)}
-html:not(.dj-locked) body.in-app > .dj-appbar,html:not(.dj-locked) body.in-app > .dj-pic,html.dj-locked #sheetBox{display:none}
+/* ---- The desk (2026-12-28, Carlos: "use 2DSUITE's visual for buttons and screens"): on a computer 2Dops is laid out
+   like 2DSUITE: hexagon toolbar in three frames, a panel left, the work in the middle with the ask box under it, a panel right. */
+#desk,#deskMid,#deskPane{display:contents}.desk-only{display:none}
+html:not(.dj-locked) body.dj-app.in-app.desk{background:none;color:var(--tx);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+body.desk > .dj-appbar{flex:none}
+body.desk .desk-only{display:revert}
+body.desk #deskBar{display:flex;justify-content:center;gap:28px;flex:none;padding:10px 16px 12px;position:relative;z-index:1}
+body.desk #deskBar .dj-grp{zoom:1.3}
+body.desk #desk{display:grid;grid-template-columns:268px minmax(0,1fr) 330px;flex:1;min-height:0;position:relative;z-index:1;border-top:1px solid var(--panel-bd)}
+body.desk #deskL,body.desk #deskR{display:flex;flex-direction:column;min-height:0;overflow:auto;border-radius:0;border-width:0 1px 0 0;padding:16px 14px 12px}
+body.desk #deskR{border-width:0 0 0 1px}
+body.desk #deskMid{display:flex;flex-direction:column;min-width:0;min-height:0}
+body.desk #deskPane{display:block;flex:1;min-height:0;overflow:auto;padding:18px 20px 10px;color:var(--o-ink);font:15px/1.45 Inter,system-ui,sans-serif}
+body.desk #deskPane .wrap{max-width:640px;min-height:0;border-radius:14px;background:var(--o-bg);border:1px solid var(--o-line);box-shadow:var(--o-sh)}
+html.light body.desk #deskPane .wrap{background:rgba(255,255,255,.72)}
+body.desk #deskPane .wrap.wide{max-width:1000px}
+body.desk #deskPane :where(.wrap) main{padding-bottom:24px}
+body.desk #deskPane #vForge{margin:0 auto}
+body.desk #tabs{display:none}
+.dk-h{font:600 11px 'DM Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin:4px 2px 10px;display:flex;align-items:center;gap:10px}
+.dk-h::after{content:'';flex:1;height:1px;background:var(--panel-bd)}
+.dk-it{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 14px;border-radius:9px;border:1px solid var(--panel-bd);background:var(--panel);box-shadow:var(--panel-rim);color:var(--tx);font:600 15px Inter,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
+.dk-it:hover{border-color:var(--cy)}
+.dk-it.on{border-left:4px solid var(--gr);background:linear-gradient(100deg,rgba(0,255,170,.10),var(--panel) 70%)}
+.dk-it b{display:flex;align-items:center;gap:8px;color:var(--gr);font:600 16px Inter,sans-serif}
+.dk-it b i{font:700 9px 'DM Mono',monospace;font-style:normal;letter-spacing:.1em;padding:2px 6px;border-radius:5px;background:var(--gr);color:#03060d}
+.dk-it small{display:block;color:var(--mute);font:400 13px/1.45 Inter,sans-serif;margin-top:4px;white-space:normal}
+.dk-it.ses{font-weight:500;font-size:14px;border-left:3px solid var(--gr);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-it.ses::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gr);margin:0 10px 2px 0}
+.dk-gap{height:18px}.dk-fill{flex:1}
+.dk-me{display:flex;align-items:center;gap:12px;padding:12px 4px 0;border-top:1px solid var(--panel-bd);background:none;border-left:0;border-right:0;border-bottom:0;color:var(--tx);cursor:pointer;text-align:left;width:100%}
+.dk-me .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7b3fe4,#b04fd8);color:#fff;font:700 15px Inter;display:flex;align-items:center;justify-content:center;flex:none}
+.dk-me b{display:block;font:700 15px Inter}.dk-me small{display:block;color:var(--mute);font:500 12px Inter;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.dk-mp{text-transform:uppercase;font:600 11px 'DM Mono',monospace;letter-spacing:.2em;color:var(--cy);margin:2px 2px 4px}
+.dk-mt{font:600 17px Inter,sans-serif;margin:0 2px 14px;padding-bottom:14px;border-bottom:1px solid var(--panel-bd)}
+.dk-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
+.dk-st div{border:1px solid var(--panel-bd);border-radius:10px;background:var(--panel);padding:10px 8px;text-align:center}
+.dk-st b{display:block;font:800 22px Orbitron,sans-serif;color:var(--cy)}.dk-st div:first-child b{color:var(--gr)}.dk-st div:last-child b{color:var(--or)}
+.dk-st span{font:500 10px 'DM Mono',monospace;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+.dk-eye{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:8px 6px 14px}
+.dk-eye svg{width:40px;height:40px;fill:none;stroke:var(--tx);stroke-width:1.6}
+.dk-eye b{font:700 15px Orbitron,sans-serif;letter-spacing:.12em;color:var(--cy)}
+.dk-eye p{margin:0;font:400 13px/1.7 'DM Mono',monospace;color:var(--tx)}
+.dk-tip{display:block;width:100%;margin:0 0 10px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,154,60,.35);background:rgba(255,154,60,.08);color:var(--or);font:500 14px/1.5 Inter,sans-serif;text-align:center;cursor:pointer}
+.dk-tip b{font-weight:800}
+html.light .dk-tip{color:#b5560a}
+.dk-deck{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(0,200,255,.55);background:linear-gradient(168deg,rgba(255,255,255,.06),rgba(0,200,255,.08));color:var(--cy);font:700 15px Orbitron,sans-serif;letter-spacing:.1em;cursor:pointer}
+html.light .dk-deck{background:linear-gradient(168deg,#fff,rgba(0,163,204,.10))}
+.dk-deck svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}.dk-deck span{flex:1;text-align:left}
+.dk-deck em{font:700 12px 'DM Mono',monospace;font-style:normal;padding:3px 10px;border-radius:12px;background:rgba(0,200,255,.15)}
+#deskAsk{flex:none;display:flex;align-items:center;gap:12px;margin:0 20px 14px;padding:12px 14px;border-radius:14px}
+#deskAsk input{flex:1;min-width:0;height:52px;border-radius:10px;border:1px solid var(--panel-bd);background:var(--field,rgba(255,255,255,.06));color:var(--tx);font:400 17px Inter,sans-serif;padding:0 16px}
+html.light #deskAsk input{background:#fff}
+#deskAsk .send{width:64px;height:70px;flex:none;border:0;cursor:pointer;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#ffb36b,#ff8a1e 55%,#d9640a);color:#2a1300;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+#deskAsk .send:hover{transform:scale(1.06)}#deskAsk .send svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+
+html:not(.dj-locked) body.in-app:not(.desk) > .dj-appbar,html:not(.dj-locked) body.in-app:not(.desk) > .dj-pic,html.dj-locked #sheetBox{display:none}
 .wrap{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px;gap:10px}
 .mono{font:500 11px 'DM Mono',monospace;letter-spacing:.6px;color:var(--o-mute)}
@@ -159,6 +215,9 @@ html.light .sheet{background:#fff}
 <div class="dj-pic"></div>
 <header class="dj-appbar dj"></header>
 
+<!-- the desk toolbar: green to start, orange to act, blue for tools (as 2DSUITE) -->
+<nav class="dj-toolbar desk-only" id="deskBar" aria-label="2Dops"><div class="dj-grp gr"><button class="dj-hxb" data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="lbl">Today</span></button><button class="dj-hxb" data-v="create"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg><span class="lbl">Create</span></button><button class="dj-hxb" data-v="calendar"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="lbl">Calendar</span></button></div><div class="dj-grp or"><button class="dj-hxb" data-v="reviews"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span class="lbl">Reviews</span></button><button class="dj-hxb" data-v="brand"><svg viewBox="0 0 24 24"><path d="M20 12.5l-7.5 7.5L4 11.5V4h7.5z"/><circle cx="8" cy="8" r="1.3"/></svg><span class="lbl">Brand</span></button></div><div class="dj-grp cy"><button class="dj-hxb" data-v="web"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.6 0 17M12 3.5c-2.6 2.4-2.6 14.6 0 17"/></svg><span class="lbl">Websites</span></button><button class="dj-hxb" data-v="leads"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span class="lbl">Leads</span></button></div></nav>
+
 <!-- the whole start is one link -->
 <main class="dj dj-gate hide" id="vOnboard" data-dj-app>
   <section class="dj-panel dj-gatecard">
@@ -182,6 +241,9 @@ html.light .sheet{background:#fff}
   </section>
 </main>
 
+<div id="desk">
+<aside class="dj-panel desk-only" id="deskL" aria-label="Your business"></aside>
+<div id="deskMid"><div id="deskPane">
 <div class="wrap hide" id="wrap" data-dj-app>
   <header class="top" id="appbar"></header>
   <main id="vApp"></main>
@@ -189,6 +251,11 @@ html.light .sheet{background:#fff}
 
 <!-- Websites and Leads: what 2Dforge was (websites.js) -->
 <main class="dj dj-page nar hide" id="vForge" data-dj-app></main>
+</div>
+<form class="dj-panel desk-only" id="deskAsk" autocomplete="off"><input id="deskQ" placeholder="What do you want to post? A dish, an offer, a date..." aria-label="What do you want to post?"><button class="send" type="submit" aria-label="Write the post"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+</div>
+<aside class="dj-panel desk-only" id="deskR" aria-label="Today"></aside>
+</div>
 
 <nav class="tabs hide" id="tabs" data-dj-app><div class="in">
   <button data-v="today" class="on">Today</button>
@@ -257,13 +324,42 @@ function head(){
 function go(v){
   view = v;
   document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.v === v); });
-  if (v === 'web' || v === 'leads'){ show('vForge'); window.scrollTo(0, 0); Forge.open(v === 'web' ? 'mine' : 'leads'); return; }
+  if (v === 'web' || v === 'leads'){ show('vForge'); window.scrollTo(0, 0); Forge.open(v === 'web' ? 'mine' : 'leads'); desk(); return; }
   if (!S.biz){ show('vOnboard'); return; } // the other five are about one business: its link comes first
   if (!inApp()) show('vApp');
   var m = $('vApp'); m.innerHTML = (R[v] || R.today)(); m.classList.toggle('fm', focusOn()); document.querySelector('.wrap').classList.toggle('wide', v === 'create'); m.classList.remove('sweep'); void m.offsetWidth; m.classList.add('sweep');
-  head(); $('tabs').classList.toggle('hide', focusOn()); swipe();
+  head(); $('tabs').classList.toggle('hide', focusOn()); swipe(); desk(); if (document.body.classList.contains('desk')) $('deskPane').scrollTop = 0;
   window.scrollTo(0, 0); if (v === 'create') prerender();
 }
+// ---- the desk (computer screens): drawn after every screen change, from the same state as the phone screens
+var DESK_W = 1100;
+function deskOn(){ return window.innerWidth >= DESK_W && !!S.biz && !document.documentElement.classList.contains('dj-locked'); }
+function desk(){
+  var on = deskOn(); document.body.classList.toggle('desk', on); $('appbar').style.display = on && !focusOn() ? 'none' : ''; if (!on) return; // the left panel carries the business on a computer
+  document.querySelectorAll('#deskBar .dj-hxb').forEach(function(b){ b.classList.toggle('on', b.dataset.v === view); });
+  var ready = readyPosts(), appr = (S.pieces || []).filter(function(p){ return p.status === 'approved'; }), revs = (S.biz.reviews || []).filter(function(x){ return !x.posted; });
+  var me = DjinjaApp.member() || {}, who = me.name || me.email || 'Not signed in', lk = Object.keys(linksOf()).length;
+  var look = function(k, t, on){ return '<button class="dk-it' + (on ? ' on' : '') + '" data-act="deskLook" data-k="' + k + '">' + t + '</button>'; };
+  $('deskL').innerHTML = '<div class="dk-h">Your business</div>' +
+    '<button class="dk-it on" data-act="sheet"><b>' + esc(fact('name')) + ' <i>' + (S.biz.sample ? 'SAMPLE' : 'ON') + '</i></b><small>' + esc(ratingLine() || '') + '</small></button>' +
+    look('a', 'Night glass', !light() && !S.focus) + look('b', 'Daylight', light() && !S.focus) + look('c', 'One card at a time', !!S.focus) +
+    '<div class="dk-gap"></div><div class="dk-h">Ready to approve</div>' +
+    (ready.length ? ready.slice(0, 6).map(function(p){ return '<button class="dk-it ses" data-act="deskGo" data-v="today" title="' + esc(headlineOf(p)) + '">' + esc(headlineOf(p)) + '</button>'; }).join('') : '<p class="mono" style="margin:0 4px">Nothing waiting.</p>') +
+    '<div class="dk-fill"></div><button class="dk-me" data-act="sheet"><span class="av">' + esc(initials(me.name || me.email || '?') || '?') + '</span><span><b>' + esc(who) + '</b><small>' + (me.email && me.name ? esc(me.email) : 'Djinja-C account') + '</small></span></button>';
+  var wins = quickWins();
+  $('deskR').innerHTML = '<div class="dk-mp">Today</div><div class="dk-mt">' + esc(fact('name')) + '</div>' +
+    '<div class="dk-st"><div><b>' + ready.length + '</b><span>Ready</span></div><div><b>' + appr.length + '</b><span>Approved</span></div><div><b>' + revs.length + '</b><span>Reviews</span></div></div>' +
+    '<div class="dk-h">Quick wins</div>' +
+    '<div class="dk-eye"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>YOUR LISTING</b><p>What 2Dops found missing<br>on your listing and pages.</p></div>' +
+    (wins.length ? wins.map(function(w){ return '<button class="dk-tip" data-act="sheet">' + esc(w.a) + '</button>'; }).join('') : '<div class="dk-tip">Nothing missing found.</div>') +
+    '<div class="dk-fill"></div><button class="dk-deck" data-act="sheet"><svg viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/></svg><span>Accounts</span><em>' + lk + ' linked</em></button>';
+}
+$('deskBar').addEventListener('click', function(e){ var b = e.target.closest('.dj-hxb'); if (b) go(b.dataset.v); });
+$('deskAsk').addEventListener('submit', function(e){
+  e.preventDefault(); var q = $('deskQ').value.trim(); if (!q) { $('deskQ').focus(); return; }
+  var d = draft(); d.note = q; save(); $('deskQ').value = ''; go('create'); generate('both'); // the same as Create's own "Generate" with the note filled in
+});
+window.addEventListener('resize', function(){ var was = document.body.classList.contains('desk'); if (was !== deskOn()) desk(); });
 function start(){ head(); if (!S.biz){ show('vOnboard'); return; } show('vApp'); go(view); }
 
 function timeOf(p){ return p.time || TIMES[p.channel] || '12:00'; }
@@ -763,6 +859,8 @@ document.addEventListener('click', function(e){
   else if (a === 'accOut'){ if (S.conn){ delete S.conn; save(); } DjinjaAccount.signOut(); } // whoever signs in here next cannot post to this Page
   else if (a === 'focus'){ S.focus = !S.focus; S.focusDone = 0; save(); closeSheet(); go('today'); }
   else if (a === 'sheet'){ openSheet(); }
+  else if (a === 'deskGo'){ go(b.dataset.v); }
+  else if (a === 'deskLook'){ var k = b.dataset.k; S.focus = k === 'c'; S.focusDone = 0; save(); if (k !== 'c') DjinjaApp.setTheme(k === 'b' ? 'light' : 'dark'); go('today'); }
   else if (a === 'webBuild'){ go('web'); Forge.build(S.biz); }
   else if (a === 'pickNet'){ readDraft(); draft().channel = b.dataset.n; save(); rerender(); if (!connState(netOf(b.dataset.n)).cls) openConnect(b.dataset.n); }
   else if (a === 'pickType'){ readDraft(); draft().type = b.dataset.t; save(); rerender(); }
@@ -851,7 +949,7 @@ DjinjaApp.start({
     { title: 'Apps', rows: [
       { icon: 'apps', text: 'All apps', href: 'https://djinja-c.com/account.html' } ] } ]; },
   onMember: function(me){
-    if (!me) return; Forge.redraw();
+    desk(); if (!me) return; Forge.redraw();
     if (wantLink){ var l = wantLink; wantLink = ''; go('web'); Forge.read(l); }
   }
 }).then(function(me){ if (me && !(me.apps && me.apps['2dops'])) location.replace('https://djinja-c.com/account.html'); });
