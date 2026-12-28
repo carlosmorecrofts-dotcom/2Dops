@@ -89,3 +89,8 @@ Deploy: the Cloudflare token from `..\Djinja\.env`, account `4dec8ba51b5773b42b3
   sign-in is live.
 - After changing a file in `site/`, raise `VERSION` in `site/sw.js`. The worker removes only its own old copies: the
   other apps on djinja-c.com keep theirs in the same place.
+
+## 2026-12-28: 2Dforge is inside, and only Djinja-C uses it
+
+- Two more tabs, Websites and Leads (`site/websites.js`, `site/websites.css`, `functions/api/site.js`, `prospects.js`, `photo.js`).
+- The lock is on (`ACCESS = "paid"` in `wrangler.toml`). The website link sent to a business stays public.
