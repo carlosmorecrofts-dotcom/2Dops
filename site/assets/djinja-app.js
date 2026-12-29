@@ -191,7 +191,7 @@
     box.replaceChildren(cols, foot);
   }
   // what is paid, the largest first: 'Studio', 'Business', or the one app somebody took alone
-  var NAMES = { pro: 'Pro', studio: 'Studio', enterprise: 'Enterprise', business: 'Business', '2dsite': '2DSite', '2dweb': '2DWeb', 'live-translate': '2Dtranslation', '2dops': '2Dops', '2dforge': '2Dforge', '2ddj': '2DDJ' };
+  var NAMES = { pro: 'Pro', studio: 'Studio', enterprise: 'Enterprise', business: 'Business', '2dsite': '2DSite', '2dweb': '2DWeb', 'live-translate': '2DTranslate', '2dops': '2Dops', '2dforge': '2Dforge', '2ddj': '2DDJ', '2lemond': '2Lemond' };
   function planName(m) { var id = m.plans && m.plans[0] ? m.plans[0].id : m.plan; return id ? NAMES[id] || id : 'Free'; }
   function menuButton() { return bar && bar.querySelector('.dj-menubtn'); }
   function openMenu() { drawMenu(); box.classList.add('open'); menuButton().classList.add('on'); menuButton().setAttribute('aria-expanded', 'true'); }
