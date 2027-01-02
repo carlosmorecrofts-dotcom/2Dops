@@ -94,3 +94,20 @@ Deploy: the Cloudflare token from `..\Djinja\.env`, account `4dec8ba51b5773b42b3
 
 - Two more tabs, Websites and Leads (`site/websites.js`, `site/websites.css`, `functions/api/site.js`, `prospects.js`, `photo.js`).
 - The lock is on (`ACCESS = "paid"` in `wrangler.toml`). The website link sent to a business stays public.
+
+## 2027-01-02: the map of Leads, the size of the buttons, the payment link
+
+- **Leads** (`site/websites.js`, `functions/api/prospects.js`): every type of business is a button and one press
+  searches. It asks Google Maps for the town typed, or for the piece of map on screen when the person moved the map or
+  pressed "Search here". Google gives at most 60 for one question, so a full answer is asked again in four quarters:
+  up to about 300, nobody twice, never more than 15 questions a press. A press during a search is done next.
+- What one press costs: 1 to 15 questions at Google's "Text Search Enterprise" price (on 2027-01-02: 1,000 a month
+  free, then $35 per 1,000). In credits: 3.5 for each page of 20, at most 53 (`CREDITS.page` in `functions/api/_lib.js`).
+- One map is kept for the whole visit (`MAP`, `MAPEL`) and put back after every redraw. Full screen = `body.mapfull`
+  plus the browser's own full screen; if the browser refuses, the map still fills the window.
+- OPEN: Google allows its place results only on a Google map, and this one is OpenStreetMap. Changing it needs a browser
+  key for the Maps JavaScript API, limited to djinja-c.com. https://developers.google.com/maps/documentation/places/web-service/policies
+- **Size**: `--o-z` on the page (80 to 200%), set by `setZoom`, remembered in `dops_zoom`. Heights in `vh` are divided by
+  it. Leaflet does not like a zoomed parent: the map undoes it (`zoom:calc(1 / var(--o-z))`).
+- **Payment link**: djinja-c.com makes it (`/api/account/builder/orders`), 2Dops only shows and copies it. No Stripe
+  address and no price is written in this app.
