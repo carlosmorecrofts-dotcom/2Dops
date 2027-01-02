@@ -122,7 +122,7 @@ export function pitchFor(f, link, what) {
     (f.rating ? 'Your ' + Number(f.rating).toFixed(1) + ' stars from ' + f.reviewCount + ' Google reviews are great, ' : 'Your Google reviews are great, ') +
     'but people searching for ' + (typeof what === 'string' && what ? what : f.category ? f.category.toLowerCase() : 'you') + (f.city ? ' in ' + f.city : '') + ' cannot find a website for you. ' +
     'So I made one with your photos and reviews, have a look: ' + link + ' ' +
-    'It is yours if you like it. Can I show you in 5 minutes?';
+    'If you like it, I can tell you how to get it. Can I show you in 5 minutes?';
 }
 
 // The business's own data, as 2Dops gathered it, in the shape Google Maps gives.

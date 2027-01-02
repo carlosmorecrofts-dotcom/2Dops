@@ -20,7 +20,12 @@
 <style>
 :root{--o-bg:#03060d;--o-bg2:#0b1a2a;--o-ink:#e8f0f8;--o-mute:#9fb3c8;--o-card:rgba(255,255,255,.04);--o-line:rgba(255,255,255,.12);--o-gr:#00ffaa;--o-or:#ff9a3c;--o-cy:#00c8ff;--o-rd:#ff2255;--o-onacc:#03060d;--o-grt:#00ffaa;--o-ort:#ffb978;--o-cyt:#7fe3ff;--o-sh:inset 0 1px 0 rgba(255,255,255,.08)}
 html.light{--o-bg:#f3f6f9;--o-bg2:#ffffff;--o-ink:#0d1b2a;--o-mute:#4a5d70;--o-card:#ffffff;--o-line:#dfe7ee;--o-gr:#009966;--o-or:#ff9a3c;--o-cy:#00a3cc;--o-rd:#d0103a;--o-onacc:#ffffff;--o-grt:#00664a;--o-ort:#a14f00;--o-cyt:#005a75;--o-sh:0 6px 24px rgba(13,27,42,.07)}
+:root{--o-z:1} /* the size chosen with - 100% + in the bar */
 *{box-sizing:border-box}
+/* 2DSUITE's zoom control, in the bar and on the full screen map */
+.zoom-pill{display:inline-flex;align-items:center;height:30px;border:1px solid rgba(var(--c-cy),.25);border-radius:20px;overflow:hidden}
+.zoom-pill button{height:100%;min-width:34px;padding:0 8px;border:0;background:none;color:var(--cy);font:500 12px var(--mono);cursor:pointer}
+.zoom-pill button:hover{background:rgba(var(--c-cy),.12)}
 /* The door, the start and the learning screen wear the shared look. From here on the page is Carlos's canvas, approved
    as it is: the shared bar and picture step aside, and its rules stay inside .wrap, #tabs and #sheetBox. */
 body{margin:0;color:var(--tx);font-family:var(--sans)}
@@ -31,11 +36,17 @@ html.light:not(.dj-locked) body.dj-app.in-app{background:var(--o-bg)}
    a slim hexagon rail on the left, the ads first and big in the middle, plain lines on the right, no frames. 800 wide and up. */
 #desk,#deskMid,#deskPane{display:contents}.desk-only{display:none}
 html:not(.dj-locked) body.dj-app.in-app.desk{background:none;color:var(--tx);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+/* Websites and Leads fill the window too: the bar and the rail stay, the screen between them scrolls */
+body.desk:not(.in-app){height:100vh;overflow:hidden;display:flex;flex-direction:column}
+html:not(.light){color-scheme:dark}
 body.desk > .dj-appbar{flex:none}
 body.desk .desk-only{display:revert}
-body.desk #desk{display:grid;grid-template-columns:66px minmax(0,1fr) 268px;flex:1;min-height:0;position:relative;z-index:1}
-@media (max-width:1150px){body.desk #desk{grid-template-columns:66px minmax(0,1fr)}body.desk #deskR{display:none!important}}
-@media (max-height:820px){body.desk #deskAds .one{width:136px}}
+body.desk #desk{display:grid;grid-template-columns:calc(66px * var(--o-z)) minmax(0,1fr) calc(268px * var(--o-z));flex:1;min-height:0;position:relative;z-index:1}
+body.desk #desk > *,body:not(.desk) .wrap,body:not(.desk) #vForge,.sheet{zoom:var(--o-z)}
+/* .slim: no room for the right column, .low: a low screen, .leads: the map takes the room (set by applyZoom and desk) */
+body.desk.slim #desk,body.desk.leads #desk{grid-template-columns:calc(66px * var(--o-z)) minmax(0,1fr)}
+body.desk.slim #deskR,body.desk.leads #deskR,body.desk.leads #deskTop,body.desk.leads #deskAsk{display:none!important}
+body.desk.low #deskAds .one{width:136px}
 body.desk #deskBar{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:12px 0;overflow:auto;border-right:1px solid var(--panel-bd);background:var(--panel)}
 body.desk #deskBar .dj-grp{zoom:.78;flex-direction:column;gap:2px;padding:0;border:0;background:none;box-shadow:none}
 body.desk #deskBar .dj-grp::before,body.desk #deskBar .dj-grp::after{display:none}
@@ -58,7 +69,7 @@ body.desk #deskAds{display:flex;gap:12px;flex:none;overflow-x:auto;padding:6px 2
 #deskAds .one .ad{border-radius:14px}
 #deskAds .one i{position:absolute;top:8px;left:8px;z-index:3;font:700 10px 'DM Mono',monospace;font-style:normal;letter-spacing:.06em;padding:3px 7px;border-radius:8px;background:rgba(3,6,13,.66);color:#fff;text-transform:uppercase}
 #deskAds .one i.ok{background:var(--gr);color:#03060d}
-body.desk #deskPane{display:block;flex:1;min-height:0;overflow:auto;padding:4px 22px 10px;color:var(--o-ink);font:15px/1.45 Inter,system-ui,sans-serif}
+body.desk #deskPane{display:block;flex:1;min-height:0;overflow:hidden auto;padding:4px 22px 10px;color:var(--o-ink);font:15px/1.45 Inter,system-ui,sans-serif}
 body.desk #deskPane .wrap{max-width:760px;min-height:0;background:color-mix(in srgb,var(--o-bg) 94%,transparent);border-radius:16px;padding:6px 4px 0;box-shadow:0 8px 30px rgba(0,0,0,.18)}
 html.light body.desk #deskPane .wrap{background:rgba(255,255,255,.94);box-shadow:0 8px 30px rgba(13,27,42,.10)}
 body.desk #deskPane .wrap.wide{max-width:1000px}
@@ -87,17 +98,17 @@ html.light #deskAsk input{background:#fff}
 #adView{position:fixed;inset:0;z-index:2147483000;background:rgba(3,6,13,.94);display:flex;align-items:center;justify-content:center;gap:28px;padding:24px;color:#e8f0f8}
 #adView .big{height:min(86vh,1000px);aspect-ratio:4/5;max-width:62vw}
 #adView .big .ad{height:100%;width:100%;border-radius:18px}
-#adView .side{width:min(340px,30vw);display:flex;flex-direction:column;gap:10px;font:15px/1.5 Inter,sans-serif}
+#adView .side{width:min(calc(340px * var(--o-z)),30vw);display:flex;flex-direction:column;gap:10px;font:calc(15px * var(--o-z))/1.5 Inter,sans-serif}
 #adView .side .k{font:600 11px 'DM Mono',monospace;letter-spacing:.1em;color:#7fe3ff;text-transform:uppercase}
 #adView .side p{margin:0;white-space:pre-wrap;max-height:50vh;overflow:auto}
-#adView .row{display:flex;gap:8px}
-#adView button{height:40px;min-width:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+#adView .row{display:flex;flex-wrap:wrap;gap:8px}
+#adView button{height:calc(40px * var(--o-z));min-width:40px;padding:0 14px;border-radius:calc(20px * var(--o-z));border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:600 calc(14px * var(--o-z)) Inter,sans-serif;cursor:pointer}
 #adView button:hover{border-color:#00c8ff}
 #adView .x{position:absolute;top:18px;right:18px}
 @media (max-width:760px){#adView{flex-direction:column;gap:12px}#adView .big{height:auto;width:92vw;max-width:none}#adView .side{width:92vw}}
 
 html:not(.dj-locked) body.in-app:not(.desk) > .dj-appbar,html:not(.dj-locked) body.in-app:not(.desk) > .dj-pic,html.dj-locked #sheetBox{display:none}
-.wrap{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.wrap{max-width:430px;margin:0 auto;min-height:calc(100vh / var(--o-z));display:flex;flex-direction:column}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px;gap:10px}
 .mono{font:500 11px 'DM Mono',monospace;letter-spacing:.6px;color:var(--o-mute)}
 :where(.wrap) h1{margin:0;font:900 24px/1.2 Orbitron}:where(.wrap) h1 .a{color:var(--o-gr)}
@@ -176,7 +187,7 @@ nav.tabs button.on{color:var(--o-grt);font-weight:700}
 .wB{padding:12px;border-radius:16px;background:#fff;border:1px solid #e1e8ef;display:flex;align-items:center;gap:10px}.wB p{margin:0;flex:1;font-size:13px;line-height:1.4;color:#0d1b2a}.wB p b{color:#005a75}
 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* C */
-.fC{display:flex;flex-direction:column;min-height:calc(100vh - 70px)}
+.fC{display:flex;flex-direction:column;min-height:calc(100vh / var(--o-z) - 70px)}
 .fC .bar2{display:flex;gap:6px;padding:0 4px 14px}.fC .bar2 i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.15)}.fC .bar2 i.on{background:#00ffaa}
 .fC h1{margin:0 4px 12px;font:900 20px/1.25 Orbitron}.fC h1 i{font-style:normal;color:#00ffaa}
 .fC article{flex:1;border-radius:24px;background:rgba(255,255,255,.04);border:1px solid rgba(0,255,170,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
@@ -193,7 +204,7 @@ nav.tabs button{height:46px;font:11px Inter;color:#9fb3c8;padding:10px 6px 0;fle
 html.light nav.tabs{background:#fff;border-top:1px solid #e1e8ef}html.light nav.tabs button{color:#4a5d70}html.light nav.tabs button.on{color:#00664a;font-weight:700}
 /* the account sheet, opened from the business avatar */
 .veil{position:fixed;inset:0;background:rgba(3,6,13,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--o-bg);border-top-left-radius:22px;border-top-right-radius:22px;border:1px solid var(--o-line);padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sheet{width:100%;max-width:560px;max-height:calc(88vh / var(--o-z));overflow:auto;background:var(--o-bg);border-top-left-radius:22px;border-top-right-radius:22px;border:1px solid var(--o-line);padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 html.light .sheet{background:#fff}
 .sheet h2{margin:0;font:900 16px Orbitron}.seg{display:flex;gap:8px}.seg button,.seg .btn{flex:1}.seg button.on{border-color:var(--o-gr);color:var(--o-grt);font-weight:700}
 .net{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--o-line)}.net:first-of-type{border-top:0}
@@ -211,7 +222,7 @@ html.light .sheet{background:#fff}
 .aiBig{height:50px;border-radius:12px;border:0;background:var(--o-cy);color:var(--o-onacc);font:700 15px Inter;cursor:pointer}.aiS{height:28px;border-radius:14px;border:1px solid var(--o-cy);background:none;color:var(--o-cyt);font:600 11px Inter;padding:0 10px;cursor:pointer;flex:none}.aiBig[disabled],.aiS[disabled]{opacity:.6;cursor:default}
 .lab{display:flex;align-items:center;justify-content:space-between;gap:8px}.cnt{margin-left:6px}.cnt.over{color:var(--o-or)}
 .lnk{background:none;border:0;height:auto;padding:4px 0;color:var(--o-cyt);font:500 13px Inter;text-decoration:underline;cursor:pointer;align-self:flex-start}.pvf{display:flex;align-items:center;justify-content:space-between;gap:8px}.strip .up svg{color:var(--o-gr)}
-.sheet.cam video{width:100%;border-radius:14px;background:#000;max-height:62vh;display:block}.ok{color:var(--o-grt);margin:0;line-height:1.5}.net .nm .on{color:var(--o-grt)}.net .nm .lk{color:var(--o-cyt)}
+.sheet.cam video{width:100%;border-radius:14px;background:#000;max-height:calc(62vh / var(--o-z));display:block}.ok{color:var(--o-grt);margin:0;line-height:1.5}.net .nm .on{color:var(--o-grt)}.net .nm .lk{color:var(--o-cyt)}
 .mock .ad{container-type:inline-size}.mock .ad .tx{left:6cqw;right:6cqw;bottom:5cqw;gap:1.2cqw}.mock .ad .tx b{font-size:6.5cqw}.mock .ad .tx span{font-size:2.4cqw;letter-spacing:.24cqw}.mock.tt .ad .tx b{font-size:8cqw}.mock .ad.none .tx{bottom:0}
 .ph{position:relative;overflow:hidden;background:#0d1e24;display:flex;align-items:center;justify-content:center}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph span{font:400 12px Inter;color:#5b8a9a}html.light .ph{background:#e2e8ef}html.light .ph span{color:#6b7f8f}.cB .th .ph{width:100%;height:100%}#fcard .ph{flex:1;min-height:0}html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 #tabs{padding-left:max(0px,calc(50% - 215px));padding-right:max(0px,calc(50% - 215px))}
@@ -225,9 +236,10 @@ html.light .sheet{background:#fff}
 </style>
 </head>
 <body class="dj-app" style="--dj-pic:url(./app-hex.jpg)">
-<script>try{if(JSON.parse(localStorage.getItem('dops_state_v1')).biz)document.body.classList.add('in-app')}catch(e){}/* straight to Today: the shared bar never shows above it */</script>
+<script>try{if(JSON.parse(localStorage.getItem('dops_state_v1')).biz)document.body.classList.add('in-app')}catch(e){}/* straight to Today: the shared bar never shows above it */
+try{document.documentElement.style.setProperty('--o-z',(+localStorage.getItem('dops_zoom')||100)/100)}catch(e){}</script>
 <div class="dj-pic"></div>
-<header class="dj-appbar dj"></header>
+<header class="dj-appbar dj"><div class="dj-tools"><span class="zoom-pill" role="group" aria-label="Size"><button type="button" data-zoom="-10" title="Smaller" aria-label="Smaller">-</button><button type="button" class="zoom-now" data-zoom="0" title="Back to 100%">100%</button><button type="button" data-zoom="10" title="Bigger" aria-label="Bigger">+</button></span></div></header>
 
 
 
@@ -338,13 +350,25 @@ function head(){
 function go(v){
   view = v;
   document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.v === v); });
-  if (v === 'web' || v === 'leads'){ show('vForge'); window.scrollTo(0, 0); Forge.open(v === 'web' ? 'mine' : 'leads'); desk(); return; }
+  if (v === 'web' || v === 'leads'){ show('vForge'); window.scrollTo(0, 0); desk(); $('deskPane').scrollTop = 0; Forge.open(v === 'web' ? 'mine' : 'leads'); return; }
   if (!S.biz){ show('vOnboard'); return; } // the other five are about one business: its link comes first
   if (!inApp()) show('vApp');
   var m = $('vApp'); m.innerHTML = (R[v] || R.today)(); m.classList.toggle('fm', focusOn()); document.querySelector('.wrap').classList.toggle('wide', v === 'create'); m.classList.remove('sweep'); void m.offsetWidth; m.classList.add('sweep');
   head(); $('tabs').classList.toggle('hide', focusOn()); swipe(); desk(); if (document.body.classList.contains('desk')) $('deskPane').scrollTop = 0;
   window.scrollTo(0, 0); if (v === 'create') prerender();
 }
+// ---- bigger or smaller (Carlos, 2027-01-02): 2DSUITE's zoom control. Everything under the bar follows --o-z; the bar keeps its
+// size, so the button stays under the pointer. Never so big that the computer screens fall apart.
+var ZOOM = 100; try { ZOOM = +localStorage.getItem('dops_zoom') || 100; } catch(e){}
+function zoomMost(){ return window.innerWidth < DESK_W ? 140 : Math.max(110, Math.min(200, Math.floor(window.innerWidth / 64) * 10)); }
+function zoomPill(){ return document.querySelector('.dj-tools .zoom-pill').outerHTML; }
+function setZoom(n){ var most = zoomMost(); if (n > most) toast('This is the biggest that fits this screen'); ZOOM = Math.max(80, Math.min(most, n)); try { localStorage.setItem('dops_zoom', ZOOM); } catch(e){} applyZoom(); }
+function applyZoom(){
+  var z = Math.min(ZOOM, zoomMost()), b = document.body.classList; document.documentElement.style.setProperty('--o-z', z / 100);
+  document.querySelectorAll('.zoom-now').forEach(function(x){ x.textContent = z + '%'; });
+  b.toggle('slim', window.innerWidth * 100 / z < 1150); b.toggle('low', window.innerHeight * 100 / z < 820); Forge.redraw();
+}
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-zoom]'); if (b) setZoom(+b.dataset.zoom ? Math.min(ZOOM, zoomMost()) + +b.dataset.zoom : 100); });
 // ---- the desk (computer screens): drawn after every screen change, from the same state as the phone screens
 var DESK_W = 800;
 function deskOn(){ return window.innerWidth >= DESK_W && !!S.biz && !document.documentElement.classList.contains('dj-locked'); }
@@ -352,7 +376,7 @@ function deskOn(){ return window.innerWidth >= DESK_W && !!S.biz && !document.do
 function adList(){ var all = (S.pieces || []).filter(function(p){ return p.status === 'ready' || p.status === 'approved'; }); return all.filter(function(p){ return p.status === 'ready'; }).concat(all.filter(function(p){ return p.status === 'approved'; })); }
 var FS_IC = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 function desk(){
-  var on = deskOn(); document.body.classList.toggle('desk', on); $('appbar').style.display = on && !focusOn() ? 'none' : ''; if (!on) return;
+  var on = deskOn(); document.body.classList.toggle('desk', on); document.body.classList.toggle('leads', view === 'leads'); $('appbar').style.display = on && !focusOn() ? 'none' : ''; if (!on) return;
   document.querySelectorAll('#deskBar .dj-hxb').forEach(function(b){ b.classList.toggle('on', b.dataset.v === view); });
   var ready = readyPosts(), appr = (S.pieces || []).filter(function(p){ return p.status === 'approved'; }), revs = (S.biz.reviews || []).filter(function(x){ return !x.posted; }), ads = adList();
   var me = DjinjaApp.member() || {}, lk = Object.keys(linksOf()).length;
@@ -388,8 +412,8 @@ $('deskAsk').addEventListener('submit', function(e){
   e.preventDefault(); var q = $('deskQ').value.trim(); if (!q) { $('deskQ').focus(); return; }
   var d = draft(); d.note = q; save(); $('deskQ').value = ''; go('create'); generate('both'); // the same as Create's own "Generate" with the note filled in
 });
-window.addEventListener('resize', function(){ var was = document.body.classList.contains('desk'); if (was !== deskOn()) desk(); });
-function start(){ head(); if (!S.biz){ show('vOnboard'); return; } show('vApp'); go(view); }
+window.addEventListener('resize', function(){ applyZoom(); var was = document.body.classList.contains('desk'); if (was !== deskOn()) desk(); });
+function start(){ applyZoom(); head(); if (!S.biz){ show('vOnboard'); return; } show('vApp'); go(view); }
 
 function timeOf(p){ return p.time || TIMES[p.channel] || '12:00'; }
 function stars(n){ return n ? new Array(Math.round(n) + 1).join('★') : ''; }
@@ -593,6 +617,7 @@ function openSheet(){
   d.innerHTML = '<div class="veil" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Your business">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>' + esc(fact('name')) + '</h2><button data-act="closeSheet">Close</button></div>' +
     '<span class="mono">LOOK</span><div class="seg"><button data-act="theme" data-t="light" class="' + (light() ? 'on' : '') + '">Light</button><button data-act="theme" data-t="dark" class="' + (light() ? '' : 'on') + '">Dark</button><button data-act="focus" class="' + (S.focus ? 'on' : '') + '">One at a time</button></div>' +
+    '<span class="mono">SIZE</span><div class="seg"><button data-zoom="-10">Smaller</button><button class="zoom-now" data-zoom="0">' + Math.min(ZOOM, zoomMost()) + '%</button><button data-zoom="10">Bigger</button></div>' +
     '<span class="mono">DJINJA-C ACCOUNT</span><div class="net"><div class="nm"><b>' + esc(me.email) + '</b><span>' + esc(planLine(me)) + '</span></div></div><div class="seg"><a class="btn" href="https://djinja-c.com/account.html">My account</a><button data-act="accOut">Sign out</button></div>' +
     '<span class="mono">ACCOUNTS</span><div>' + rows + '</div>' +
     '<p class="mono" style="line-height:1.5;letter-spacing:.2px">Every approved post opens the linked account, with the words copied. Posting by itself switches on as Meta, Google and TikTok approve 2Dops.</p>' +

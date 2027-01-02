@@ -3,22 +3,61 @@
 #vForge .line{display:flex;gap:10px;flex-wrap:wrap}#vForge .line .dj-field{flex:1;min-width:200px;width:auto}
 #vForge .dj-field{min-height:42px;font-size:15px}
 #vForge > .dj-h2{margin:0 0 6px}
-#vForge .kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
-#vForge .kinds .dj-card{padding:11px 13px;font:600 13px/1.25 var(--sans)}
-#vForge .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px}
-#vForge .tick{display:flex;align-items:center;gap:9px;margin-top:12px;color:var(--mu);font-size:14px;cursor:pointer}#vForge .tick input{width:18px;height:18px;accent-color:var(--gr)}
+#vForge .tick{display:flex;align-items:center;gap:9px;white-space:nowrap;color:var(--mu);font-size:14px;cursor:pointer}#vForge .tick input{width:18px;height:18px;accent-color:var(--gr)}
 #vForge .shot{width:100%;height:620px;margin-top:4px;border:1px solid var(--card-bd);border-radius:10px;display:block;background:#fff}
 #vForge .num{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ff9a3c;color:#2a1400;font:700 12px var(--sans)}
 #vForge .dj-li .acts{margin:0}#vForge .dj-li .cap{margin-top:3px;color:var(--mu);font-size:13px}
 #vForge .dj-li.hl{background:rgba(var(--c-gr),.10);border-radius:8px}
-#ldMap{height:360px;border-radius:10px;overflow:hidden;background:var(--s2)}
-#vForge .pin span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ff9a3c;color:#2a1400;font:700 12px var(--sans);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+/* ---- Leads is a map (Carlos, 2027-01-02): the search on top, the businesses found on the left, the map on the right.
+   websites.js measures the room: .two = list beside the map, .xl = the options beside the town. body.mapfull = full screen. */
+#vForge.lead{max-width:none}
+#vForge .lm-h{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;margin:0 0 10px}#vForge .lm-h > *{margin:0}
+#vForge .lm{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-areas:"find" "kinds" "opts" "map" "list"}
+#vForge .lm-find{grid-area:find;display:flex;flex-wrap:wrap;gap:8px}#vForge .lm-find .dj-field{flex:1 1 100%;width:auto;min-width:0}#vForge .lm-find .dj-cap{flex:1}
+#vForge .lm-kinds{grid-area:kinds;min-width:0}#vForge #ldWhat{margin-top:8px}
+#vForge .lm-a,#vForge .lm-b{display:contents}
+#vForge .lm-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}
+#vForge .lm-chips .dj-card{flex:none;display:inline-flex;align-items:center;width:auto;min-height:36px;padding:0 11px;font:600 13px/1.2 var(--sans);white-space:nowrap}
+#vForge .lm-opts{grid-area:opts;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:8px;align-items:center}#vForge:not(.two) #ldWeb{grid-column:1/-1}
+#vForge .lm-map{grid-area:map;position:relative;height:360px;border:1px solid var(--card-bd);border-radius:12px;overflow:hidden;background:var(--s2)}
+#vForge .lm-btns{position:absolute;z-index:1;top:10px;right:10px;left:56px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;pointer-events:none}#vForge .lm-btns > *{pointer-events:auto}
+#vForge .lm-btns .dj-cap,#vForge .lm-btns .zoom-pill{background:var(--s1);box-shadow:0 2px 10px rgba(0,0,0,.35)}#vForge .lm-btns .zoom-pill{display:none}
+#vForge .lm-list{grid-area:list;position:relative;min-width:0;border:1px solid var(--panel-bd);border-radius:12px;background:var(--panel);overflow:hidden}#vForge #ldList{padding:12px}
+#vForge #ldList > .dj-say{margin:0}#vForge .lm-n{margin:0 0 8px;color:var(--mu);font-size:14px}#vForge .lm-n b{color:var(--gr);font:800 20px var(--disp)}
+#vForge #ldList .dj-li{flex-wrap:wrap;gap:8px;padding:10px 4px}
+#vForge .to{display:flex;gap:12px;flex:1 1 100%;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#vForge .to .m{flex:1;min-width:0}#vForge .to .s,#vForge .to .cap{display:block}#vForge .to:hover b{color:var(--cy)}
+#vForge #ldList .acts{width:auto;padding-left:40px;gap:6px}
+#vForge.two .lm-chips{flex-wrap:wrap;overflow:visible}#vForge.two #ldWhat{max-width:420px}
+#vForge.two .lm-find .dj-field{flex:1 1 200px}#vForge.two .lm-find .dj-cap{flex:none}
+#vForge.two .lm-opts{display:flex;flex-wrap:wrap}#vForge.two .lm-opts .dj-field{width:auto;flex:0 1 auto}
+#vForge.two .lm{grid-template-columns:372px minmax(0,1fr);grid-template-areas:"find find" "opts opts" "kinds kinds" "list map";grid-template-rows:auto auto auto minmax(420px,1fr)}
+#vForge.two.xl .lm{grid-template-columns:372px minmax(0,1fr) auto;grid-template-areas:"find find opts" "kinds kinds kinds" "list map map";grid-template-rows:auto auto minmax(420px,1fr)}
+#vForge.two .lm-map{height:auto}#vForge.two #ldList{position:absolute;inset:0;overflow:auto;scrollbar-width:thin}
+body:not(.desk) #vForge.two .lm-map{min-height:max(420px,calc(100vh / var(--o-z) - 400px))}
+body.desk #vForge.lead{min-height:100%;display:flex;flex-direction:column;padding:8px 0 4px}body.desk #vForge.lead .lm{flex:1 0 auto}
+/* full screen: the search, the list on the left, the map. Nothing else. */
+body.mapfull{overflow:hidden}
+body.mapfull > .dj-appbar,body.mapfull #deskBar,body.mapfull nav.tabs,body.mapfull #vForge .lm-h,body.mapfull #ldCard{display:none!important}
+body.mapfull #vForge.lead{position:fixed;inset:0;z-index:60;width:auto;min-height:0;margin:0;padding:10px;display:flex;flex-direction:column;background:var(--bg)}
+body.mapfull #vForge .lm{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+body.mapfull #vForge .lm-map{order:1;flex:3 1 0;height:auto;min-height:0}body.mapfull #vForge .lm-list{order:2;flex:2 1 0;min-height:0;overflow:auto}body.mapfull #vForge:not(.two) .lm-opts{display:none}
+body.mapfull #vForge.two .lm{flex-direction:row}body.mapfull #vForge.two .lm-a,body.mapfull #vForge.two .lm-b{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+body.mapfull #vForge.two .lm-a{flex:0 0 400px}body.mapfull #vForge.two .lm-b{flex:1}body.mapfull #vForge.two .lm-list{flex:1;overflow:hidden}
+body.mapfull #vForge.two .lm-find .dj-field{flex:1 1 100%}body.mapfull #vForge.two .lm-find .dj-cap{flex:1}
+body.mapfull #vForge.two .lm-opts{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)}body.mapfull #vForge.two .lm-opts .dj-field{width:100%}
+body.mapfull #vForge .lm-btns .zoom-pill{display:inline-flex}
+/* the map itself is never stretched, so its streets stay sharp; its pins, buttons and pop-ups follow the chosen size */
+#ldSlot,#ldMap{position:absolute;inset:0}#ldMap{z-index:0;zoom:calc(1 / var(--o-z));background:var(--s2)}#ldSlot .dj-say{margin:60px 12px}
+#ldMap .leaflet-control-zoom,#ldMap .pop{zoom:var(--o-z)}#ldMap .pop{font:13px/1.5 var(--sans)}
+#vForge .pin span{display:grid;place-items:center;width:var(--px,28px);height:var(--px,28px);border-radius:50%;background:#ff9a3c;color:#2a1400;font:700 calc(var(--px,28px) * .42)/1 var(--sans);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#vForge .pin.has span,#vForge .num.has{background:#8fa3b5;color:#0d1b2a}
 #vForge .leaflet-popup-content-wrapper,#vForge .leaflet-popup-tip,#ldMap .leaflet-bar a{background:var(--s1);color:var(--tx)}#ldMap .leaflet-bar a{border-color:var(--card-bd)}
 #ldMap .leaflet-control-attribution{background:var(--plate);color:var(--mute)}#vForge .leaflet-popup-content .dj-cap{margin-top:8px}
 html:not(.light) #ldMap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
 #vForge .hide{display:none!important}
 @media(max-width:640px){#vForge .dj-li .acts{width:100%;padding-left:42px}}
-#vForge{padding-bottom:84px}
+body:not(.desk) #vForge{padding-bottom:84px}
 /* the tabs stay on top of these two screens */
 body:not(.in-app) nav.tabs{z-index:5;background:rgba(3,6,13,.94)}
 html.light body:not(.in-app) nav.tabs{background:#fff}

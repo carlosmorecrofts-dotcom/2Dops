@@ -255,8 +255,48 @@ console.log('\n== leads ==');
   check('website: no made-up prices or menus', !/(\$|\bRp|IDR|menu)/i.test(site.replace(/<script[\s\S]*?<\/script>/, '')));
   check('website: a bike rental gets a rent button', render(P({ primaryType: 'scooter_rental', internationalPhoneNumber: '+62 1' }), {}, 'b', 'https://x').includes('Rent on WhatsApp'));
   const msg = pitchFor(factsOf(place), 'https://link', false);
-  check('owner message: their rating, the website link, no price, no app they cannot have', msg.includes('4.7 stars from 220') && msg.includes('https://link') && !/2D/.test(msg) && !/[\u2013\u2014$]/.test(msg));
+  check('owner message: their rating, the website link, no price, no app they cannot have, and never sounding free', !/yours if|for free|a gift/i.test(msg) && msg.includes('4.7 stars from 220') && msg.includes('https://link') && !/2D/.test(msg) && !/[\u2013\u2014$]/.test(msg));
+  check('a built website has a payment link, made by djinja-c.com, and the builder sees what is paid (2027-01-02)', forge.includes("cap('or', 'ldPay', 'Payment link')") && forge.includes("cap('or', 'minePay', 'Payment link')") && forge.includes("DjinjaAccount.call('builder/orders'") && forge.includes('Not paid yet') && forge.includes('j.creator ? null : j.split') && !/buy\.stripe\.com/.test(forge));
   check("Leads tab: find, make the website, three styles, message, WhatsApp, download", html.includes("data-v=\"leads\"") && forge.includes("api('prospects'") && forge.includes("data-w=\"' + act") && forge.includes("Send on WhatsApp") && forge.includes("ldSave"));
+}
+
+console.log('\n== the map of Leads and the size of the buttons (2027-01-02) ==');
+{
+  const { onRequestPost, pick, boxOf, quarters, around } = await import('../functions/api/prospects.js');
+  const P = (i, o) => Object.assign({ id: 'p' + i, displayName: { text: 'B' + i }, rating: 4.6, userRatingCount: 90, businessStatus: 'OPERATIONAL', location: { latitude: -8.6 - ((i * 7) % 20) / 1000, longitude: 115.1 + ((i * 3 + Math.floor(i / 20) * 7) % 20) / 1000 } }, o);
+  // a stand-in for Google: gives 20 at a time and never more than 60 for one question, as the real one does
+  const run = async (all, body, broken) => {
+    const real = globalThis.fetch, asked = [];
+    globalThis.fetch = async (u, o) => {
+      const b = JSON.parse(o.body); asked.push(b); if (broken) return new Response('{}', { status: 403 });
+      const r = b.locationRestriction && b.locationRestriction.rectangle;
+      const here = (r ? all.filter((p) => p.location.latitude >= r.low.latitude && p.location.latitude <= r.high.latitude && p.location.longitude >= r.low.longitude && p.location.longitude <= r.high.longitude) : all).slice(0, 60), at = +(b.pageToken || 0);
+      return new Response(JSON.stringify({ places: here.slice(at, at + 20), nextPageToken: at + 20 < here.length ? String(at + 20) : undefined }));
+    };
+    const spent = [], env = { GOOGLE_PLACES_KEY: 'k', accountFetch: async (u, o) => { const b = JSON.parse(o.body); if (b.n) spent.push(b.n); return new Response(JSON.stringify({ ok: true, email: 'a@b.c' })); } };
+    try { const r = await onRequestPost({ env, request: new Request('http://x/', { method: 'POST', headers: { authorization: 'Bearer dj_' + 'a'.repeat(30) }, body: JSON.stringify(body) }) }); return { status: r.status, j: await r.json(), asked, spent }; } finally { globalThis.fetch = real; }
+  };
+  const many = Array.from({ length: 400 }, (_, i) => P(i)), few = many.slice(0, 25);
+  const a = await run(few, { kind: 'bike', area: 'Canggu', all: true, minRating: 0, minReviews: 0 });
+  check('a small answer: two questions, all 25, two pages of credits', a.j.leads.length === 25 && a.asked.length === 2 && !a.j.more && a.spent.join() === '7');
+  const b = await run(many, { kind: 'cafe', area: 'Canggu', all: true, minRating: 0, minReviews: 0 });
+  check('a full answer is asked again in its four quarters: far more than 60, nobody twice, never more than 15 questions', b.j.leads.length > 200 && new Set(b.j.leads.map((x) => x.id)).size === b.j.leads.length && b.asked.length === 15 && b.asked.slice(3).every((q) => q.locationRestriction) && b.j.more === true);
+  check('the credits of one press are never more than the account takes at once (100)', b.spent.join() === '53');
+  const box = { s: -8.61, w: 115.1, n: -8.6, e: 115.11 }, c = await run(many, { kind: 'cafe', box, area: 'ignored' });
+  check('a piece of the map: every question stays inside it, and the town is not used', c.asked.every((q) => q.locationRestriction && !/ignored| in /.test(q.textQuery)) && c.asked[0].locationRestriction.rectangle.low.latitude === box.s && c.asked[0].locationRestriction.rectangle.high.longitude === box.e);
+  check('too much map, or a broken piece, is refused before Google is asked', (await run(many, { kind: 'cafe', box: { s: -40, w: 100, n: 10, e: 130 } })).status === 400 && boxOf({ s: 1, w: 1, n: 0, e: 2 }) === null && boxOf({ s: '1', w: 1, n: 2, e: 2 }) === null && !(await run(many, { kind: 'cafe', box: { s: 5 } })).asked.length);
+  check('Google saying no costs nothing and says so', await run(many, { kind: 'cafe', area: 'Canggu' }, true).then((r) => r.status === 502 && !r.spent.length && /403/.test(r.j.error)));
+  check('the quarters fill the piece exactly', JSON.stringify(quarters({ s: 0, w: 0, n: 2, e: 2 })) === JSON.stringify([{ s: 0, w: 0, n: 1, e: 1 }, { s: 0, w: 1, n: 1, e: 2 }, { s: 1, w: 0, n: 2, e: 1 }, { s: 1, w: 1, n: 2, e: 2 }]));
+  check('one business far away does not stretch the town', around(few.concat(P(99, { location: { latitude: 51, longitude: 0 } }))).n < 0);
+  const mix = pick([P(1), P(2, { websiteUri: 'https://own.com' }), P(3, { websiteUri: 'https://instagram.com/x' })], 0, 0, true);
+  check('all: a business with a website comes too, marked, and a social page is not a website', mix.length === 3 && mix.filter((x) => x.web).map((x) => x.id).join() === 'p2' && mix.find((x) => x.id === 'p3').social && !mix.find((x) => x.id === 'p3').web);
+  check('an old copy of the app still gets only those without a website', (await run([P(1), P(2, { websiteUri: 'https://own.com' })], { kind: 'cafe', area: 'X', minRating: 4, minReviews: 10 })).j.leads.map((x) => x.id).join() === 'p1');
+  const css = read('site/websites.css');
+  check('every type of business is one button, one press searches, and a press during a search is done next', forge.includes("ldType: function(b){ S.leads.kind = b.dataset.k; ldSearch(); }") && forge.includes("if (L.busy){ next = { how: how }; go('leads'); return; }") && !/TOP\b/.test(forge));
+  check('the map: always on the screen, one map kept, search here, my location, full screen with the list on the left', ['id="ldSlot"', 'data-w="ldHere"', "'ldMe'", 'data-w="ldFull"', "classList.toggle('mapfull', v)", 'MAPEL.parentNode !== slot'].every((s) => forge.includes(s)) && css.includes('body.mapfull #vForge.two .lm-a{flex:0 0 400px}'));
+  check('the place of the person is only asked when they press My location', (forge.match(/geolocation\.getCurrentPosition/g) || []).length === 1 && !/geolocation/.test(html));
+  check('bigger or smaller: - 100% + in the bar, in the phone sheet and on the full screen map, and it is remembered', html.includes('<div class="dj-tools"><span class="zoom-pill"') && html.includes('data-zoom=\\"10\\"') === false && html.includes('<button data-zoom="10">Bigger</button>') && forge.includes('window.zoomPill') && html.includes("localStorage.setItem('dops_zoom', ZOOM)"));
+  check('screen heights follow the size, or the bigger screens would run off the window', !/(?:min-|max-)?height:(?:calc\()?\d+vh(?! \/)/.test((html.match(/\.wrap\{[^}]*\}|\.fC\{[^}]*\}|\.sheet\{[^}]*\}/g) || []).join('')));
 }
 
 console.log('\n== many kinds of business (2026-12-12) ==');
@@ -267,7 +307,7 @@ console.log('\n== many kinds of business (2026-12-12) ==');
   const appKinds = m ? JSON.parse(m[1].replace(/'/g, '"')) : [];
   check('25+ kinds of business, the app and the server list the same ones', KINDS.length >= 25 && JSON.stringify(appKinds) === JSON.stringify(KINDS.map((k) => [k[0], k[1]])));
   check('every kind has a Google search phrase', KINDS.every((k) => QUERY[k[0]] && QUERY[k[0]].endsWith(' in ')));
-  check('Something else: the user types the kind of business', forge.includes('value="other"') && forge.includes('id="ldWhat"') && forge.includes('id="ldMap"') && forge.includes("data-w=\"ldType\"") && forge.includes("pick('ldRev'") && forge.includes("pick('ldWeb'") && read('functions/api/prospects.js').includes("b.kind === 'other' && other"));
+  check('Something else: the user types the kind of business', forge.includes("KINDS.concat([['other', 'Something else']])") && forge.includes('id="ldWhat"') && forge.includes('id="ldMap"') && forge.includes("data-w=\"ldType\"") && forge.includes("pick('ldRev'") && forge.includes("pick('ldWeb'") && read('functions/api/prospects.js').includes("b.kind === 'other' && other"));
   const g = (t, n) => groupOf({ primaryType: t, displayName: { text: n || 'X' } }).id;
   check('each business gets the right button: rent, room, table, class, appointment, trip, shop', g('scooter_rental') === 'rental' && g('hotel') === 'stay' && g('cafe') === 'food' && g('yoga_studio') === 'class' && g('barber_shop') === 'care' && g('tour_agency') === 'tour' && g('florist') === 'shop' && g('lawyer') === 'other');
   const yoga = render({ id: 'y', primaryType: 'yoga_studio', displayName: { text: 'Om Yoga' }, internationalPhoneNumber: '+62 1' }, {}, 'c', 'https://x');

@@ -209,7 +209,7 @@ export async function postJ(u, form) { try { const r = await fetch(u, { method: 
 // done. Until then nobody is turned away; the work of someone who has a plan is counted either way.
 export const ACCOUNT_USE = 'https://djinja-c.com/api/account/use';
 // What a job costs, in AI credits. One credit is one US cent of AI and map data at most.
-export const CREDITS = { write: 1, look: 1, learn: 1, learnMaps: 5, site: 1, siteMaps: 8, search: 10 };
+export const CREDITS = { write: 1, look: 1, learn: 1, learnMaps: 5, site: 1, siteMaps: 8, page: 3.5 }; // page: 20 businesses from Google Maps; a lead search takes 1 to 15 of them
 function account(env, auth, body) {
   return (env.accountFetch || fetch)(ACCOUNT_USE, { method: 'POST', headers: { authorization: auth, 'content-type': 'application/json' }, body: JSON.stringify(body) });
 }
